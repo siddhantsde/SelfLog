@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dusk — Desktop TODAY (Day Mode)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-apricot': '#F7C59F',
+        'cream-paper': '#FDFBF7',
+        'pure-white': '#FFFFFF',
+        'terracotta': '#E88D67',
+        'charcoal': '#1F1D1B',
+        'butter': '#FBE29D',
+        'soft-sage': '#C5E3D3',
+        'soft-lavender': '#DDD4EE',
+        'soft-blush': '#F5C6C2',
+        'surface': '#FDFBF7',
+        'on-surface': '#1F1D1B',
+        'on-surface-muted': '#615E5B',
+        'surface-card': '#FFFFFF',
+        'outline': '#1F1D1B',
+        'outline-subtle': '#CBC5C2',
+        'primary': '#1F1D1B',
+        'on-primary': '#FFFFFF',
+        'sidebar-cream': '#F8F4EC',
+        'night-bg': '#141312',
+        'night-card': '#1E1C1A',
+        'night-border': '#34302C',
+        'night-text': '#F3EFE9',
+        'night-text-muted': '#A8A199',
+        'night-peach': '#E89976',
+        'night-header': '#231E1A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Instrument Serif"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '400' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-cream-paper text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-cream-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Slim Left Sidebar (220px) -->
+    <aside class="w-[220px] shrink-0 min-h-[1024px] bg-sidebar-cream border-r-[1.25px] border-charcoal px-gutter-lg py-section flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-section">
+        <!-- Dusk Serif Wordmark -->
+        <div class="px-2 flex items-center justify-between">
+          <span class="font-display text-display-lg text-on-surface" data-design-text-token="display-lg">Dusk</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-warm-apricot border border-charcoal" aria-hidden="true"></span>
+        </div>
+
+        <!-- Primary Nav Pills -->
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-2">
+          <a href="../desktop-today-day/DesktopTodayDay.html" aria-current="page" class="flex items-center gap-3 rounded-full bg-butter border-[1.25px] border-charcoal px-4 py-2.5 text-on-surface">
+            <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: &#39;FILL&#39; 1;">today</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Today</span>
+          </a>
+          <a href="../desktop-lifebook-insights/DesktopLifeBookInsights.html" class="flex items-center gap-3 rounded-full px-4 py-2.5 text-on-surface opacity-80 hover:opacity-100 hover:bg-pure-white transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]">auto_stories</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Life Book</span>
+          </a>
+          <a href="../desktop-lifebook-insights/DesktopLifeBookInsights.html" class="flex items-center gap-3 rounded-full px-4 py-2.5 text-on-surface opacity-80 hover:opacity-100 hover:bg-pure-white transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]">bar_chart</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Insights</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar Utilities -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <!-- Compact Day/Night Toggle -->
+          <a href="../desktop-today-night/DesktopTodayNight.html" aria-label="Switch to Candlelight Night Mode" class="inline-flex items-center gap-2 rounded-full bg-pure-white border-[1.25px] border-charcoal px-3 py-1.5 text-on-surface hover:bg-butter transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;">light_mode</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Day</span>
+            <span class="material-symbols-outlined text-[15px] text-on-surface-muted">dark_mode</span>
+          </a>
+
+          <!-- PIN Blur Lock Icon -->
+          <button type="button" aria-label="Enable PIN blur lock" class="w-9 h-9 rounded-full bg-pure-white border-[1.25px] border-charcoal flex items-center justify-center text-on-surface hover:bg-butter transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[17px]">lock</span>
+          </button>
+        </div>
+
+        <!-- Minimal User Profile Pill -->
+        <div class="flex items-center gap-2.5 rounded-full bg-pure-white border-[1.25px] border-charcoal px-3 py-2">
+          <span class="w-7 h-7 rounded-full bg-warm-apricot border border-charcoal flex items-center justify-center font-title text-label-md text-on-surface shrink-0">E</span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-label-md text-on-surface truncate" data-design-text-token="label-md">Elena Vance</span>
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Private Book</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col bg-warm-apricot min-w-0">
+
+      <!-- Top Warm Apricot Header Bar -->
+      <header class="px-10 py-5 flex items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <h1 class="font-title text-title-lg uppercase tracking-widest text-on-surface" data-design-text-token="title-lg">TODAY</h1>
+          <span class="font-label text-label-md text-on-surface opacity-75" data-design-text-token="label-md">Week 51</span>
+        </div>
+
+        <!-- Horizontal Week Strip -->
+        <nav aria-label="Week calendar" class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 px-3 py-1.5">
+            <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">MON</span>
+            <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">15</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5">
+            <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">TUE</span>
+            <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">16</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5">
+            <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">WED</span>
+            <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">17</span>
+          </div>
+          <div class="flex items-center gap-2 rounded-full border-[1.25px] border-charcoal bg-warm-apricot px-3 py-1">
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">THU</span>
+            <span class="w-7 h-7 rounded-full bg-charcoal text-on-primary font-title text-title-sm tabular-nums flex items-center justify-center" data-design-text-token="title-sm">18</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5">
+            <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">FRI</span>
+            <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">19</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5">
+            <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">SAT</span>
+            <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">20</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5">
+            <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">SUN</span>
+            <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">21</span>
+          </div>
+        </nav>
+
+        <!-- Close Today Primary Pill -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center rounded-full bg-primary text-on-primary border-[1.25px] border-charcoal px-5 py-2.5 transition-opacity duration-state-change ease-state-change hover:opacity-90">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Close Today</span>
+        </button>
+      </header>
+
+      <!-- Lifted Cream Paper Sheet -->
+      <main class="flex-1 bg-cream-paper rounded-t-xl border-t-[1.25px] border-charcoal px-12 py-10">
+        <div class="max-w-[1040px] mx-auto w-full grid grid-cols-[1.85fr_1fr] gap-8 items-start">
+
+          <!-- Left Main Column (65%): Open Journal Page -->
+          <section data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-pure-white border-[1.25px] border-charcoal p-8 flex flex-col gap-6">
+            <header class="flex flex-col gap-2">
+              <span class="font-label text-label-md uppercase tracking-wider text-on-surface-muted" data-design-text-token="label-md">Evening Entry • 9:41 PM</span>
+              <h2 class="font-display text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+                Thursday, Dec 4 — A Quiet Reset After a Long Week
+              </h2>
+            </header>
+
+            <!-- Generous Writing Area -->
+            <div class="flex flex-col gap-4 max-w-prose">
+              <p class="font-body text-body-md text-on-surface text-pretty leading-relaxed" data-design-text-token="body-md">
+                Closed the laptop right at six and left my phone on the hallway shelf. The twenty-minute walk down Elm Street felt slower than usual—cold air, amber porch lights, and no notifications pulling at my attention.
+              </p>
+              <p class="font-body text-body-md text-on-surface text-pretty leading-relaxed" data-design-text-token="body-md">
+                Brewed a pot of chamomile tea and opened the linen notebook to sketch out tomorrow without rushing. Noticeable shift in my shoulders once the room went quiet.
+              </p>
+            </div>
+
+            <!-- Subtle Prompt Line -->
+            <div class="py-3 border-y border-outline-subtle flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">edit_note</span>
+              <p class="font-body text-body-md text-on-surface-muted italic" data-design-text-token="body-md">
+                One good moment from today...
+              </p>
+            </div>
+
+            <!-- Attached Daily Photo Card -->
+            <div class="rounded-md bg-cream-paper border-[1.25px] border-charcoal p-3 flex items-center gap-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAufkGGgmEdYSFb3RAoEc6zgFEzqbeSGl6_k1JWA1Ql2Kfh6ZhqSyZr6EBzwBjxyeI_Lu59_H4e0iFEOb4Xg4Wv0Vm_opZfU4twJD1Uw2e_JSGtkM79nVIDgHovjzVCfTFSOzEDkLYGeWnJLd4FNFQqU1iOAnfEpv_7pe0CvXZ-Bk317u4FJtXMSKV-Mg4cbCz87cvfnYV2YHBtJxpTUKHPj5p4rUW997MlS0a400sU98UrosXRWtjEyHSN7Hw" alt="Ceramic mug of herbal tea beside an open linen notebook at dusk" class="w-24 h-24 rounded-sm border-[1.25px] border-charcoal object-cover shrink-0">
+              <div class="flex flex-col gap-1">
+                <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Daily Photo • Dusk Desk</span>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+                  Chamomile tea and evening notes by the brass lamp.
+                </p>
+              </div>
+            </div>
+
+            <!-- Quiet Bottom Action Bar -->
+            <footer class="pt-2 flex items-center justify-between gap-4">
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-2 rounded-full bg-terracotta text-charcoal border-[1.25px] border-charcoal px-5 py-2.5 transition-opacity duration-state-change ease-state-change hover:opacity-95">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+                <span class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">60s Voice Dump</span>
+              </button>
+
+              <div class="flex items-center gap-2">
+                <button type="button" aria-label="Attach photo" class="w-10 h-10 rounded-full bg-cream-paper border-[1.25px] border-charcoal flex items-center justify-center text-on-surface hover:bg-butter transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                </button>
+                <button type="button" aria-label="Set mood" class="w-10 h-10 rounded-full bg-cream-paper border-[1.25px] border-charcoal flex items-center justify-center text-on-surface hover:bg-butter transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[18px]">mood</span>
+                </button>
+                <button type="button" aria-label="Add tag" class="w-10 h-10 rounded-full bg-cream-paper border-[1.25px] border-charcoal flex items-center justify-center text-on-surface hover:bg-butter transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[18px]">sell</span>
+                </button>
+                <button type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 rounded-full bg-pure-white border-[1.25px] border-charcoal px-3.5 py-2 text-on-surface hover:bg-soft-sage transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility_off</span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Silent Paper</span>
+                </button>
+              </div>
+            </footer>
+          </section>
+
+          <!-- Right Companion Column (35%): Today & Tomorrow Plan -->
+          <aside class="flex flex-col gap-6">
+            <section data-component-id="card-companion" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-pure-white border-[1.25px] border-charcoal p-6 flex flex-col gap-5">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Today &amp; Tomorrow Plan</h2>
+                <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">2 / 3</span>
+              </div>
+
+              <!-- Top 3 Checkboxes -->
+              <ul class="flex flex-col gap-3">
+                <li>
+                  <button type="button" class="task-toggle w-full flex items-center gap-3 text-left" aria-pressed="true">
+                    <span class="w-5 h-5 rounded-full border-[1.25px] border-charcoal bg-charcoal text-on-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[13px]">check</span>
+                    </span>
+                    <span class="font-body text-body-sm text-on-surface-muted line-through" data-design-text-token="body-sm">Send studio notes before 5 PM</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="task-toggle w-full flex items-center gap-3 text-left" aria-pressed="true">
+                    <span class="w-5 h-5 rounded-full border-[1.25px] border-charcoal bg-charcoal text-on-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[13px]">check</span>
+                    </span>
+                    <span class="font-body text-body-sm text-on-surface-muted line-through" data-design-text-token="body-sm">20-minute walk without headphones</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="task-toggle w-full flex items-center gap-3 text-left" aria-pressed="false">
+                    <span class="w-5 h-5 rounded-full border-[1.25px] border-charcoal bg-pure-white text-transparent flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[13px]">check</span>
+                    </span>
+                    <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Read 15 pages by lamplight</span>
+                  </button>
+                </li>
+              </ul>
+
+              <!-- Soft Sage "Talk Your Tomorrow" Button -->
+              <button type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-soft-sage text-on-surface border-[1.25px] border-charcoal px-4 py-2.5 transition-opacity duration-state-change ease-state-change hover:opacity-90">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">mic</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Talk Your Tomorrow</span>
+              </button>
+
+              <!-- Compact Mood / Activity Tag Pills -->
+              <div class="pt-3 border-t border-outline-subtle flex flex-col gap-2.5">
+                <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-muted" data-design-text-token="label-sm">Mood &amp; Rhythm</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="inline-flex items-center rounded-full bg-soft-sage border-[1.25px] border-charcoal px-3 py-1 font-label text-label-md text-on-surface" data-design-text-token="label-md">Calm</span>
+                  <span class="inline-flex items-center rounded-full bg-butter border-[1.25px] border-charcoal px-3 py-1 font-label text-label-md text-on-surface" data-design-text-token="label-md">Grateful</span>
+                  <span class="inline-flex items-center rounded-full bg-soft-sage border-[1.25px] border-charcoal px-3 py-1 font-label text-label-md text-on-surface opacity-75" data-design-text-token="label-md">Deep Work</span>
+                  <span class="inline-flex items-center rounded-full bg-butter border-[1.25px] border-charcoal px-3 py-1 font-label text-label-md text-on-surface opacity-75" data-design-text-token="label-md">Walk</span>
+                </div>
+              </div>
+            </section>
+          </aside>
+
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

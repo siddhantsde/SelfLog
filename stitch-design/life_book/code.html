@@ -1,0 +1,358 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dusk — LIFE BOOK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-apricot': '#F7C59F',
+        'cream-paper': '#FDFBF7',
+        'pure-white': '#FFFFFF',
+        'terracotta': '#E88D67',
+        'charcoal': '#1F1D1B',
+        'butter': '#FBE29D',
+        'soft-sage': '#C5E3D3',
+        'soft-lavender': '#DDD4EE',
+        'soft-blush': '#F5C6C2',
+        'surface': '#FDFBF7',
+        'on-surface': '#1F1D1B',
+        'on-surface-muted': '#615E5B',
+        'surface-card': '#FFFFFF',
+        'outline': '#1F1D1B',
+        'outline-subtle': '#CBC5C2',
+        'primary': '#1F1D1B',
+        'on-primary': '#FFFFFF',
+        'sidebar-cream': '#F8F4EC',
+        'night-bg': '#141312',
+        'night-card': '#1E1C1A',
+        'night-border': '#34302C',
+        'night-text': '#F3EFE9',
+        'night-text-muted': '#A8A199',
+        'night-peach': '#E89976',
+        'night-header': '#231E1A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Instrument Serif"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '400' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-soft-sage text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-soft-sage relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Soft Sage Header Band -->
+    <header class="px-page-margin pt-3 pb-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Status Bar -->
+      <div class="flex items-center justify-between text-on-surface">
+        <span class="font-title text-label-lg tabular-nums" data-design-text-token="label-lg">9:41</span>
+        <div class="flex items-center gap-1.5" aria-hidden="true">
+          <span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[15px]">wifi</span>
+          <span class="material-symbols-outlined text-[16px]">battery_full</span>
+        </div>
+      </div>
+
+      <!-- Screen Title -->
+      <div class="flex items-center justify-center">
+        <h1 class="font-title text-title-lg uppercase tracking-widest text-on-surface" data-design-text-token="title-lg">LIFE BOOK</h1>
+      </div>
+
+      <!-- Pill Toggle Switch: Photo Calendar | Book View -->
+      <div class="flex justify-center">
+        <div role="tablist" aria-label="Life Book view" class="inline-grid grid-cols-2 rounded-full bg-pure-white border-[1.25px] border-charcoal p-1 gap-1">
+          <button role="tab" aria-selected="true" type="button" class="view-tab rounded-full bg-charcoal text-on-primary px-4 py-1.5 font-label text-label-md transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">Photo Calendar</button>
+          <button role="tab" aria-selected="false" type="button" class="view-tab rounded-full bg-pure-white text-on-surface px-4 py-1.5 font-label text-label-md transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">Book View</button>
+        </div>
+      </div>
+
+      <!-- Month Selector -->
+      <div class="flex items-center justify-between px-1 pt-1">
+        <button type="button" aria-label="Previous month" class="w-8 h-8 rounded-full bg-pure-white border-[1.25px] border-charcoal flex items-center justify-center text-on-surface">
+          <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+        </button>
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">December 2026</span>
+        <button type="button" aria-label="Next month" class="w-8 h-8 rounded-full bg-pure-white border-[1.25px] border-charcoal flex items-center justify-center text-on-surface">
+          <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Lifted Warm Cream Paper Sheet -->
+    <main class="flex-1 bg-cream-paper rounded-t-xl border-t-[1.25px] border-charcoal px-page-margin pt-gutter-xl pb-28 flex flex-col gap-gutter-lg">
+
+      <!-- Block 1: 7-Column Visual Calendar Grid Card -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" aria-label="December 2026 memory calendar" class="rounded-lg bg-pure-white border-[1.25px] border-charcoal p-gutter-lg flex flex-col gap-gutter-md">
+        <!-- Weekday Headers -->
+        <div class="grid grid-cols-7 gap-1.5 text-center">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">M</span>
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">T</span>
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">W</span>
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">T</span>
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">F</span>
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">S</span>
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">S</span>
+        </div>
+
+        <!-- Calendar Squares (Dec 2026 starts on Tuesday) -->
+        <div class="grid grid-cols-7 gap-1.5">
+          <!-- Empty Monday -->
+          <div class="aspect-square"></div>
+
+          <!-- Dec 1 (Mood dot: Sage) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">1</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-soft-sage border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 2 (Photo) -->
+          <div class="aspect-square rounded-sm border-[1.25px] border-charcoal overflow-hidden relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgBvH8dVcJgqmU5RMscDPSEqiJaAWLOYh6pXt1BbAaUrYuAIL0IXV43KojaZFIzRbUZGG9MyxdBKzEqUagX4f9U07ceQPOIvQ10QP74um5UhH-5KXxPZNvqZOILOgFgytSHIjFQRc4HbazsFckkPdT0MF_in-oOMCtlTKh-CfLWdXvpHnhwdkYOAn3DAOu6f3Kc6kZDWvlenxygroYCGXT4dUD0-bSS1MPofN_7Wh-p-FYrF1qBL70GMn0aQ" alt="Dec 2 walk memory" class="w-full h-full object-cover">
+            <span class="absolute top-0.5 left-1 font-label text-label-sm tabular-nums leading-none bg-charcoal text-pure-white px-1 py-0.5 rounded-sm">2</span>
+          </div>
+
+          <!-- Dec 3 (Mood dot: Butter) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">3</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-butter border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 4 (Mood dot: Apricot) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">4</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-warm-apricot border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 5 (Photo) -->
+          <div class="aspect-square rounded-sm border-[1.25px] border-charcoal overflow-hidden relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkNlxcX7gMucADe9l1q4JM7Ce2jlUXRS9JbbQ7igZqEyWVOHbw-XJ3KoCaPNR1O6JaA6gT2wKtOUT9R67zdHHULGkUCcSyAvllBJpVq47_KILKH-WZ4g53GFBXyBTX3GJpOF1uTowW6-LQJdjz_T07-h63sUPWtgYBkCVWlDuq4Ec7zQwV8uCZZhrnOjYGv0V4rZFKBU7uuVxJtdINBkZRK0W4gJngK3TK6LQ-WG2BBsjI2pvUBHRxRfr1WQ" alt="Dec 5 window memory" class="w-full h-full object-cover">
+            <span class="absolute top-0.5 left-1 font-label text-label-sm tabular-nums leading-none bg-charcoal text-pure-white px-1 py-0.5 rounded-sm">5</span>
+          </div>
+
+          <!-- Dec 6 (Mood dot: Lavender) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">6</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-soft-lavender border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 7 (Mood dot: Sage) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">7</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-soft-sage border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 8 (Photo) -->
+          <div class="aspect-square rounded-sm border-[1.25px] border-charcoal overflow-hidden relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9y-MpQFp5W3qt3G42XA9V3XZsvaQCRhdrfl1ZL9LSWqfqPBKdSmc0jtXXbPdykPcESPy5ox2aDwEAg7wBi4Mvgqkp51wNvSMeAHjlyteEwomY97ejcE-425CCCdlmZ4pw2_TGzFN58qJLS0aB3smEKA_I5572AIrMGDTVsJ-q_NuW2Chm56kuU9nVXlV_2r-eN6jDyaykuRP9rzNUnfVDcpPP37WZRcQjsT1zbtlKcTzwpTWw_VWUreU" alt="Dec 8 reading memory" class="w-full h-full object-cover">
+            <span class="absolute top-0.5 left-1 font-label text-label-sm tabular-nums leading-none bg-charcoal text-pure-white px-1 py-0.5 rounded-sm">8</span>
+          </div>
+
+          <!-- Dec 9 (Mood dot: Blush) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">9</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-soft-blush border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 10 (Mood dot: Butter) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">10</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-butter border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 11 (Photo) -->
+          <div class="aspect-square rounded-sm border-[1.25px] border-charcoal overflow-hidden relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDgBvH8dVcJgqmU5RMscDPSEqiJaAWLOYh6pXt1BbAaUrYuAIL0IXV43KojaZFIzRbUZGG9MyxdBKzEqUagX4f9U07ceQPOIvQ10QP74um5UhH-5KXxPZNvqZOILOgFgytSHIjFQRc4HbazsFckkPdT0MF_in-oOMCtlTKh-CfLWdXvpHnhwdkYOAn3DAOu6f3Kc6kZDWvlenxygroYCGXT4dUD0-bSS1MPofN_7Wh-p-FYrF1qBL70GMn0aQ" alt="Dec 11 path memory" class="w-full h-full object-cover">
+            <span class="absolute top-0.5 left-1 font-label text-label-sm tabular-nums leading-none bg-charcoal text-pure-white px-1 py-0.5 rounded-sm">11</span>
+          </div>
+
+          <!-- Dec 12 (Mood dot: Sage) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">12</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-soft-sage border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 13 (Mood dot: Apricot) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">13</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-warm-apricot border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 14 (Photo) -->
+          <div class="aspect-square rounded-sm border-[1.25px] border-charcoal overflow-hidden relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkNlxcX7gMucADe9l1q4JM7Ce2jlUXRS9JbbQ7igZqEyWVOHbw-XJ3KoCaPNR1O6JaA6gT2wKtOUT9R67zdHHULGkUCcSyAvllBJpVq47_KILKH-WZ4g53GFBXyBTX3GJpOF1uTowW6-LQJdjz_T07-h63sUPWtgYBkCVWlDuq4Ec7zQwV8uCZZhrnOjYGv0V4rZFKBU7uuVxJtdINBkZRK0W4gJngK3TK6LQ-WG2BBsjI2pvUBHRxRfr1WQ" alt="Dec 14 dusk memory" class="w-full h-full object-cover">
+            <span class="absolute top-0.5 left-1 font-label text-label-sm tabular-nums leading-none bg-charcoal text-pure-white px-1 py-0.5 rounded-sm">14</span>
+          </div>
+
+          <!-- Dec 15 (Mood dot: Butter) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">15</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-butter border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 16 (Mood dot: Sage) -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex flex-col items-center justify-between p-1">
+            <span class="font-label text-label-sm tabular-nums text-on-surface leading-none">16</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-soft-sage border border-charcoal"></span>
+          </div>
+
+          <!-- Dec 17 (Photo) -->
+          <div class="aspect-square rounded-sm border-[1.25px] border-charcoal overflow-hidden relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9y-MpQFp5W3qt3G42XA9V3XZsvaQCRhdrfl1ZL9LSWqfqPBKdSmc0jtXXbPdykPcESPy5ox2aDwEAg7wBi4Mvgqkp51wNvSMeAHjlyteEwomY97ejcE-425CCCdlmZ4pw2_TGzFN58qJLS0aB3smEKA_I5572AIrMGDTVsJ-q_NuW2Chm56kuU9nVXlV_2r-eN6jDyaykuRP9rzNUnfVDcpPP37WZRcQjsT1zbtlKcTzwpTWw_VWUreU" alt="Dec 17 study memory" class="w-full h-full object-cover">
+            <span class="absolute top-0.5 left-1 font-label text-label-sm tabular-nums leading-none bg-charcoal text-pure-white px-1 py-0.5 rounded-sm">17</span>
+          </div>
+
+          <!-- Dec 18 (TODAY: 1.5px charcoal ring + photo) -->
+          <div class="aspect-square rounded-sm ring-[1.5px] ring-charcoal ring-offset-1 overflow-hidden relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAufkGGgmEdYSFb3RAoEc6zgFEzqbeSGl6_k1JWA1Ql2Kfh6ZhqSyZr6EBzwBjxyeI_Lu59_H4e0iFEOb4Xg4Wv0Vm_opZfU4twJD1Uw2e_JSGtkM79nVIDgHovjzVCfTFSOzEDkLYGeWnJLd4FNFQqU1iOAnfEpv_7pe0CvXZ-Bk317u4FJtXMSKV-Mg4cbCz87cvfnYV2YHBtJxpTUKHPj5p4rUW997MlS0a400sU98UrosXRWtjEyHSN7Hw" alt="Dec 18 today memory" class="w-full h-full object-cover">
+            <span class="absolute top-0.5 left-1 font-label text-label-sm tabular-nums leading-none bg-charcoal text-pure-white px-1 py-0.5 rounded-sm">18</span>
+          </div>
+
+          <!-- Dec 19-31 upcoming quiet days -->
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">19</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">20</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">21</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">22</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">23</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">24</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">25</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">26</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">27</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">28</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">29</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">30</span></div>
+          <div class="aspect-square rounded-sm bg-cream-paper border border-outline-subtle flex items-center justify-center"><span class="font-label text-label-sm tabular-nums text-on-surface-muted">31</span></div>
+        </div>
+      </section>
+
+      <!-- Block 2: Quiet "On This Day" Card in Soft Lavender -->
+      <article data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="rounded-lg bg-soft-lavender border-[1.25px] border-charcoal p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">On This Day • 1 month ago</h2>
+          <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">Nov 18</span>
+        </div>
+
+        <p class="font-body text-body-sm text-on-surface text-pretty" data-design-text-token="body-sm">
+          &#34;First rain against the studio window while reading by lamplight. Everything felt unhurried.&#34;
+        </p>
+
+        <!-- Playable Voice Waveform Pill -->
+        <button id="voice-pill" type="button" class="inline-flex items-center justify-between gap-3 rounded-full bg-pure-white border-[1.25px] border-charcoal px-3.5 py-2 transition-colors duration-state-change ease-state-change hover:bg-butter">
+          <span class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-charcoal text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+            </span>
+            <span class="flex items-center gap-1" aria-hidden="true">
+              <span class="w-0.5 h-2.5 rounded-full bg-charcoal"></span>
+              <span class="w-0.5 h-4 rounded-full bg-charcoal"></span>
+              <span class="w-0.5 h-3 rounded-full bg-charcoal"></span>
+              <span class="w-0.5 h-5 rounded-full bg-charcoal"></span>
+              <span class="w-0.5 h-2.5 rounded-full bg-charcoal"></span>
+              <span class="w-0.5 h-4 rounded-full bg-charcoal"></span>
+              <span class="w-0.5 h-3.5 rounded-full bg-charcoal"></span>
+              <span class="w-0.5 h-2 rounded-full bg-charcoal opacity-40"></span>
+              <span class="w-0.5 h-4 rounded-full bg-charcoal opacity-40"></span>
+              <span class="w-0.5 h-3 rounded-full bg-charcoal opacity-40"></span>
+              <span class="w-0.5 h-2 rounded-full bg-charcoal opacity-40"></span>
+            </span>
+          </span>
+          <span class="font-label text-label-md tabular-nums text-on-surface" data-design-text-token="label-md">0:48</span>
+        </button>
+      </article>
+
+    </main>
+
+    <!-- Floating Bottom Pill Nav -->
+    <nav aria-label="Primary navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-30 rounded-full bg-butter border-[1.25px] border-charcoal px-5 py-2.5 flex items-center justify-around">
+      <a href="../today/Today.html" aria-label="Today" class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal opacity-80 hover:opacity-100">
+        <span class="material-symbols-outlined text-[24px]">today</span>
+      </a>
+      <a href="../life-book/LifeBook.html" aria-label="Life Book" aria-current="page" class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal">
+        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">auto_stories</span>
+      </a>
+      <a href="../insights/Insights.html" aria-label="Insights" class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal opacity-80 hover:opacity-100">
+        <span class="material-symbols-outlined text-[24px]">bar_chart</span>
+      </a>
+      <button type="button" aria-label="Settings" class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal opacity-80 hover:opacity-100">
+        <span class="material-symbols-outlined text-[22px]">settings</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    document.querySelectorAll('.view-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.view-tab').forEach((t) => {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('bg-charcoal', 'text-on-primary');
+          t.classList.add('bg-pure-white', 'text-on-surface');
+        });
+        tab.setAttribute('aria-selected', 'true');
+        tab.classList.remove('bg-pure-white', 'text-on-surface');
+        tab.classList.add('bg-charcoal', 'text-on-primary');
+      });
+    });
+  </script>
+
+
+</body></html>

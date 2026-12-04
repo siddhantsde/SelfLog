@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dusk — TODAY</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-apricot': '#F7C59F',
+        'cream-paper': '#FDFBF7',
+        'pure-white': '#FFFFFF',
+        'terracotta': '#E88D67',
+        'charcoal': '#1F1D1B',
+        'butter': '#FBE29D',
+        'soft-sage': '#C5E3D3',
+        'soft-lavender': '#DDD4EE',
+        'soft-blush': '#F5C6C2',
+        'surface': '#FDFBF7',
+        'on-surface': '#1F1D1B',
+        'on-surface-muted': '#615E5B',
+        'surface-card': '#FFFFFF',
+        'outline': '#1F1D1B',
+        'outline-subtle': '#CBC5C2',
+        'primary': '#1F1D1B',
+        'on-primary': '#FFFFFF',
+        'sidebar-cream': '#F8F4EC',
+        'night-bg': '#141312',
+        'night-card': '#1E1C1A',
+        'night-border': '#34302C',
+        'night-text': '#F3EFE9',
+        'night-text-muted': '#A8A199',
+        'night-peach': '#E89976',
+        'night-header': '#231E1A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Instrument Serif"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '400' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-warm-apricot text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-warm-apricot relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header Band -->
+    <header class="px-page-margin pt-3 pb-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Status Bar -->
+      <div class="flex items-center justify-between text-on-surface">
+        <span class="font-title text-label-lg tabular-nums" data-design-text-token="label-lg">9:41</span>
+        <div class="flex items-center gap-1.5" aria-hidden="true">
+          <span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[15px]">wifi</span>
+          <span class="material-symbols-outlined text-[16px]">battery_full</span>
+        </div>
+      </div>
+
+      <!-- Screen Title + Sun/Moon Toggle -->
+      <div class="relative flex items-center justify-center">
+        <h1 class="font-title text-title-lg uppercase tracking-widest text-on-surface" data-design-text-token="title-lg">TODAY</h1>
+        <button id="mode-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch day and night mode" class="absolute right-0 inline-flex items-center gap-1 rounded-full bg-pure-white text-on-surface border-[1.25px] border-charcoal px-2 py-1 transition-colors duration-state-change ease-state-change hover:bg-butter">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">light_mode</span>
+          <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+
+      <!-- 7-Day Horizontal Calendar Strip -->
+      <nav aria-label="Week calendar" class="grid grid-cols-7 gap-1 items-center text-center">
+        <div class="flex flex-col items-center gap-1 py-1.5">
+          <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">MON</span>
+          <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">15</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 py-1.5">
+          <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">TUE</span>
+          <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">16</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 py-1.5">
+          <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">WED</span>
+          <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">17</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 py-1.5 px-1 rounded-full border-[1.25px] border-charcoal bg-warm-apricot">
+          <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">THU</span>
+          <span class="w-7 h-7 rounded-full bg-charcoal text-on-primary font-title text-title-sm tabular-nums flex items-center justify-center" data-design-text-token="title-sm">18</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 py-1.5">
+          <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">FRI</span>
+          <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">19</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 py-1.5">
+          <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">SAT</span>
+          <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">20</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 py-1.5">
+          <span class="font-label text-label-sm text-on-surface opacity-75" data-design-text-token="label-sm">SUN</span>
+          <span class="font-title text-title-sm tabular-nums text-on-surface" data-design-text-token="title-sm">21</span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Lifted Warm Cream Paper Sheet -->
+    <main class="flex-1 bg-cream-paper rounded-t-xl border-t-[1.25px] border-charcoal px-page-margin pt-gutter-xl pb-28 flex flex-col gap-gutter-lg">
+
+      <!-- Block 1: Compact "Today's Top 3" Card -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-pure-white border-[1.25px] border-charcoal p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Today&#39;s Top 3</h2>
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="assist" type="button" class="inline-flex items-center gap-1 rounded-full bg-warm-apricot text-on-surface border-[1.25px] border-charcoal px-2.5 py-1 transition-opacity duration-state-change ease-state-change hover:opacity-90">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">mic</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Talk Tomorrow</span>
+          </button>
+        </div>
+
+        <ul class="flex flex-col gap-2.5">
+          <li>
+            <button type="button" class="task-toggle w-full flex items-center gap-3 text-left group" aria-pressed="true">
+              <span class="task-circle w-5 h-5 rounded-full border-[1.25px] border-charcoal bg-charcoal text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[13px]">check</span>
+              </span>
+              <span class="task-label font-body text-body-sm text-on-surface-muted line-through" data-design-text-token="body-sm">Send studio notes before 5 PM</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="task-toggle w-full flex items-center gap-3 text-left group" aria-pressed="true">
+              <span class="task-circle w-5 h-5 rounded-full border-[1.25px] border-charcoal bg-charcoal text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[13px]">check</span>
+              </span>
+              <span class="task-label font-body text-body-sm text-on-surface-muted line-through" data-design-text-token="body-sm">20-minute walk without headphones</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="task-toggle w-full flex items-center gap-3 text-left group" aria-pressed="false">
+              <span class="task-circle w-5 h-5 rounded-full border-[1.25px] border-charcoal bg-pure-white text-transparent flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[13px]">check</span>
+              </span>
+              <span class="task-label font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Read 15 pages by lamplight</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Block 2: Quick Mood & Tags Strip -->
+      <section aria-label="Mood and tags" class="flex flex-wrap items-center gap-2">
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="mood-tag inline-flex items-center justify-center rounded-full bg-soft-sage text-on-surface border-[1.25px] border-charcoal px-3.5 py-1.5 transition-opacity duration-state-change ease-state-change">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Calm</span>
+        </button>
+        <button data-component-id="chip-action-butter" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="mood-tag inline-flex items-center justify-center rounded-full bg-butter text-on-surface border-[1.25px] border-charcoal px-3.5 py-1.5 transition-opacity duration-state-change ease-state-change">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Grateful</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="mood-tag inline-flex items-center justify-center rounded-full bg-soft-sage text-on-surface border-[1.25px] border-charcoal px-3.5 py-1.5 opacity-75 hover:opacity-100 transition-opacity duration-state-change ease-state-change">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Deep Work</span>
+        </button>
+        <button data-component-id="chip-action-butter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="mood-tag inline-flex items-center justify-center rounded-full bg-butter text-on-surface border-[1.25px] border-charcoal px-3.5 py-1.5 opacity-75 hover:opacity-100 transition-opacity duration-state-change ease-state-change">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Walk</span>
+        </button>
+      </section>
+
+      <!-- Block 3: Main Night Story Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="rounded-lg bg-pure-white border-[1.25px] border-charcoal p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex-1 flex flex-col gap-2">
+            <h2 class="font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">
+              A Quiet Reset After a Long Week
+            </h2>
+            <p class="font-body text-body-sm text-on-surface text-pretty" data-design-text-token="body-sm">
+              Closed the laptop at six and brewed chamomile tea while the street outside grew still.
+            </p>
+          </div>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAufkGGgmEdYSFb3RAoEc6zgFEzqbeSGl6_k1JWA1Ql2Kfh6ZhqSyZr6EBzwBjxyeI_Lu59_H4e0iFEOb4Xg4Wv0Vm_opZfU4twJD1Uw2e_JSGtkM79nVIDgHovjzVCfTFSOzEDkLYGeWnJLd4FNFQqU1iOAnfEpv_7pe0CvXZ-Bk317u4FJtXMSKV-Mg4cbCz87cvfnYV2YHBtJxpTUKHPj5p4rUW997MlS0a400sU98UrosXRWtjEyHSN7Hw" alt="Ceramic mug of herbal tea beside an open linen notebook at dusk" class="w-20 h-24 rounded-DEFAULT border-[1.25px] border-charcoal object-cover shrink-0">
+        </div>
+
+        <div class="pt-2 border-t border-outline-subtle flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">edit_note</span>
+          <p class="font-body text-body-sm text-on-surface-muted italic" data-design-text-token="body-sm">
+            One good moment from today...
+          </p>
+        </div>
+      </article>
+
+      <!-- Block 4: Bottom Action Row inside Sheet -->
+      <div class="grid grid-cols-[1.35fr_1fr] gap-gutter-md items-center pt-1">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 rounded-full bg-terracotta text-charcoal border-[1.25px] border-charcoal px-4 py-3 transition-opacity duration-state-change ease-state-change hover:opacity-95 active:opacity-85">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+          <span class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Hold to Talk • 60s</span>
+        </button>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center rounded-full bg-primary text-on-primary border-[1.25px] border-charcoal px-4 py-3 transition-opacity duration-state-change ease-state-change hover:opacity-90 active:opacity-80">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Close Today</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- Floating Bottom Pill Nav -->
+    <nav aria-label="Primary navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-30 rounded-full bg-butter border-[1.25px] border-charcoal px-5 py-2.5 flex items-center justify-around">
+      <a href="../today/Today.html" aria-label="Today" aria-current="page" class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal">
+        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">today</span>
+      </a>
+      <a href="../life-book/LifeBook.html" aria-label="Life Book" class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal opacity-80 hover:opacity-100">
+        <span class="material-symbols-outlined text-[24px]">auto_stories</span>
+      </a>
+      <a href="../insights/Insights.html" aria-label="Insights" class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal opacity-80 hover:opacity-100">
+        <span class="material-symbols-outlined text-[24px]">bar_chart</span>
+      </a>
+      <button type="button" aria-label="Settings" class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal opacity-80 hover:opacity-100">
+        <span class="material-symbols-outlined text-[22px]">settings</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    document.querySelectorAll('.task-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pressed = btn.getAttribute('aria-pressed') === 'true';
+        btn.setAttribute('aria-pressed', String(!pressed));
+        const circle = btn.querySelector('.task-circle');
+        const label = btn.querySelector('.task-label');
+        if (!pressed) {
+          circle.classList.remove('bg-pure-white', 'text-transparent');
+          circle.classList.add('bg-charcoal', 'text-on-primary');
+          label.classList.remove('text-on-surface');
+          label.classList.add('text-on-surface-muted', 'line-through');
+        } else {
+          circle.classList.remove('bg-charcoal', 'text-on-primary');
+          circle.classList.add('bg-pure-white', 'text-transparent');
+          label.classList.remove('text-on-surface-muted', 'line-through');
+          label.classList.add('text-on-surface');
+        }
+      });
+    });
+
+    document.querySelectorAll('.mood-tag').forEach((tag) => {
+      tag.addEventListener('click', () => {
+        const pressed = tag.getAttribute('aria-pressed') === 'true';
+        tag.setAttribute('aria-pressed', String(!pressed));
+        tag.classList.toggle('opacity-75', pressed);
+      });
+    });
+  </script>
+
+
+</body></html>

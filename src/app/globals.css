@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-headline: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-title: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --color-warm-apricot: #F7C59F;
+  --color-cream-paper: #FDFBF7;
+  --color-pure-white: #FFFFFF;
+  --color-terracotta: #E88D67;
+  --color-charcoal: #1F1D1B;
+  --color-butter: #FBE29D;
+  --color-soft-sage: #C5E3D3;
+  --color-soft-lavender: #DDD4EE;
+  --color-soft-blush: #F5C6C2;
+  --color-sidebar-cream: #F8F4EC;
+  --color-outline-subtle: #CBC5C2;
+  --color-muted-day: #6F6A64;
+
+  --color-night-bg: #141312;
+  --color-night-card: #1E1C1A;
+  --color-night-border: #34302C;
+  --color-night-text: #F3EFE9;
+  --color-night-text-muted: #9B948C;
+  --color-night-peach: #E89976;
+  --color-night-band: #26211D;
+}
+
+:root {
+  --sl-sheet: #FDFBF7;
+  --sl-card: #FFFFFF;
+  --sl-sidebar: #F8F4EC;
+  --sl-ink: #1F1D1B;
+  --sl-muted: #6F6A64;
+  --sl-border: #1F1D1B;
+  --sl-border-subtle: #CBC5C2;
+  --sl-cta: #E88D67;
+  --sl-cta-text: #1F1D1B;
+  --sl-band-today: #F7C59F;
+  --sl-band-book: #C5E3D3;
+  --sl-band-insights: #FBE29D;
+}
+
+html.dark {
+  --sl-sheet: #141312;
+  --sl-card: #1E1C1A;
+  --sl-sidebar: #1E1C1A;
+  --sl-ink: #F3EFE9;
+  --sl-muted: #9B948C;
+  --sl-border: #34302C;
+  --sl-border-subtle: #34302C;
+  --sl-cta: #E89976;
+  --sl-cta-text: #141312;
+  --sl-band-today: #26211D;
+  --sl-band-book: #26211D;
+  --sl-band-insights: #26211D;
+}
+
+body {
+  background-color: var(--sl-sheet);
+  color: var(--sl-ink);
+  font-family: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+}
