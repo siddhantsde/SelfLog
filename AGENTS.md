@@ -4,7 +4,7 @@
 - Framework: Next.js (App Router) + TypeScript + Tailwind CSS + Framer Motion + Lucide React.
 - Deployment & Backend: `@opennextjs/cloudflare` + Cloudflare D1 (`DB`) + Cloudflare R2 (`MEDIA_BUCKET`) + Drizzle ORM.
 - Auth: Better Auth initialized PER REQUEST (never module-level singleton) with 30-day DB-backed sessions (`expiresIn: 2592000`, `updateAge: 86400`, `storeSessionInDatabase: true`, `cookieCache` disabled) and `cf-connecting-ip` client IP header.
-- AI: Google Gemini 2.5 Flash (`@google/genai`) server-side ONLY.
+- AI: Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite` via `src/lib/gemini.ts` REST helper) server-side ONLY.
 - Payments: Dodo Payments / Paddle Merchant of Record webhooks updating `user_settings.plan_tier`.
 
 ## 2. Visual Design System (Match `DESIGN.md` & `stitch-design/` 1:1)

@@ -13,6 +13,7 @@
     "db:migrate:local": "wrangler d1 migrations apply selflog-db --local"
   },
   "dependencies": {
+    "@google/genai": "^3.7.0",
     "@opennextjs/cloudflare": "^1.20.20",
     "better-auth": "^1.4.0",
     "drizzle-orm": "^0.45.0",
