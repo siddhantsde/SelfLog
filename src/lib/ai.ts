@@ -339,38 +339,72 @@ export async function generateWeeklyLetter(params: {
     entry_date: string;
     chapter_title: string | null;
     mood: string | null;
+    day_score?: number | null;
+    sleep_hours?: number | null;
+    screen_time_min?: number | null;
     tags: string[];
     highlight_line: string | null;
     snippet: string;
   }>;
   tasksCompleted: number;
   tasksTotal: number;
+  habitRatePercent?: number;
+  avgSleepHours?: number | null;
+  avgScreenTimeMin?: number | null;
+  avgDayScore?: number | null;
 }): Promise<WeeklyLetterResult> {
   const serialized = params.entries
     .map(
       (e) =>
         `[${e.entry_date}] Title: "${e.chapter_title || "Untitled"}" | Mood: ${
           e.mood || "unset"
+        }${e.day_score ? ` | Score: ${e.day_score}/10` : ""}${
+          e.sleep_hours !== null && e.sleep_hours !== undefined
+            ? ` | Sleep: ${e.sleep_hours}h`
+            : ""
+        }${
+          e.screen_time_min !== null && e.screen_time_min !== undefined
+            ? ` | Screen: ${Math.floor(e.screen_time_min / 60)}h ${
+                e.screen_time_min % 60
+              }m`
+            : ""
         } | Tags: ${e.tags.join(", ") || "none"}${
           e.highlight_line ? ` | Highlight: "${e.highlight_line}"` : ""
         }\n${e.snippet}`
     )
     .join("\n---\n");
 
+  const vitalsSummary = [
+    params.avgDayScore ? `Avg Day Score: ${params.avgDayScore}/10` : null,
+    params.avgSleepHours ? `Avg Sleep: ${params.avgSleepHours}h` : null,
+    params.avgScreenTimeMin
+      ? `Avg Screen Time: ${Math.floor(params.avgScreenTimeMin / 60)}h ${
+          params.avgScreenTimeMin % 60
+        }m`
+      : null,
+    typeof params.habitRatePercent === "number"
+      ? `Habit Completion: ${params.habitRatePercent}%`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" | ");
+
   const parsed = await generateGeminiJson<WeeklyLetterResult>([
     {
       text: `You are writing a warm, calm "Sunday Life Letter" summarizing the user's past week in their private journal.
-Write like a thoughtful, unhurried editorial letter—never robotic, clinical, or preachy. Ground every detail ONLY in the entries and stats below.
+Write like a thoughtful, unhurried editorial letter—never robotic, clinical, or preachy. Ground every detail ONLY in the entries and stats below. If sleep, screen time, day score, or habit stats are present, weave any genuine correlation into the reflection or energy_pattern.
 
 Return ONLY valid JSON:
 {
   "headline": "warm 4-7 word serif editorial headline (e.g., 'A Steady Week of Quiet Wins')",
-  "narrative_body": "a warm, calm 4-5 sentence personal reflection covering their biggest win, best mood day, any subtle energy pattern/trigger noticed, and gentle encouragement for next week",
+  "narrative_body": "a warm, calm 4-5 sentence personal reflection covering their biggest win, best mood day, any subtle energy/sleep/habit pattern noticed, and gentle encouragement for next week",
   "best_day_date": "YYYY-MM-DD from the entries below, or null",
-  "energy_pattern": "one crisp 1-sentence pattern observation (e.g., 'Your mood lifted on days you went for a walk and finished your Top 3')"
+  "energy_pattern": "one crisp 1-sentence pattern observation (e.g., 'Your Day Score averaged 8.5 on nights you slept 7+ hours and finished your habits')"
 }
 
-Week stats: ${params.entries.length} pages written, ${params.tasksCompleted} of ${params.tasksTotal} tasks completed.
+Week stats: ${params.entries.length} pages written${
+        vitalsSummary ? ` | ${vitalsSummary}` : ""
+      }.
 
 Entries:
 ${serialized}`,
@@ -389,5 +423,95 @@ ${serialized}`,
       parsed.energy_pattern ||
       "Small, unhurried moments anchored your week."
     ).trim(),
+  };
+}
+
+export interface VoiceDayResult {
+  transcript: string;
+  chapter_title: string | null;
+  mood: "radiant" | "calm" | "okay" | "heavy" | "stressed" | null;
+  day_score: number | null;
+  sleep_hours: number | null;
+  screen_time_min: number | null;
+  completed_habit_names: string[];
+  story_summary: string | null;
+}
+
+export async function extractVoiceDay(
+  audioBuffer: ArrayBuffer,
+  mimeType: string,
+  activeHabitNames: string[],
+  enabledModules: string[]
+): Promise<VoiceDayResult> {
+  const base64Audio = arrayBufferToBase64(audioBuffer);
+  const cleanMime = sanitizeAudioMimeType(mimeType);
+
+  const parsed = await generateGeminiJson<VoiceDayResult>([
+    {
+      inlineData: {
+        mimeType: cleanMime,
+        data: base64Audio,
+      },
+    },
+    {
+      text: `Listen to this user's daily journal voice note and extract structured fields ONLY for what they actually mentioned.
+User's active habits list: ${JSON.stringify(activeHabitNames)}
+User's enabled journal modules: ${JSON.stringify(enabledModules)}
+
+Return ONLY valid JSON with this exact shape:
+{
+  "transcript": "accurate word-for-word transcription of what the user spoke",
+  "chapter_title": "short 3-6 word warm book-style chapter title for the day",
+  "mood": "one of radiant | calm | okay | heavy | stressed, or null if not implied",
+  "day_score": integer 1 to 10 if user rated their day, else null,
+  "sleep_hours": number (e.g., 7.5) if user mentioned sleep hours, else null,
+  "screen_time_min": integer total minutes (e.g., 195 for 3h 15m) if user mentioned screen time, else null,
+  "completed_habit_names": ["exact strings from the user's active habits list that they mentioned completing"],
+  "story_summary": "clean, warm first-person diary paragraph preserving their own voice and details"
+}
+
+Rules:
+- NEVER invent numbers, habits, or facts that were not spoken.
+- If a metric was not mentioned, return null.
+- Only include habit names that match the provided active habits list.`,
+    },
+  ]);
+
+  const rawScore = parsed.day_score;
+  const dayScore =
+    typeof rawScore === "number" && Number.isFinite(rawScore)
+      ? Math.min(10, Math.max(1, Math.round(rawScore)))
+      : null;
+
+  const rawSleep = parsed.sleep_hours;
+  const sleepHours =
+    typeof rawSleep === "number" &&
+    Number.isFinite(rawSleep) &&
+    rawSleep >= 0 &&
+    rawSleep <= 24
+      ? Math.round(rawSleep * 2) / 2
+      : null;
+
+  const rawScreen = parsed.screen_time_min;
+  const screenTimeMin =
+    typeof rawScreen === "number" &&
+    Number.isFinite(rawScreen) &&
+    rawScreen >= 0 &&
+    rawScreen <= 1440
+      ? Math.round(rawScreen)
+      : null;
+
+  return {
+    transcript: (parsed.transcript || "").trim(),
+    chapter_title: parsed.chapter_title?.trim() || null,
+    mood:
+      parsed.mood && VALID_MOODS.has(parsed.mood) ? parsed.mood : null,
+    day_score: dayScore,
+    sleep_hours: sleepHours,
+    screen_time_min: screenTimeMin,
+    completed_habit_names: Array.isArray(parsed.completed_habit_names)
+      ? parsed.completed_habit_names.filter((n) => typeof n === "string")
+      : [],
+    story_summary: parsed.story_summary?.trim() || null,
   };
 }

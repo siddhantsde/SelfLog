@@ -82,7 +82,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
           role="dialog"
           aria-modal="true"
           aria-labelledby="auth-modal-title"
@@ -91,17 +91,17 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="w-full max-w-md rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-6 sm:p-7 text-[var(--sl-ink)]"
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-md ink-border ink-shadow bg-[var(--sl-card)] p-6 sm:p-7 text-[var(--sl-ink)]"
           >
             <div className="flex items-start justify-between gap-4 mb-5">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                  Private Life Book
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
+                  PRIVATE LIFE BOOK
                 </span>
                 <h2
                   id="auth-modal-title"
-                  className="font-display text-[28px] leading-[34px] text-[var(--sl-ink)]"
+                  className="font-serif text-[28px] leading-[34px] text-[var(--sl-ink)] mt-0.5"
                 >
                   {mode === "signin"
                     ? "Open your Selflog"
@@ -112,7 +112,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close sign in dialog"
-                className="w-9 h-9 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center text-[var(--sl-ink)] hover:opacity-80 transition-opacity"
+                className="w-9 h-9 ink-border ink-shadow-sm bg-[var(--sl-sheet)] flex items-center justify-center text-[var(--sl-ink)] ink-press"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -122,7 +122,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={isLoading}
-              className="w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#FBE29D] text-[#1F1D1B] px-5 py-3 text-[13px] font-semibold flex items-center justify-center gap-2.5 hover:opacity-90 transition-opacity disabled:opacity-60"
+              className="w-full ink-border ink-shadow-sm bg-[var(--sl-ochre)] text-[var(--sl-ink)] px-5 py-3 font-mono text-[12px] font-semibold uppercase tracking-wider flex items-center justify-center gap-2.5 ink-press disabled:opacity-60"
             >
               <svg
                 className="w-4 h-4"
@@ -139,8 +139,8 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
             <div className="my-5 flex items-center gap-3">
               <div className="h-[1px] flex-1 bg-[var(--sl-border-subtle)]" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                or with email
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
+                OR WITH EMAIL
               </span>
               <div className="h-[1px] flex-1 bg-[var(--sl-border-subtle)]" />
             </div>
@@ -150,7 +150,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                 <div className="flex flex-col gap-1">
                   <label
                     htmlFor="auth-name"
-                    className="text-[12px] font-medium text-[var(--sl-muted)]"
+                    className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]"
                   >
                     Your name
                   </label>
@@ -160,7 +160,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Elena Vance"
-                    className="w-full rounded-[12px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2.5 text-[14px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)] focus:outline-none"
+                    className="w-full ink-border bg-[var(--sl-sheet)] px-3.5 py-2.5 text-[14px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)] focus:outline-none"
                   />
                 </div>
               )}
@@ -168,7 +168,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="auth-email"
-                  className="text-[12px] font-medium text-[var(--sl-muted)]"
+                  className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]"
                 >
                   Email address
                 </label>
@@ -181,7 +181,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full rounded-[12px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] pl-10 pr-3.5 py-2.5 text-[14px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)] focus:outline-none"
+                    className="w-full ink-border bg-[var(--sl-sheet)] pl-10 pr-3.5 py-2.5 text-[14px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -189,7 +189,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="auth-password"
-                  className="text-[12px] font-medium text-[var(--sl-muted)]"
+                  className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]"
                 >
                   Password
                 </label>
@@ -203,13 +203,13 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 8 characters"
-                    className="w-full rounded-[12px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] pl-10 pr-3.5 py-2.5 text-[14px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)] focus:outline-none"
+                    className="w-full ink-border bg-[var(--sl-sheet)] pl-10 pr-3.5 py-2.5 text-[14px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)] focus:outline-none"
                   />
                 </div>
               </div>
 
               {error && (
-                <p className="rounded-[12px] border-[1.25px] border-[#E88D67] bg-[#F5C6C2]/30 px-3.5 py-2 text-[13px] text-[var(--sl-ink)]">
+                <p className="ink-border bg-[var(--sl-rose)] px-3.5 py-2 text-[13px] text-[var(--sl-ink)]">
                   {error}
                 </p>
               )}
@@ -217,7 +217,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="mt-1 w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-3 text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-60"
+                className="mt-1 w-full ink-border ink-shadow-sm bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-3 font-mono text-[12px] font-semibold uppercase tracking-wider flex items-center justify-center gap-2 ink-press disabled:opacity-60"
               >
                 <span>
                   {isLoading

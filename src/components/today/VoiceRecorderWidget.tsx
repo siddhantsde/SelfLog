@@ -138,25 +138,25 @@ export function VoiceRecorderWidget({
 
   if (isProcessing) {
     return (
-      <div className="inline-flex items-center gap-2 rounded-full bg-[var(--sl-cta)] text-[var(--sl-cta-text)] border-[1.25px] border-[var(--sl-border)] px-4 py-2 text-[12px] font-semibold">
+      <div className="inline-flex items-center gap-2 bg-[var(--sl-cta)] text-[var(--sl-cta-text)] ink-border ink-shadow-sm px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider">
         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-        <span>Listening &amp; organizing your page...</span>
+        <span>TRANSCRIBING &amp; AUTO-FILLING...</span>
       </div>
     );
   }
 
   if (isRecording) {
     return (
-      <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full bg-[var(--sl-sheet)] border-[1.25px] border-[var(--sl-border)] px-3.5 py-1.5">
+      <div className="inline-flex flex-wrap items-center gap-2.5 bg-[var(--sl-card)] ink-border ink-shadow-sm px-3.5 py-2">
         <span className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#E88D67] animate-pulse" />
+          <span className="w-2.5 h-2.5 bg-[#C84B31] animate-pulse" />
           <span className="flex items-center gap-0.5 h-4" aria-hidden="true">
-            <span className="w-0.5 h-2 rounded-full bg-[var(--sl-ink)] animate-pulse" />
-            <span className="w-0.5 h-4 rounded-full bg-[var(--sl-ink)] animate-pulse" />
-            <span className="w-0.5 h-2.5 rounded-full bg-[var(--sl-ink)] animate-pulse" />
-            <span className="w-0.5 h-3.5 rounded-full bg-[var(--sl-ink)] animate-pulse" />
+            <span className="w-0.5 h-2 bg-[var(--sl-ink)] animate-pulse" />
+            <span className="w-0.5 h-4 bg-[var(--sl-ink)] animate-pulse" />
+            <span className="w-0.5 h-2.5 bg-[var(--sl-ink)] animate-pulse" />
+            <span className="w-0.5 h-3.5 bg-[var(--sl-ink)] animate-pulse" />
           </span>
-          <span className="text-[12px] font-semibold tabular-nums">
+          <span className="font-mono text-[11px] font-semibold tabular-nums">
             {formatDurationSec(elapsedSec)} / {formatDurationSec(maxSeconds)}
           </span>
         </span>
@@ -164,10 +164,10 @@ export function VoiceRecorderWidget({
         <button
           type="button"
           onClick={() => stopRecording(false)}
-          className="inline-flex items-center gap-1 rounded-full bg-[var(--sl-cta)] text-[var(--sl-cta-text)] border-[1.25px] border-[var(--sl-border)] px-3 py-1 text-[11px] font-semibold hover:opacity-90"
+          className="inline-flex items-center gap-1.5 bg-[var(--sl-cta)] text-[var(--sl-cta-text)] ink-border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider ink-press"
         >
           <Square className="w-3 h-3 fill-current" />
-          <span>Stop &amp; Save</span>
+          <span>STOP &amp; FILL</span>
         </button>
 
         <button
@@ -175,7 +175,7 @@ export function VoiceRecorderWidget({
           onClick={() => stopRecording(true)}
           aria-label="Cancel recording"
           title="Cancel recording"
-          className="w-7 h-7 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] flex items-center justify-center hover:opacity-80"
+          className="w-7 h-7 ink-border bg-[var(--sl-sheet)] flex items-center justify-center ink-press"
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -188,7 +188,7 @@ export function VoiceRecorderWidget({
       type="button"
       onClick={startRecording}
       disabled={disabled}
-      className="inline-flex items-center gap-2 rounded-full bg-[var(--sl-cta)] text-[var(--sl-cta-text)] border-[1.25px] border-[var(--sl-border)] px-4 py-2 text-[13px] font-semibold tabular-nums hover:opacity-90 transition-opacity disabled:opacity-50"
+      className="inline-flex items-center gap-2 bg-[var(--sl-cta)] text-[var(--sl-cta-text)] ink-border ink-shadow-sm px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider tabular-nums ink-press disabled:opacity-50"
     >
       <Mic className="w-4 h-4" />
       <span>{label}</span>

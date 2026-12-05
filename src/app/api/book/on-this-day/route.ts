@@ -98,6 +98,20 @@ export async function GET(request: Request) {
     const snippet =
       text.length > 160 ? `${text.slice(0, 157).trimEnd()}...` : text;
 
+    let firstPhotoUrl: string | null = r.photoR2Key
+      ? `/api/media/${r.photoR2Key}`
+      : null;
+    if (!firstPhotoUrl && r.photoKeysJson) {
+      try {
+        const parsed = JSON.parse(r.photoKeysJson);
+        if (Array.isArray(parsed) && parsed[0]?.key) {
+          firstPhotoUrl = `/api/media/${parsed[0].key}`;
+        }
+      } catch {
+        // ignore
+      }
+    }
+
     return NextResponse.json({
       memory: {
         id: r.id,
@@ -105,7 +119,8 @@ export async function GET(request: Request) {
         label: chosen.label,
         chapter_title: r.chapterTitle,
         snippet,
-        photo_url: r.photoR2Key ? `/api/media/${r.photoR2Key}` : null,
+        selfie_url: r.selfieR2Key ? `/api/media/${r.selfieR2Key}` : null,
+        photo_url: firstPhotoUrl || (r.selfieR2Key ? `/api/media/${r.selfieR2Key}` : null),
         audio_url: r.audioR2Key ? `/api/media/${r.audioR2Key}` : null,
         audio_duration_sec: r.audioDurationSec,
       },

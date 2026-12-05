@@ -1,7 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Serif, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
 
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
@@ -11,10 +18,10 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plus-jakarta",
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-mono",
   display: "swap",
 });
 
@@ -38,8 +45,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7C59F" },
-    { media: "(prefers-color-scheme: dark)", color: "#26211D" },
+    { media: "(prefers-color-scheme: light)", color: "#F4F1EA" },
+    { media: "(prefers-color-scheme: dark)", color: "#141312" },
   ],
 };
 
@@ -51,10 +58,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${plusJakartaSans.variable}`}
+      className={`${bricolageGrotesque.variable} ${instrumentSerif.variable} ${ibmPlexMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="antialiased selection:bg-[#F7C59F] selection:text-[#1F1D1B]">
+      <body className="antialiased selection:bg-[#F2C94C] selection:text-[#121212]">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selflog — Calendar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'archival-stone': '#F4F1EA',
+        'stark-white': '#FFFFFF',
+        'carbon-black': '#121212',
+        'warm-ochre': '#F2C94C',
+        'powder-slate': '#C9DCE8',
+        'dusty-rose': '#EBC3CC',
+        'sage-moss': '#BDD6C2',
+        'muted-ink': '#52504C',
+        'primary': '#121212',
+        'on-primary': '#FFFFFF',
+        'surface': '#F4F1EA',
+        'on-surface': '#121212',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#121212',
+        'outline': '#121212',
+        'outline-subtle': '#D8D3C8',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+        'sm': '2px',
+        'md': '2px',
+        'lg': '2px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+        'desktop-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Instrument Serif"', 'sans-serif'],
+        'body': ['"Bricolage Grotesque"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'journal-title': ['30px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'journal-title-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .ink-border { border: 1.5px solid #121212; }
+    .ink-border-b { border-bottom: 1.5px solid #121212; }
+    .ink-border-t { border-top: 1.5px solid #121212; }
+    .ink-border-l { border-left: 1.5px solid #121212; }
+    .ink-border-today { border: 2px solid #121212; }
+    .ink-shadow { box-shadow: 3px 3px 0px #121212; }
+    .ink-shadow-sm { box-shadow: 2px 2px 0px #121212; }
+  </style>
+</head>
+<body class="bg-archival-stone text-carbon-black font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-archival-stone flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div>
+      <!-- Dusty Rose Top Frame -->
+      <section class="bg-dusty-rose ink-border-b">
+        <header class="px-page-margin py-4 ink-border-b flex items-center justify-between">
+          <div class="bg-stark-white ink-border ink-shadow-sm px-3 py-1.5 rounded-none">
+            <span class="font-mono text-mono-md uppercase tracking-widest text-carbon-black" data-design-text-token="mono-md">CALENDAR</span>
+          </div>
+          <div class="bg-stark-white ink-border ink-shadow-sm px-3 py-1.5 rounded-none">
+            <span class="font-mono text-mono-sm uppercase tabular-nums text-carbon-black" data-design-text-token="mono-sm">OCT 2026</span>
+          </div>
+        </header>
+
+        <!-- 3-Cell Rectangular Segmented Switch -->
+        <div class="px-page-margin py-4">
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="Archive views" class="grid grid-cols-3 bg-stark-white ink-border ink-shadow-sm">
+              <button role="tab" id="tab-calendar" aria-selected="true" tabindex="0" class="seg-tab py-2.5 px-2 bg-carbon-black text-stark-white font-mono text-mono-sm uppercase tracking-wider text-center">
+                <span data-design-text-token="mono-sm">CALENDAR</span>
+              </button>
+              <button role="tab" id="tab-diary" aria-selected="false" tabindex="-1" class="seg-tab py-2.5 px-2 bg-stark-white text-carbon-black ink-border-l font-mono text-mono-sm uppercase tracking-wider text-center">
+                <span data-design-text-token="mono-sm">DIARY</span>
+              </button>
+              <button role="tab" id="tab-selfies" aria-selected="false" tabindex="-1" class="seg-tab py-2.5 px-2 bg-stark-white text-carbon-black ink-border-l font-mono text-mono-sm uppercase tracking-wider text-center">
+                <span data-design-text-token="mono-sm">SELFIES</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Archival Stone Content -->
+      <main class="px-page-margin py-5 flex flex-col gap-6">
+        <!-- 7-Column Rectangular Monthly Grid -->
+        <section class="bg-stark-white ink-border ink-shadow rounded-none p-3 flex flex-col gap-2">
+          <div class="grid grid-cols-7 gap-1.5 text-center">
+            <span class="font-mono text-mono-sm uppercase text-muted-ink">M</span>
+            <span class="font-mono text-mono-sm uppercase text-muted-ink">T</span>
+            <span class="font-mono text-mono-sm uppercase text-muted-ink">W</span>
+            <span class="font-mono text-mono-sm uppercase text-muted-ink">T</span>
+            <span class="font-mono text-mono-sm uppercase text-muted-ink">F</span>
+            <span class="font-mono text-mono-sm uppercase text-muted-ink">S</span>
+            <span class="font-mono text-mono-sm uppercase text-muted-ink">S</span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5">
+            <!-- Empty leading days (Thu Oct 1) -->
+            <div class="aspect-square bg-archival-stone"></div>
+            <div class="aspect-square bg-archival-stone"></div>
+            <div class="aspect-square bg-archival-stone"></div>
+            <div class="aspect-square bg-sage-moss ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">1</span>
+            </div>
+            <div class="aspect-square bg-warm-ochre ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">2</span>
+            </div>
+            <div class="aspect-square relative ink-border overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSrsRK1WuHdbk_KVZhsk_c47qqbh7ohHmNvxaOCv9d0BtZGemw5YZyckeBpCC34gwvAPMkkFkMMHFQJUxFagMjU-scE3HGMtxoyvu67WZIUQjjZk6GwziWloTfTVtCk0raKGlGut6bmSM-p_sa0E0OdKDHdz_60mbps1cQc0cm6A4wtUOZ1rplkdiUs7k3As-zv1KMbGbFNi3YkcRxH9rqg5CSChD0pR38UNjC0RDZO00TR1g4ZOLOz7OILQ" alt="Oct 3 memory" class="w-full h-full object-cover">
+            </div>
+            <div class="aspect-square bg-powder-slate ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">4</span>
+            </div>
+
+            <!-- Week 2 -->
+            <div class="aspect-square bg-sage-moss ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">5</span>
+            </div>
+            <div class="aspect-square bg-dusty-rose ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">6</span>
+            </div>
+            <div class="aspect-square relative ink-border overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCV082yUUOOSku05N7pQEGQLefOOCqBU_WWUTxRaxYDmOIuCC70VAuiTMLX5zmx5RTAtOsSXdX21LyLAqoy_Fbl2um-gmDEuHowtsi0WZ4HcL27vaCFVOGY_ezohMqfzEUrj5RWJapzbqpLlyQG_ZEKvuzzJf-NUj7xTVsD4t0t5S-HX1QPCqz8JC5eIlikcYzOxqYmNV-AszTNAqqUDEH-ZlH6ioIvxRXwwMfEg3T3gtDtiV4SOkItQpyhjFE" alt="Oct 7 memory" class="w-full h-full object-cover">
+            </div>
+            <div class="aspect-square bg-warm-ochre ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">8</span>
+            </div>
+            <div class="aspect-square bg-sage-moss ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">9</span>
+            </div>
+            <div class="aspect-square bg-powder-slate ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">10</span>
+            </div>
+            <div class="aspect-square relative ink-border overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCnBEOTHvp6ogBRY-C0QQ3qDlFxFz6Q1u1SP1BJ3wMOxPoZFBy1JHTvM5-G-NdS1rcBkW6v7omQLasJhDFaQJERmja_GaW4NUqLZCNO4tztyWI6CsdEHDPVgJx4Hf8cw33sFBcrPYLZPOuojd5RSWnoA6fyobm-3CmIiWtP7W_FbFVoLW7f31m-nwtd4OQ0Nm_2wGnexqH7Cqhe-PJoz_eUMJnzWayROwTJRspWxDXyFOFOJrmFjaUSnwbCvw" alt="Oct 11 memory" class="w-full h-full object-cover">
+            </div>
+
+            <!-- Week 3 -->
+            <div class="aspect-square bg-sage-moss ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">12</span>
+            </div>
+            <div class="aspect-square bg-warm-ochre ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">13</span>
+            </div>
+            <div class="aspect-square bg-sage-moss ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">14</span>
+            </div>
+            <div class="aspect-square bg-powder-slate ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">15</span>
+            </div>
+            <div class="aspect-square relative ink-border overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSrsRK1WuHdbk_KVZhsk_c47qqbh7ohHmNvxaOCv9d0BtZGemw5YZyckeBpCC34gwvAPMkkFkMMHFQJUxFagMjU-scE3HGMtxoyvu67WZIUQjjZk6GwziWloTfTVtCk0raKGlGut6bmSM-p_sa0E0OdKDHdz_60mbps1cQc0cm6A4wtUOZ1rplkdiUs7k3As-zv1KMbGbFNi3YkcRxH9rqg5CSChD0pR38UNjC0RDZO00TR1g4ZOLOz7OILQ" alt="Oct 16 memory" class="w-full h-full object-cover">
+            </div>
+            <div class="aspect-square bg-warm-ochre ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">17</span>
+            </div>
+            <div class="aspect-square bg-sage-moss ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">18</span>
+            </div>
+
+            <!-- Week 4 -->
+            <div class="aspect-square bg-dusty-rose ink-border flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums">19</span>
+            </div>
+            <div class="aspect-square relative ink-border overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCV082yUUOOSku05N7pQEGQLefOOCqBU_WWUTxRaxYDmOIuCC70VAuiTMLX5zmx5RTAtOsSXdX21LyLAqoy_Fbl2um-gmDEuHowtsi0WZ4HcL27vaCFVOGY_ezohMqfzEUrj5RWJapzbqpLlyQG_ZEKvuzzJf-NUj7xTVsD4t0t5S-HX1QPCqz8JC5eIlikcYzOxqYmNV-AszTNAqqUDEH-ZlH6ioIvxRXwwMfEg3T3gtDtiV4SOkItQpyhjFE" alt="Oct 20 memory" class="w-full h-full object-cover">
+            </div>
+            <!-- Today (Oct 21) with bold 2px black frame -->
+            <div class="aspect-square relative ink-border-today overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEfP28epSciTV3s0nNxo4ATtxLr64_cfdpt-fZDQE16Y3tC7hG2BAc349b2HtfYpyG2u6VXSr38_nIT_DvcylxuSR9eRW42FgHbRU_51NwZx2uws6Fyz6geEhHYQ9wCDx5bPwvnH21NBakD_ABJrL1oczAjDli9XZVQYr5WUjOi3vljV0C7FL0AbJ_9zKMRXZFvNVcYmwJP8r7bB0MrKqPezTiQbKUBgNHjjBvZE8zpR_WWZmqa0aftBY" alt="Today Oct 21 selfie" class="w-full h-full object-cover">
+            </div>
+            <div class="aspect-square bg-archival-stone flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums text-muted-ink">22</span>
+            </div>
+            <div class="aspect-square bg-archival-stone flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums text-muted-ink">23</span>
+            </div>
+            <div class="aspect-square bg-archival-stone flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums text-muted-ink">24</span>
+            </div>
+            <div class="aspect-square bg-archival-stone flex items-start justify-start p-1">
+              <span class="font-mono text-mono-sm tabular-nums text-muted-ink">25</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ON THIS DAY // 1 MONTH AGO Memory Card -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-stark-white text-carbon-black ink-border ink-shadow rounded-none flex flex-col">
+          <header class="px-4 py-2.5 ink-border-b flex items-center justify-between">
+            <span class="font-mono text-mono-sm uppercase text-carbon-black" data-design-text-token="mono-sm">ON THIS DAY // 1 MONTH AGO</span>
+            <span class="font-mono text-mono-sm uppercase bg-dusty-rose px-2 py-0.5 ink-border" data-design-text-token="mono-sm">SEP 21</span>
+          </header>
+          <div class="p-4 flex gap-3.5 items-start">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCnBEOTHvp6ogBRY-C0QQ3qDlFxFz6Q1u1SP1BJ3wMOxPoZFBy1JHTvM5-G-NdS1rcBkW6v7omQLasJhDFaQJERmja_GaW4NUqLZCNO4tztyWI6CsdEHDPVgJx4Hf8cw33sFBcrPYLZPOuojd5RSWnoA6fyobm-3CmIiWtP7W_FbFVoLW7f31m-nwtd4OQ0Nm_2wGnexqH7Cqhe-PJoz_eUMJnzWayROwTJRspWxDXyFOFOJrmFjaUSnwbCvw" alt="Reading lamp in evening" class="w-16 h-16 object-cover ink-border shrink-0">
+            <div class="flex flex-col gap-1">
+              <h3 class="font-title text-journal-title-mobile text-carbon-black" data-design-text-token="journal-title-mobile">Rain Before Midnight</h3>
+              <p class="font-body text-body-sm text-carbon-black text-pretty" data-design-text-token="body-sm">
+                Read two chapters by the window while the storm cleared out the week&#39;s noise.
+              </p>
+            </div>
+          </div>
+          <footer class="ink-border-t flex items-stretch">
+            <button type="button" id="audio-play-btn" class="flex-1 px-4 py-2.5 flex items-center justify-between font-mono text-mono-md uppercase text-left hover:bg-archival-stone">
+              <span class="flex items-center gap-2.5">
+                <span id="audio-icon" class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="mono-md">0:48</span>
+              </span>
+              <span class="flex items-center gap-1 h-3.5" aria-hidden="true">
+                <span class="w-1 h-2 bg-carbon-black"></span>
+                <span class="w-1 h-3.5 bg-carbon-black"></span>
+                <span class="w-1 h-2.5 bg-carbon-black"></span>
+                <span class="w-1 h-3.5 bg-carbon-black"></span>
+                <span class="w-1 h-2 bg-carbon-black"></span>
+                <span class="w-1 h-3 bg-carbon-black"></span>
+              </span>
+            </button>
+          </footer>
+        </article>
+      </main>
+    </div>
+
+    <!-- Fixed Rectangular Bottom Nav Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto bg-stark-white ink-border-t">
+      <div role="tablist" class="grid grid-cols-4">
+        <a role="tab" aria-selected="false" href="../mobile-home/MobileHome.html" class="py-2.5 px-1 bg-stark-white text-carbon-black flex flex-col items-center justify-center gap-1 hover:bg-archival-stone">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+          <span class="font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">HOME</span>
+        </a>
+        <a role="tab" aria-selected="false" href="../mobile-journal/MobileJournal.html" class="py-2.5 px-1 bg-stark-white text-carbon-black ink-border-l flex flex-col items-center justify-center gap-1 hover:bg-archival-stone">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">edit_note</span>
+          <span class="font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">JOURNAL</span>
+        </a>
+        <a role="tab" aria-selected="true" href="#" class="py-2.5 px-1 bg-dusty-rose text-carbon-black ink-border-l flex flex-col items-center justify-center gap-1">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_today</span>
+          <span class="font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">CALENDAR</span>
+        </a>
+        <a role="tab" aria-selected="false" href="#analytics" class="py-2.5 px-1 bg-stark-white text-carbon-black ink-border-l flex flex-col items-center justify-center gap-1 hover:bg-archival-stone">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bar_chart</span>
+          <span class="font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">ANALYTICS</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    document.querySelectorAll('.seg-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        document.querySelectorAll('.seg-tab').forEach(function (t) {
+          t.classList.remove('bg-carbon-black', 'text-stark-white');
+          t.classList.add('bg-stark-white', 'text-carbon-black');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.remove('bg-stark-white', 'text-carbon-black');
+        tab.classList.add('bg-carbon-black', 'text-stark-white');
+        tab.setAttribute('aria-selected', 'true');
+      });
+    });
+
+    var playing = false;
+    document.getElementById('audio-play-btn').addEventListener('click', function () {
+      playing = !playing;
+      document.getElementById('audio-icon').textContent = playing ? 'pause' : 'play_arrow';
+    });
+  </script>
+
+
+</body></html>

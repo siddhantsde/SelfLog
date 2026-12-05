@@ -3,6 +3,8 @@
 import React from "react";
 import { motion } from "framer-motion";
 
+export const SILKY_EASE = [0.22, 1, 0.36, 1] as const;
+
 export const staggerContainerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -14,14 +16,13 @@ export const staggerContainerVariants = {
 };
 
 export const staggerItemVariants = {
-  hidden: { opacity: 0, y: 8 },
+  hidden: { opacity: 0, y: 6 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      type: "spring" as const,
-      stiffness: 380,
-      damping: 32,
+      duration: 0.24,
+      ease: SILKY_EASE,
     },
   },
 };
@@ -29,9 +30,9 @@ export const staggerItemVariants = {
 export function PageTransition({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
+      transition={{ duration: 0.22, ease: SILKY_EASE }}
     >
       {children}
     </motion.div>

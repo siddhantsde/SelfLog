@@ -1,25 +1,38 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-instrument-serif), Georgia, serif;
-  --font-headline: var(--font-instrument-serif), Georgia, serif;
-  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-title: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-label: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-bricolage), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-headline: var(--font-bricolage), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-bricolage), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: var(--font-bricolage), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-title: var(--font-bricolage), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --color-warm-apricot: #F7C59F;
-  --color-cream-paper: #FDFBF7;
+  --color-archival-stone: #F4F1EA;
+  --color-stark-white: #FFFFFF;
+  --color-carbon-black: #121212;
+  --color-warm-ochre: #F2C94C;
+  --color-powder-slate: #C9DCE8;
+  --color-dusty-rose: #EBC3CC;
+  --color-sage-moss: #BDD6C2;
+  --color-muted-ink: #52504C;
+  --color-subtle-line: #D8D3C8;
+
+  /* Legacy aliases mapped to Archival Stationery */
+  --color-warm-apricot: #F2C94C;
+  --color-cream-paper: #F4F1EA;
   --color-pure-white: #FFFFFF;
-  --color-terracotta: #E88D67;
-  --color-charcoal: #1F1D1B;
-  --color-butter: #FBE29D;
-  --color-soft-sage: #C5E3D3;
-  --color-soft-lavender: #DDD4EE;
-  --color-soft-blush: #F5C6C2;
-  --color-sidebar-cream: #F8F4EC;
-  --color-outline-subtle: #CBC5C2;
-  --color-muted-day: #6F6A64;
+  --color-terracotta: #F2C94C;
+  --color-charcoal: #121212;
+  --color-butter: #F2C94C;
+  --color-soft-sage: #BDD6C2;
+  --color-soft-lavender: #C9DCE8;
+  --color-soft-blush: #EBC3CC;
+  --color-sidebar-cream: #FFFFFF;
+  --color-outline-subtle: #D8D3C8;
+  --color-muted-day: #52504C;
 
   --color-night-bg: #141312;
   --color-night-card: #1E1C1A;
@@ -27,22 +40,31 @@
   --color-night-text: #F3EFE9;
   --color-night-text-muted: #9B948C;
   --color-night-peach: #E89976;
-  --color-night-band: #26211D;
+  --color-night-band: #1E1C1A;
 }
 
 :root {
-  --sl-sheet: #FDFBF7;
+  --sl-sheet: #F4F1EA;
   --sl-card: #FFFFFF;
-  --sl-sidebar: #F8F4EC;
-  --sl-ink: #1F1D1B;
-  --sl-muted: #6F6A64;
-  --sl-border: #1F1D1B;
-  --sl-border-subtle: #CBC5C2;
-  --sl-cta: #E88D67;
-  --sl-cta-text: #1F1D1B;
-  --sl-band-today: #F7C59F;
-  --sl-band-book: #C5E3D3;
-  --sl-band-insights: #FBE29D;
+  --sl-sidebar: #FFFFFF;
+  --sl-ink: #121212;
+  --sl-muted: #52504C;
+  --sl-border: #121212;
+  --sl-border-subtle: #D8D3C8;
+  --sl-shadow: #121212;
+  --sl-cta: #121212;
+  --sl-cta-text: #FFFFFF;
+  --sl-ochre: #F2C94C;
+  --sl-slate: #C9DCE8;
+  --sl-rose: #EBC3CC;
+  --sl-sage: #BDD6C2;
+  --sl-band-home: #F2C94C;
+  --sl-band-journal: #C9DCE8;
+  --sl-band-calendar: #EBC3CC;
+  --sl-band-analytics: #BDD6C2;
+  --sl-band-today: #F2C94C;
+  --sl-band-book: #EBC3CC;
+  --sl-band-insights: #BDD6C2;
 }
 
 html.dark {
@@ -51,17 +73,52 @@ html.dark {
   --sl-sidebar: #1E1C1A;
   --sl-ink: #F3EFE9;
   --sl-muted: #9B948C;
-  --sl-border: #34302C;
+  --sl-border: #4A443E;
   --sl-border-subtle: #34302C;
-  --sl-cta: #E89976;
+  --sl-shadow: #000000;
+  --sl-cta: #F3EFE9;
   --sl-cta-text: #141312;
-  --sl-band-today: #26211D;
-  --sl-band-book: #26211D;
-  --sl-band-insights: #26211D;
+  --sl-ochre: #4A3D18;
+  --sl-slate: #1E2E38;
+  --sl-rose: #3B2329;
+  --sl-sage: #1F3224;
+  --sl-band-home: #282214;
+  --sl-band-journal: #1A242B;
+  --sl-band-calendar: #2B1C20;
+  --sl-band-analytics: #1A261E;
+  --sl-band-today: #282214;
+  --sl-band-book: #2B1C20;
+  --sl-band-insights: #1A261E;
+}
+
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 body {
   background-color: var(--sl-sheet);
   color: var(--sl-ink);
-  font-family: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-bricolage), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.ink-border {
+  border: 1.5px solid var(--sl-border);
+}
+
+.ink-shadow {
+  box-shadow: 3px 3px 0px var(--sl-shadow);
+}
+
+.ink-shadow-sm {
+  box-shadow: 2px 2px 0px var(--sl-shadow);
+}
+
+.ink-press {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.ink-press:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0px var(--sl-shadow);
 }

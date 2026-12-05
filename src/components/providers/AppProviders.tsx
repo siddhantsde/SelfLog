@@ -314,7 +314,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig
       reducedMotion="user"
-      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
     >
       <AppContext.Provider value={value}>
         <div

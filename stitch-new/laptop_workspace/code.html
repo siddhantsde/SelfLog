@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selflog — Editorial Architect&#39;s Desk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'archival-stone': '#F4F1EA',
+        'stark-white': '#FFFFFF',
+        'carbon-black': '#121212',
+        'warm-ochre': '#F2C94C',
+        'powder-slate': '#C9DCE8',
+        'dusty-rose': '#EBC3CC',
+        'sage-moss': '#BDD6C2',
+        'muted-ink': '#52504C',
+        'primary': '#121212',
+        'on-primary': '#FFFFFF',
+        'surface': '#F4F1EA',
+        'on-surface': '#121212',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#121212',
+        'outline': '#121212',
+        'outline-subtle': '#D8D3C8',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+        'sm': '2px',
+        'md': '2px',
+        'lg': '2px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+        'desktop-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Instrument Serif"', 'sans-serif'],
+        'body': ['"Bricolage Grotesque"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'journal-title': ['30px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'journal-title-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .ink-border { border: 1.5px solid #121212; }
+    .ink-border-r { border-right: 1.5px solid #121212; }
+    .ink-border-b { border-bottom: 1.5px solid #121212; }
+    .ink-border-t { border-top: 1.5px solid #121212; }
+    .ink-border-l { border-left: 1.5px solid #121212; }
+    .ink-shadow { box-shadow: 3px 3px 0px #121212; }
+    .ink-shadow-sm { box-shadow: 2px 2px 0px #121212; }
+    .sidebar-w { width: 220px; }
+    .workspace-max { max-width: 1060px; }
+  </style>
+</head>
+<body class="bg-archival-stone text-carbon-black font-body antialiased">
+  <div class="min-h-[1024px] flex bg-archival-stone" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Slim Left Sidebar (220px) -->
+    <aside class="sidebar-w shrink-0 min-h-[1024px] bg-stark-white ink-border-r flex flex-col justify-between p-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-8">
+        <!-- Sharp Boxed SELFLOG Logo -->
+        <div class="bg-warm-ochre ink-border ink-shadow-sm px-3.5 py-2 rounded-none self-start">
+          <span class="font-mono text-mono-md uppercase tracking-widest text-carbon-black" data-design-text-token="mono-md">SELFLOG</span>
+        </div>
+
+        <!-- 4 Full-Width Stacked Rectangular Navigation Cells -->
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-3">
+          <a href="#" class="bg-warm-ochre text-carbon-black ink-border ink-shadow-sm rounded-none flex items-stretch justify-between">
+            <span class="px-3.5 py-2.5 font-mono text-mono-sm uppercase flex items-center" data-design-text-token="mono-sm">HOME</span>
+            <span class="w-10 ink-border-l flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+            </span>
+          </a>
+          <a href="../mobile-journal/MobileJournal.html" class="bg-stark-white text-carbon-black ink-border ink-shadow-sm rounded-none flex items-stretch justify-between hover:bg-powder-slate">
+            <span class="px-3.5 py-2.5 font-mono text-mono-sm uppercase flex items-center" data-design-text-token="mono-sm">JOURNAL</span>
+            <span class="w-10 bg-powder-slate ink-border-l flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">edit_note</span>
+            </span>
+          </a>
+          <a href="../mobile-calendar/MobileCalendar.html" class="bg-stark-white text-carbon-black ink-border ink-shadow-sm rounded-none flex items-stretch justify-between hover:bg-dusty-rose">
+            <span class="px-3.5 py-2.5 font-mono text-mono-sm uppercase flex items-center" data-design-text-token="mono-sm">CALENDAR</span>
+            <span class="w-10 bg-dusty-rose ink-border-l flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_today</span>
+            </span>
+          </a>
+          <a href="#analytics" class="bg-stark-white text-carbon-black ink-border ink-shadow-sm rounded-none flex items-stretch justify-between hover:bg-sage-moss">
+            <span class="px-3.5 py-2.5 font-mono text-mono-sm uppercase flex items-center" data-design-text-token="mono-sm">ANALYTICS</span>
+            <span class="w-10 bg-sage-moss ink-border-l flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bar_chart</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Day/Night Switch & PIN Lock Box -->
+      <div class="flex flex-col gap-3">
+        <div class="grid grid-cols-2 bg-stark-white ink-border ink-shadow-sm rounded-none">
+          <button type="button" class="py-2 bg-warm-ochre text-carbon-black font-mono text-mono-sm uppercase flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">light_mode</span>
+            <span>DAY</span>
+          </button>
+          <button type="button" class="py-2 ink-border-l bg-stark-white text-carbon-black font-mono text-mono-sm uppercase flex items-center justify-center gap-1 hover:bg-archival-stone">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">dark_mode</span>
+            <span>NIGHT</span>
+          </button>
+        </div>
+
+        <button type="button" class="w-full bg-stark-white text-carbon-black ink-border ink-shadow-sm rounded-none flex items-stretch justify-between hover:bg-archival-stone">
+          <span class="px-3.5 py-2.5 font-mono text-mono-sm uppercase flex items-center" data-design-text-token="mono-sm">PIN LOCK</span>
+          <span class="w-10 ink-border-l flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">lock</span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Spacious Centered Workspace -->
+    <main class="flex-1 p-desktop-margin flex justify-center">
+      <div class="w-full workspace-max flex flex-col gap-8">
+        <!-- Workspace Header -->
+        <header class="flex items-end justify-between pb-5 ink-border-b">
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">SUNDAY // OCT 21, 2026</span>
+            <h1 class="font-display text-display-lg text-carbon-black" data-design-text-token="display-lg">Good evening, Sid</h1>
+          </div>
+          <div class="bg-sage-moss ink-border ink-shadow-sm px-3.5 py-2 rounded-none">
+            <span class="font-mono text-mono-md uppercase tabular-nums text-carbon-black" data-design-text-token="mono-md">STREAK // 14 DAYS</span>
+          </div>
+        </header>
+
+        <!-- Two-Column 60% / 40% Rectangular Layout -->
+        <div class="grid grid-cols-12 gap-8 items-start">
+          <!-- Left Column (60% -> 7 cols) -->
+          <div class="col-span-7 flex flex-col gap-6">
+            <!-- Split-Cell Speak Your Day Bar -->
+            <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full bg-stark-white text-carbon-black ink-border ink-shadow rounded-none flex items-stretch justify-between text-left transition-transform duration-state-change ease-state-change active:translate-x-0.5 active:translate-y-0.5">
+              <span class="px-5 py-4 font-mono text-mono-md uppercase text-carbon-black flex items-center" data-design-text-token="mono-md">SPEAK YOUR DAY (30S AUTO-FILL)</span>
+              <span class="w-14 bg-carbon-black text-stark-white ink-border-l flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined">mic</span>
+              </span>
+            </button>
+
+            <!-- Open Instrument Serif Journal Entry Card -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-stark-white text-carbon-black ink-border ink-shadow rounded-none p-6 flex flex-col gap-4">
+              <header class="flex items-center justify-between pb-3 ink-border-b">
+                <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">TODAY&#39;S ENTRY // 00:34 TRANSCRIBED</span>
+                <span class="bg-warm-ochre ink-border px-2.5 py-0.5 font-mono text-mono-sm uppercase tabular-nums" data-design-text-token="mono-sm">SCORE 8/10</span>
+              </header>
+              <h2 class="font-title text-journal-title text-carbon-black" data-design-text-token="journal-title">A Quiet Reset After Work</h2>
+              <p class="font-body text-body-md text-carbon-black text-pretty max-w-prose" data-design-text-token="body-md">
+                Finished the sprint review early and walked three miles without headphones. Keeping the phone on the kitchen counter after nine made reading twenty pages effortless before sleep.
+              </p>
+            </article>
+
+            <!-- Sharp Rectangular Daily Selfie & Photo Strip -->
+            <section class="flex flex-col gap-3">
+              <h2 class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">DAILY SELFIE &amp; PHOTO STRIP</h2>
+              <div class="grid grid-cols-4 gap-3">
+                <div class="bg-stark-white ink-border ink-shadow-sm p-1.5 flex flex-col gap-1">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEfP28epSciTV3s0nNxo4ATtxLr64_cfdpt-fZDQE16Y3tC7hG2BAc349b2HtfYpyG2u6VXSr38_nIT_DvcylxuSR9eRW42FgHbRU_51NwZx2uws6Fyz6geEhHYQ9wCDx5bPwvnH21NBakD_ABJrL1oczAjDli9XZVQYr5WUjOi3vljV0C7FL0AbJ_9zKMRXZFvNVcYmwJP8r7bB0MrKqPezTiQbKUBgNHjjBvZE8zpR_WWZmqa0aftBY" alt="Daily selfie at 18:40" class="w-full h-28 object-cover ink-border">
+                  <span class="font-mono text-mono-sm uppercase tabular-nums" data-design-text-token="mono-sm">18:40</span>
+                </div>
+                <div class="bg-stark-white ink-border ink-shadow-sm p-1.5 flex flex-col gap-1">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSrsRK1WuHdbk_KVZhsk_c47qqbh7ohHmNvxaOCv9d0BtZGemw5YZyckeBpCC34gwvAPMkkFkMMHFQJUxFagMjU-scE3HGMtxoyvu67WZIUQjjZk6GwziWloTfTVtCk0raKGlGut6bmSM-p_sa0E0OdKDHdz_60mbps1cQc0cm6A4wtUOZ1rplkdiUs7k3As-zv1KMbGbFNi3YkcRxH9rqg5CSChD0pR38UNjC0RDZO00TR1g4ZOLOz7OILQ" alt="Morning coffee and notebook" class="w-full h-28 object-cover ink-border">
+                  <span class="font-mono text-mono-sm uppercase tabular-nums" data-design-text-token="mono-sm">08:15</span>
+                </div>
+                <div class="bg-stark-white ink-border ink-shadow-sm p-1.5 flex flex-col gap-1">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCV082yUUOOSku05N7pQEGQLefOOCqBU_WWUTxRaxYDmOIuCC70VAuiTMLX5zmx5RTAtOsSXdX21LyLAqoy_Fbl2um-gmDEuHowtsi0WZ4HcL27vaCFVOGY_ezohMqfzEUrj5RWJapzbqpLlyQG_ZEKvuzzJf-NUj7xTVsD4t0t5S-HX1QPCqz8JC5eIlikcYzOxqYmNV-AszTNAqqUDEH-ZlH6ioIvxRXwwMfEg3T3gtDtiV4SOkItQpyhjFE" alt="Evening walk" class="w-full h-28 object-cover ink-border">
+                  <span class="font-mono text-mono-sm uppercase tabular-nums" data-design-text-token="mono-sm">19:05</span>
+                </div>
+                <div class="bg-stark-white ink-border ink-shadow-sm p-1.5 flex flex-col gap-1">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCnBEOTHvp6ogBRY-C0QQ3qDlFxFz6Q1u1SP1BJ3wMOxPoZFBy1JHTvM5-G-NdS1rcBkW6v7omQLasJhDFaQJERmja_GaW4NUqLZCNO4tztyWI6CsdEHDPVgJx4Hf8cw33sFBcrPYLZPOuojd5RSWnoA6fyobm-3CmIiWtP7W_FbFVoLW7f31m-nwtd4OQ0Nm_2wGnexqH7Cqhe-PJoz_eUMJnzWayROwTJRspWxDXyFOFOJrmFjaUSnwbCvw" alt="Reading lamp" class="w-full h-28 object-cover ink-border">
+                  <span class="font-mono text-mono-sm uppercase tabular-nums" data-design-text-token="mono-sm">21:30</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Column (40% -> 5 cols) -->
+          <div class="col-span-5 flex flex-col gap-6">
+            <!-- Daily Habits Split-Cell Checklist -->
+            <section class="flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">DAILY HABITS</h2>
+                <span class="font-mono text-mono-sm uppercase tabular-nums text-carbon-black" data-design-text-token="mono-sm">2 / 3 DONE</span>
+              </div>
+              <div class="flex flex-col gap-3">
+                <label class="habit-row bg-stark-white text-carbon-black ink-border ink-shadow rounded-none flex items-stretch justify-between cursor-pointer select-none">
+                  <input type="checkbox" checked class="sr-only habit-input">
+                  <span class="px-4 py-3 font-mono text-mono-md uppercase flex items-center" data-design-text-token="mono-md">MORNING GYM</span>
+                  <span class="habit-box w-12 bg-sage-moss ink-border-l flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-carbon-black habit-icon" aria-hidden="true">check</span>
+                  </span>
+                </label>
+                <label class="habit-row bg-stark-white text-carbon-black ink-border ink-shadow rounded-none flex items-stretch justify-between cursor-pointer select-none">
+                  <input type="checkbox" checked class="sr-only habit-input">
+                  <span class="px-4 py-3 font-mono text-mono-md uppercase flex items-center" data-design-text-token="mono-md">READ 20 PAGES</span>
+                  <span class="habit-box w-12 bg-sage-moss ink-border-l flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-carbon-black habit-icon" aria-hidden="true">check</span>
+                  </span>
+                </label>
+                <label class="habit-row bg-stark-white text-carbon-black ink-border ink-shadow rounded-none flex items-stretch justify-between cursor-pointer select-none">
+                  <input type="checkbox" class="sr-only habit-input">
+                  <span class="px-4 py-3 font-mono text-mono-md uppercase flex items-center" data-design-text-token="mono-md">NO LATE SCROLLING</span>
+                  <span class="habit-box w-12 bg-stark-white ink-border-l flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-carbon-black habit-icon hidden" aria-hidden="true">check</span>
+                  </span>
+                </label>
+              </div>
+            </section>
+
+            <!-- 3-Column Vitals Boxes -->
+            <section class="flex flex-col gap-3">
+              <h2 class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">TODAY&#39;S VITALS</h2>
+              <div class="grid grid-cols-3 bg-stark-white ink-border ink-shadow rounded-none">
+                <div class="p-3.5 flex flex-col gap-1">
+                  <span class="font-mono text-mono-lg tabular-nums text-carbon-black" data-design-text-token="mono-lg">8.5</span>
+                  <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">/ SCORE</span>
+                </div>
+                <div class="p-3.5 ink-border-l flex flex-col gap-1">
+                  <span class="font-mono text-mono-lg tabular-nums text-carbon-black" data-design-text-token="mono-lg">7.5H</span>
+                  <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">/ SLEEP</span>
+                </div>
+                <div class="p-3.5 ink-border-l flex flex-col gap-1">
+                  <span class="font-mono text-mono-lg tabular-nums text-carbon-black" data-design-text-token="mono-lg">3H 10M</span>
+                  <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">/ SCREEN</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 7-Day Consistency Bar Graph in Sage Moss -->
+            <section class="bg-stark-white ink-border ink-shadow rounded-none p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <h2 class="font-mono text-mono-sm uppercase text-carbon-black" data-design-text-token="mono-sm">7-DAY CONSISTENCY</h2>
+                <span class="font-mono text-mono-sm uppercase tabular-nums text-muted-ink" data-design-text-token="mono-sm">86% AVG</span>
+              </div>
+              <div class="grid grid-cols-7 gap-2.5 items-end h-32 pt-2 ink-border-b pb-2">
+                <div class="h-full flex flex-col justify-end items-center">
+                  <div class="w-full h-24 bg-sage-moss ink-border"></div>
+                </div>
+                <div class="h-full flex flex-col justify-end items-center">
+                  <div class="w-full h-28 bg-sage-moss ink-border"></div>
+                </div>
+                <div class="h-full flex flex-col justify-end items-center">
+                  <div class="w-full h-20 bg-sage-moss ink-border"></div>
+                </div>
+                <div class="h-full flex flex-col justify-end items-center">
+                  <div class="w-full h-28 bg-sage-moss ink-border"></div>
+                </div>
+                <div class="h-full flex flex-col justify-end items-center">
+                  <div class="w-full h-24 bg-sage-moss ink-border"></div>
+                </div>
+                <div class="h-full flex flex-col justify-end items-center">
+                  <div class="w-full h-28 bg-sage-moss ink-border"></div>
+                </div>
+                <div class="h-full flex flex-col justify-end items-center">
+                  <div class="w-full h-20 bg-warm-ochre ink-border"></div>
+                </div>
+              </div>
+              <div class="grid grid-cols-7 gap-2.5 text-center">
+                <span class="font-mono text-mono-sm uppercase text-muted-ink">M</span>
+                <span class="font-mono text-mono-sm uppercase text-muted-ink">T</span>
+                <span class="font-mono text-mono-sm uppercase text-muted-ink">W</span>
+                <span class="font-mono text-mono-sm uppercase text-muted-ink">T</span>
+                <span class="font-mono text-mono-sm uppercase text-muted-ink">F</span>
+                <span class="font-mono text-mono-sm uppercase text-muted-ink">S</span>
+                <span class="font-mono text-mono-sm uppercase text-carbon-black font-semibold">S</span>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll('.habit-input').forEach(function (input) {
+      input.addEventListener('change', function () {
+        var row = input.closest('.habit-row');
+        var box = row.querySelector('.habit-box');
+        var icon = row.querySelector('.habit-icon');
+        if (input.checked) {
+          box.classList.remove('bg-stark-white');
+          box.classList.add('bg-sage-moss');
+          icon.classList.remove('hidden');
+        } else {
+          box.classList.remove('bg-sage-moss');
+          box.classList.add('bg-stark-white');
+          icon.classList.add('hidden');
+        }
+      });
+    });
+  </script>
+
+
+</body></html>

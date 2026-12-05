@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selflog — Journal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'archival-stone': '#F4F1EA',
+        'stark-white': '#FFFFFF',
+        'carbon-black': '#121212',
+        'warm-ochre': '#F2C94C',
+        'powder-slate': '#C9DCE8',
+        'dusty-rose': '#EBC3CC',
+        'sage-moss': '#BDD6C2',
+        'muted-ink': '#52504C',
+        'primary': '#121212',
+        'on-primary': '#FFFFFF',
+        'surface': '#F4F1EA',
+        'on-surface': '#121212',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#121212',
+        'outline': '#121212',
+        'outline-subtle': '#D8D3C8',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '0px',
+        'sm': '2px',
+        'md': '2px',
+        'lg': '2px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+        'desktop-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Instrument Serif"', 'sans-serif'],
+        'body': ['"Bricolage Grotesque"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'journal-title': ['30px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'journal-title-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .ink-border { border: 1.5px solid #121212; }
+    .ink-border-b { border-bottom: 1.5px solid #121212; }
+    .ink-border-t { border-top: 1.5px solid #121212; }
+    .ink-border-l { border-left: 1.5px solid #121212; }
+    .ink-shadow { box-shadow: 3px 3px 0px #121212; }
+    .ink-shadow-sm { box-shadow: 2px 2px 0px #121212; }
+  </style>
+</head>
+<body class="bg-archival-stone text-carbon-black font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-archival-stone flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div>
+      <!-- Powder Slate Top Frame -->
+      <section class="bg-powder-slate ink-border-b">
+        <!-- Boxed Header -->
+        <header class="px-page-margin py-4 ink-border-b flex items-center justify-between">
+          <div class="bg-stark-white ink-border ink-shadow-sm px-3 py-1.5 rounded-none">
+            <span class="font-mono text-mono-md uppercase tracking-widest text-carbon-black" data-design-text-token="mono-md">JOURNAL</span>
+          </div>
+          <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="bg-stark-white text-carbon-black ink-border ink-shadow-sm px-3 py-1.5 rounded-none font-mono text-mono-sm uppercase tracking-wider transition-transform duration-state-change ease-state-change active:translate-x-0.5 active:translate-y-0.5">
+            <span data-design-text-token="mono-sm">CUSTOMIZE</span>
+          </button>
+        </header>
+
+        <!-- 7-Column Rectangular Week Strip -->
+        <div class="px-page-margin py-4">
+          <div class="grid grid-cols-7 bg-stark-white ink-border ink-shadow-sm rounded-none">
+            <button type="button" class="py-2 flex flex-col items-center gap-0.5 text-carbon-black">
+              <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">M</span>
+              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">15</span>
+            </button>
+            <button type="button" class="py-2 ink-border-l flex flex-col items-center gap-0.5 text-carbon-black">
+              <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">T</span>
+              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">16</span>
+            </button>
+            <button type="button" class="py-2 ink-border-l flex flex-col items-center gap-0.5 text-carbon-black">
+              <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">W</span>
+              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">17</span>
+            </button>
+            <button type="button" class="py-2 ink-border-l flex flex-col items-center gap-0.5 text-carbon-black">
+              <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">T</span>
+              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">18</span>
+            </button>
+            <button type="button" class="py-2 ink-border-l flex flex-col items-center gap-0.5 text-carbon-black">
+              <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">F</span>
+              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">19</span>
+            </button>
+            <button type="button" class="py-2 ink-border-l flex flex-col items-center gap-0.5 text-carbon-black">
+              <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">S</span>
+              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">20</span>
+            </button>
+            <button type="button" aria-current="date" class="py-2 ink-border-l bg-carbon-black text-stark-white flex flex-col items-center gap-0.5">
+              <span class="font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">S</span>
+              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">21</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Archival Stone Modules -->
+      <main class="px-page-margin py-5 flex flex-col gap-5">
+        <!-- Voice Auto-Fill Bar -->
+        <div class="bg-stark-white ink-border ink-shadow rounded-none px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-carbon-black" aria-hidden="true">graphic_eq</span>
+            <div class="flex items-center gap-1 h-4" aria-hidden="true">
+              <span class="w-1 h-2 bg-carbon-black"></span>
+              <span class="w-1 h-4 bg-carbon-black"></span>
+              <span class="w-1 h-3 bg-carbon-black"></span>
+              <span class="w-1 h-4 bg-carbon-black"></span>
+              <span class="w-1 h-2 bg-carbon-black"></span>
+              <span class="w-1 h-3.5 bg-carbon-black"></span>
+              <span class="w-1 h-2.5 bg-carbon-black"></span>
+            </div>
+          </div>
+          <span class="font-mono text-mono-sm uppercase tabular-nums text-carbon-black" data-design-text-token="mono-sm">00:34 // TRANSCRIBED</span>
+        </div>
+
+        <!-- 1. MOOD & DAY SCORE -->
+        <section class="flex flex-col gap-2">
+          <h2 class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">MOOD &amp; DAY SCORE</h2>
+          <div class="bg-stark-white ink-border ink-shadow rounded-none flex flex-col">
+            <div class="grid grid-cols-5 ink-border-b">
+              <button type="button" aria-label="Very low mood" class="py-2.5 flex items-center justify-center text-muted-ink hover:bg-archival-stone">
+                <span class="material-symbols-outlined" aria-hidden="true">sentiment_very_dissatisfied</span>
+              </button>
+              <button type="button" aria-label="Low mood" class="py-2.5 ink-border-l flex items-center justify-center text-muted-ink hover:bg-archival-stone">
+                <span class="material-symbols-outlined" aria-hidden="true">sentiment_dissatisfied</span>
+              </button>
+              <button type="button" aria-label="Neutral mood" class="py-2.5 ink-border-l flex items-center justify-center text-muted-ink hover:bg-archival-stone">
+                <span class="material-symbols-outlined" aria-hidden="true">sentiment_neutral</span>
+              </button>
+              <button type="button" aria-label="Good mood" class="py-2.5 ink-border-l bg-sage-moss flex items-center justify-center text-carbon-black">
+                <span class="material-symbols-outlined" aria-hidden="true">sentiment_satisfied</span>
+              </button>
+              <button type="button" aria-label="Great mood" class="py-2.5 ink-border-l flex items-center justify-center text-muted-ink hover:bg-archival-stone">
+                <span class="material-symbols-outlined" aria-hidden="true">sentiment_very_satisfied</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-10">
+              <button type="button" class="score-btn py-2 font-mono text-mono-sm tabular-nums text-carbon-black">1</button>
+              <button type="button" class="score-btn py-2 ink-border-l font-mono text-mono-sm tabular-nums text-carbon-black">2</button>
+              <button type="button" class="score-btn py-2 ink-border-l font-mono text-mono-sm tabular-nums text-carbon-black">3</button>
+              <button type="button" class="score-btn py-2 ink-border-l font-mono text-mono-sm tabular-nums text-carbon-black">4</button>
+              <button type="button" class="score-btn py-2 ink-border-l font-mono text-mono-sm tabular-nums text-carbon-black">5</button>
+              <button type="button" class="score-btn py-2 ink-border-l font-mono text-mono-sm tabular-nums text-carbon-black">6</button>
+              <button type="button" class="score-btn py-2 ink-border-l font-mono text-mono-sm tabular-nums text-carbon-black">7</button>
+              <button type="button" class="score-btn py-2 ink-border-l bg-warm-ochre font-mono text-mono-sm tabular-nums text-carbon-black font-semibold">8</button>
+              <button type="button" class="score-btn py-2 ink-border-l font-mono text-mono-sm tabular-nums text-carbon-black">9</button>
+              <button type="button" class="score-btn py-2 ink-border-l font-mono text-mono-sm tabular-nums text-carbon-black">10</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. SLEEP & SCREEN -->
+        <section class="flex flex-col gap-2">
+          <h2 class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">SLEEP &amp; SCREEN</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-stark-white ink-border ink-shadow rounded-none p-3 flex flex-col gap-2">
+              <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">SLEEP</span>
+              <div class="flex items-center justify-between">
+                <button type="button" id="sleep-minus" aria-label="Decrease sleep" class="w-7 h-7 ink-border flex items-center justify-center font-mono text-mono-md">-</button>
+                <span id="sleep-val" class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">7.5H</span>
+                <button type="button" id="sleep-plus" aria-label="Increase sleep" class="w-7 h-7 ink-border flex items-center justify-center font-mono text-mono-md">+</button>
+              </div>
+            </div>
+            <div class="bg-stark-white ink-border ink-shadow rounded-none p-3 flex flex-col gap-2">
+              <span class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">SCREEN</span>
+              <div class="flex items-center justify-between">
+                <button type="button" aria-label="Decrease screen time" class="w-7 h-7 ink-border flex items-center justify-center font-mono text-mono-md">-</button>
+                <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">3H 15M</span>
+                <button type="button" aria-label="Increase screen time" class="w-7 h-7 ink-border flex items-center justify-center font-mono text-mono-md">+</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. DAILY SELFIE & MEMORIES -->
+        <section class="flex flex-col gap-2">
+          <h2 class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">DAILY SELFIE &amp; MEMORIES</h2>
+          <div class="grid grid-cols-2 gap-3 items-stretch">
+            <div class="bg-stark-white ink-border ink-shadow rounded-none p-1.5 flex flex-col gap-1.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEfP28epSciTV3s0nNxo4ATtxLr64_cfdpt-fZDQE16Y3tC7hG2BAc349b2HtfYpyG2u6VXSr38_nIT_DvcylxuSR9eRW42FgHbRU_51NwZx2uws6Fyz6geEhHYQ9wCDx5bPwvnH21NBakD_ABJrL1oczAjDli9XZVQYr5WUjOi3vljV0C7FL0AbJ_9zKMRXZFvNVcYmwJP8r7bB0MrKqPezTiQbKUBgNHjjBvZE8zpR_WWZmqa0aftBY" alt="Sid evening portrait selfie" class="w-full h-40 object-cover ink-border">
+              <span class="font-mono text-mono-sm uppercase tabular-nums text-carbon-black" data-design-text-token="mono-sm">SELFIE // 18:40</span>
+            </div>
+            <div class="grid grid-rows-2 gap-3">
+              <div class="bg-stark-white ink-border ink-shadow rounded-none p-1.5 flex items-center gap-2">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSrsRK1WuHdbk_KVZhsk_c47qqbh7ohHmNvxaOCv9d0BtZGemw5YZyckeBpCC34gwvAPMkkFkMMHFQJUxFagMjU-scE3HGMtxoyvu67WZIUQjjZk6GwziWloTfTVtCk0raKGlGut6bmSM-p_sa0E0OdKDHdz_60mbps1cQc0cm6A4wtUOZ1rplkdiUs7k3As-zv1KMbGbFNi3YkcRxH9rqg5CSChD0pR38UNjC0RDZO00TR1g4ZOLOz7OILQ" alt="Morning coffee beside notebook" class="w-14 h-14 object-cover ink-border shrink-0">
+                <span class="font-mono text-mono-sm uppercase tabular-nums text-carbon-black" data-design-text-token="mono-sm">08:15 AM</span>
+              </div>
+              <div class="bg-stark-white ink-border ink-shadow rounded-none p-1.5 flex items-center gap-2">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCV082yUUOOSku05N7pQEGQLefOOCqBU_WWUTxRaxYDmOIuCC70VAuiTMLX5zmx5RTAtOsSXdX21LyLAqoy_Fbl2um-gmDEuHowtsi0WZ4HcL27vaCFVOGY_ezohMqfzEUrj5RWJapzbqpLlyQG_ZEKvuzzJf-NUj7xTVsD4t0t5S-HX1QPCqz8JC5eIlikcYzOxqYmNV-AszTNAqqUDEH-ZlH6ioIvxRXwwMfEg3T3gtDtiV4SOkItQpyhjFE" alt="Evening neighborhood walk" class="w-14 h-14 object-cover ink-border shrink-0">
+                <span class="font-mono text-mono-sm uppercase tabular-nums text-carbon-black" data-design-text-token="mono-sm">19:05 PM</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. TODAY'S ENTRY -->
+        <section class="flex flex-col gap-2">
+          <h2 class="font-mono text-mono-sm uppercase text-muted-ink" data-design-text-token="mono-sm">TODAY&#39;S ENTRY</h2>
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-stark-white text-carbon-black ink-border ink-shadow rounded-none p-4 flex flex-col gap-2">
+            <h3 class="font-title text-journal-title-mobile text-carbon-black" data-design-text-token="journal-title-mobile">A Quiet Reset After Work</h3>
+            <p class="font-body text-body-md text-carbon-black text-pretty" data-design-text-token="body-md">
+              Finished the sprint review early and walked three miles without headphones. Kept the phone on the kitchen counter after nine and read twenty pages before bed.
+            </p>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- Fixed Rectangular Bottom Nav Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto bg-stark-white ink-border-t">
+      <div role="tablist" class="grid grid-cols-4">
+        <a role="tab" aria-selected="false" href="../mobile-home/MobileHome.html" class="py-2.5 px-1 bg-stark-white text-carbon-black flex flex-col items-center justify-center gap-1 hover:bg-archival-stone">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+          <span class="font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">HOME</span>
+        </a>
+        <a role="tab" aria-selected="true" href="#" class="py-2.5 px-1 bg-powder-slate text-carbon-black ink-border-l flex flex-col items-center justify-center gap-1">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">edit_note</span>
+          <span class="font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">JOURNAL</span>
+        </a>
+        <a role="tab" aria-selected="false" href="../mobile-calendar/MobileCalendar.html" class="py-2.5 px-1 bg-stark-white text-carbon-black ink-border-l flex flex-col items-center justify-center gap-1 hover:bg-archival-stone">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_today</span>
+          <span class="font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">CALENDAR</span>
+        </a>
+        <a role="tab" aria-selected="false" href="#analytics" class="py-2.5 px-1 bg-stark-white text-carbon-black ink-border-l flex flex-col items-center justify-center gap-1 hover:bg-archival-stone">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bar_chart</span>
+          <span class="font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">ANALYTICS</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    var sleepHours = 7.5;
+    document.getElementById('sleep-minus').addEventListener('click', function () {
+      sleepHours = Math.max(3, sleepHours - 0.5);
+      document.getElementById('sleep-val').textContent = sleepHours.toFixed(1) + 'H';
+    });
+    document.getElementById('sleep-plus').addEventListener('click', function () {
+      sleepHours = Math.min(12, sleepHours + 0.5);
+      document.getElementById('sleep-val').textContent = sleepHours.toFixed(1) + 'H';
+    });
+    document.querySelectorAll('.score-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.score-btn').forEach(function (b) {
+          b.classList.remove('bg-warm-ochre', 'font-semibold');
+        });
+        btn.classList.add('bg-warm-ochre', 'font-semibold');
+      });
+    });
+  </script>
+
+
+</body></html>

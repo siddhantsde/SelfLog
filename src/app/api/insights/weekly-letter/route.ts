@@ -1,16 +1,19 @@
 import { NextResponse } from "next/server";
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 import { getDb } from "@/db";
-import { journalEntries, tasks, weeklyLetters } from "@/db/schema";
+import { habitLogs, habits, journalEntries, weeklyLetters } from "@/db/schema";
 import { requireUserSession } from "@/lib/server-session";
 import { addDaysToDateKey, getWeekDatesForDateKey } from "@/lib/date-utils";
 import { checkAiAccess, generateWeeklyLetter, logAiUsage } from "@/lib/ai";
+import { isHabitScheduledForDate, isNonEmptyEntryRow } from "@/lib/achievements";
 
 function parseTags(json: string | null): string[] {
   if (!json) return [];
   try {
     const parsed = JSON.parse(json);
-    return Array.isArray(parsed) ? parsed.filter((t) => typeof t === "string") : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((t) => typeof t === "string")
+      : [];
   } catch {
     return [];
   }
@@ -37,7 +40,7 @@ export async function POST() {
     const weekDates = getWeekDatesForDateKey(today);
     const weekStartDate = weekDates[0].dateKey;
 
-    const [weekEntries, weekTasks] = await Promise.all([
+    const [weekEntries, userHabits, weekHabitLogs] = await Promise.all([
       db
         .select()
         .from(journalEntries)
@@ -51,25 +54,25 @@ export async function POST() {
         )
         .orderBy(asc(journalEntries.entryDate)),
       db
-        .select({ isCompleted: tasks.isCompleted })
-        .from(tasks)
+        .select()
+        .from(habits)
+        .where(
+          and(eq(habits.userId, session.user.id), eq(habits.isArchived, 0))
+        ),
+      db
+        .select()
+        .from(habitLogs)
         .where(
           and(
-            eq(tasks.userId, session.user.id),
-            gte(tasks.taskDate, sevenDaysAgo),
-            lte(tasks.taskDate, today)
+            eq(habitLogs.userId, session.user.id),
+            gte(habitLogs.logDate, sevenDaysAgo),
+            lte(habitLogs.logDate, today),
+            eq(habitLogs.isCompleted, 1)
           )
         ),
     ]);
 
-    const nonEmptyEntries = weekEntries.filter(
-      (e) =>
-        Boolean(e.rawContent?.trim()) ||
-        Boolean(e.cleanedContent?.trim()) ||
-        Boolean(e.chapterTitle?.trim()) ||
-        Boolean(e.highlightLine?.trim()) ||
-        Boolean(e.mood)
-    );
+    const nonEmptyEntries = weekEntries.filter(isNonEmptyEntryRow);
 
     if (nonEmptyEntries.length === 0) {
       return NextResponse.json({
@@ -79,8 +82,41 @@ export async function POST() {
       });
     }
 
-    const tasksTotal = weekTasks.length;
-    const tasksCompleted = weekTasks.filter((t) => t.isCompleted === 1).length;
+    // Compute 7-day vitals & habit stats
+    let scoreSum = 0,
+      scoreCount = 0;
+    let sleepSum = 0,
+      sleepCount = 0;
+    let screenSum = 0,
+      screenCount = 0;
+
+    for (const e of nonEmptyEntries) {
+      if (e.dayScore !== null && e.dayScore !== undefined) {
+        scoreSum += e.dayScore;
+        scoreCount++;
+      }
+      if (e.sleepHours !== null && e.sleepHours !== undefined) {
+        sleepSum += e.sleepHours;
+        sleepCount++;
+      }
+      if (e.screenTimeMin !== null && e.screenTimeMin !== undefined) {
+        screenSum += e.screenTimeMin;
+        screenCount++;
+      }
+    }
+
+    let scheduledHabitsTotal = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = addDaysToDateKey(sevenDaysAgo, i);
+      scheduledHabitsTotal += userHabits.filter((h) =>
+        isHabitScheduledForDate(h, d)
+      ).length;
+    }
+    const habitsCompletedCount = weekHabitLogs.length;
+    const habitRatePercent =
+      scheduledHabitsTotal > 0
+        ? Math.round((habitsCompletedCount / scheduledHabitsTotal) * 100)
+        : 0;
 
     const aiLetter = await generateWeeklyLetter({
       entries: nonEmptyEntries.map((e) => {
@@ -89,13 +125,23 @@ export async function POST() {
           entry_date: e.entryDate,
           chapter_title: e.chapterTitle,
           mood: e.mood,
+          day_score: e.dayScore,
+          sleep_hours: e.sleepHours,
+          screen_time_min: e.screenTimeMin,
           tags: parseTags(e.activityTagsJson),
           highlight_line: e.highlightLine,
           snippet: text.length > 400 ? `${text.slice(0, 397)}...` : text,
         };
       }),
-      tasksCompleted,
-      tasksTotal,
+      tasksCompleted: habitsCompletedCount,
+      tasksTotal: scheduledHabitsTotal,
+      habitRatePercent,
+      avgDayScore:
+        scoreCount > 0 ? Math.round((scoreSum / scoreCount) * 10) / 10 : null,
+      avgSleepHours:
+        sleepCount > 0 ? Math.round((sleepSum / sleepCount) * 10) / 10 : null,
+      avgScreenTimeMin:
+        screenCount > 0 ? Math.round(screenSum / screenCount) : null,
     });
 
     await logAiUsage(db, session.user.id, "sunday_letter");
@@ -123,7 +169,7 @@ export async function POST() {
           narrativeBody: aiLetter.narrative_body,
           bestDayDate: aiLetter.best_day_date,
           energyPattern: aiLetter.energy_pattern,
-          tasksCompletedCount: tasksCompleted,
+          tasksCompletedCount: habitsCompletedCount,
           pagesWrittenCount: nonEmptyEntries.length,
         })
         .where(
@@ -142,7 +188,7 @@ export async function POST() {
         narrativeBody: aiLetter.narrative_body,
         bestDayDate: aiLetter.best_day_date,
         energyPattern: aiLetter.energy_pattern,
-        tasksCompletedCount: tasksCompleted,
+        tasksCompletedCount: habitsCompletedCount,
         pagesWrittenCount: nonEmptyEntries.length,
         createdAt: now,
       });
