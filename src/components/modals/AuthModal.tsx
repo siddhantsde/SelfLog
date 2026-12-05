@@ -27,7 +27,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
     try {
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/today",
+        callbackURL: "/home",
       });
     } catch {
       setError("Could not connect to Google sign-in. Please try again.");
@@ -67,7 +67,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
       if (onSuccess) {
         onSuccess();
       } else {
-        router.push("/today");
+        router.push("/home");
       }
       router.refresh();
       onClose();

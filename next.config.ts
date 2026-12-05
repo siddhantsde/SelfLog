@@ -3,9 +3,29 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 initOpenNextCloudflareForDev();
 
+const isProd = process.env.NODE_ENV === "production";
+
 const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
+  },
+  async headers() {
+    const baseHeaders = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      {
+        key: "Referrer-Policy",
+        value: "strict-origin-when-cross-origin",
+      },
+    ];
+    if (isProd) {
+      baseHeaders.push({ key: "X-Frame-Options", value: "DENY" });
+    }
+    return [
+      {
+        source: "/(.*)",
+        headers: baseHeaders,
+      },
+    ];
   },
 };
 

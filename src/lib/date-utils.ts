@@ -70,3 +70,60 @@ export function getIsoWeekNumber(dateKey: string): number {
   const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
   return Math.ceil(((dt.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
 }
+
+export function isValidMonthKey(value: string | null | undefined): value is string {
+  return Boolean(value && /^\d{4}-\d{2}$/.test(value));
+}
+
+export function getLocalMonthKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+}
+
+export function shiftMonthKey(monthKey: string, deltaMonths: number): string {
+  const [y, m] = monthKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1 + deltaMonths, 1));
+  const ny = dt.getUTCFullYear();
+  const nm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  return `${ny}-${nm}`;
+}
+
+export function formatMonthTitle(monthKey: string): string {
+  const [y, m] = monthKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, 1));
+  return dt.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+export function getMonthGridMeta(monthKey: string) {
+  const [y, m] = monthKey.split("-").map(Number);
+  const firstDay = new Date(Date.UTC(y, m - 1, 1));
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const utcDay = firstDay.getUTCDay(); // 0=Sun..6=Sat
+  const leadingBlanks = utcDay === 0 ? 6 : utcDay - 1; // Monday-first
+  const days: string[] = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    days.push(`${monthKey}-${String(d).padStart(2, "0")}`);
+  }
+  return {
+    monthKey,
+    title: formatMonthTitle(monthKey),
+    leadingBlanks,
+    days,
+  };
+}
+
+export function subtractMonthsFromDateKey(dateKey: string, months: number): string {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const targetFirst = new Date(Date.UTC(y, m - 1 - months, 1));
+  const ty = targetFirst.getUTCFullYear();
+  const tm = targetFirst.getUTCMonth();
+  const maxDay = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(d, maxDay);
+  return formatDateKeyUTC(new Date(Date.UTC(ty, tm, clampedDay)));
+}

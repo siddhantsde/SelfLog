@@ -87,7 +87,7 @@ export default function LandingPage() {
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error("Save failed");
-        router.push("/today");
+        router.push("/home");
       } catch {
         setError("Could not save right now. Please try again.");
       } finally {
@@ -112,7 +112,7 @@ export default function LandingPage() {
       } catch {
         // /today will also retry from localStorage if needed
       }
-      router.push("/today");
+      router.push("/home");
     });
   };
 
@@ -148,10 +148,10 @@ export default function LandingPage() {
 
           {session?.user ? (
             <Link
-              href="/today"
+              href="/home"
               className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-4 py-1.5 text-[13px] font-semibold hover:opacity-90 transition-opacity"
             >
-              <span>Open Today</span>
+              <span>Open Home</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           ) : (
@@ -274,10 +274,10 @@ export default function LandingPage() {
                 30-day persistent sessions
               </span>
               <Link
-                href="/today"
+                href="/home"
                 className="underline underline-offset-4 hover:text-[var(--sl-ink)]"
               >
-                Preview Today shell
+                Preview Home
               </Link>
             </div>
           </motion.section>

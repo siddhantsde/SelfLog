@@ -246,3 +246,148 @@ Rules:
         : null,
   };
 }
+
+export interface PastSelfCitedEntry {
+  entry_date: string;
+  chapter_title: string;
+  reason: string;
+}
+
+export interface AskPastSelfResult {
+  answer: string;
+  cited_entries: PastSelfCitedEntry[];
+}
+
+export interface PastEntryContext {
+  entry_date: string;
+  chapter_title: string | null;
+  mood: string | null;
+  highlight_line: string | null;
+  snippet: string;
+}
+
+export async function askPastSelf(
+  query: string,
+  entries: PastEntryContext[]
+): Promise<AskPastSelfResult> {
+  const serializedEntries = entries
+    .map(
+      (e) =>
+        `[${e.entry_date}] Title: "${e.chapter_title || "Untitled"}" | Mood: ${
+          e.mood || "unset"
+        }${e.highlight_line ? ` | Highlight: "${e.highlight_line}"` : ""}\n${
+          e.snippet
+        }`
+    )
+    .join("\n---\n");
+
+  const parsed = await generateGeminiJson<AskPastSelfResult>([
+    {
+      text: `You are helping a user reflect on their own private Life Book entries.
+Answer their question warmly and concisely (2-4 sentences) grounded ONLY in the real past entries provided below.
+Rules:
+- NEVER invent memories, dates, or events that are not in the entries.
+- If nothing in the entries matches, say so gently and honestly.
+- Cite only entry dates that actually appear below.
+
+Return ONLY valid JSON:
+{
+  "answer": "warm, concise 2-4 sentence answer grounded ONLY in the user's real past entries",
+  "cited_entries": [
+    {
+      "entry_date": "YYYY-MM-DD",
+      "chapter_title": "title",
+      "reason": "short 1-line quote or context from that day"
+    }
+  ]
+}
+
+User question: "${query}"
+
+Past entries (newest first):
+${serializedEntries || "(No non-private entries available)"}`,
+    },
+  ]);
+
+  const validDates = new Set(entries.map((e) => e.entry_date));
+  const cited = (parsed.cited_entries || [])
+    .filter((c) => c?.entry_date && validDates.has(c.entry_date))
+    .slice(0, 4)
+    .map((c) => ({
+      entry_date: c.entry_date,
+      chapter_title: (c.chapter_title || c.entry_date).trim(),
+      reason: (c.reason || "").trim(),
+    }));
+
+  return {
+    answer:
+      (parsed.answer || "").trim() ||
+      "I couldn't find a clear match in your recent pages yet.",
+    cited_entries: cited,
+  };
+}
+
+export interface WeeklyLetterResult {
+  headline: string;
+  narrative_body: string;
+  best_day_date: string | null;
+  energy_pattern: string;
+}
+
+export async function generateWeeklyLetter(params: {
+  entries: Array<{
+    entry_date: string;
+    chapter_title: string | null;
+    mood: string | null;
+    tags: string[];
+    highlight_line: string | null;
+    snippet: string;
+  }>;
+  tasksCompleted: number;
+  tasksTotal: number;
+}): Promise<WeeklyLetterResult> {
+  const serialized = params.entries
+    .map(
+      (e) =>
+        `[${e.entry_date}] Title: "${e.chapter_title || "Untitled"}" | Mood: ${
+          e.mood || "unset"
+        } | Tags: ${e.tags.join(", ") || "none"}${
+          e.highlight_line ? ` | Highlight: "${e.highlight_line}"` : ""
+        }\n${e.snippet}`
+    )
+    .join("\n---\n");
+
+  const parsed = await generateGeminiJson<WeeklyLetterResult>([
+    {
+      text: `You are writing a warm, calm "Sunday Life Letter" summarizing the user's past week in their private journal.
+Write like a thoughtful, unhurried editorial letter—never robotic, clinical, or preachy. Ground every detail ONLY in the entries and stats below.
+
+Return ONLY valid JSON:
+{
+  "headline": "warm 4-7 word serif editorial headline (e.g., 'A Steady Week of Quiet Wins')",
+  "narrative_body": "a warm, calm 4-5 sentence personal reflection covering their biggest win, best mood day, any subtle energy pattern/trigger noticed, and gentle encouragement for next week",
+  "best_day_date": "YYYY-MM-DD from the entries below, or null",
+  "energy_pattern": "one crisp 1-sentence pattern observation (e.g., 'Your mood lifted on days you went for a walk and finished your Top 3')"
+}
+
+Week stats: ${params.entries.length} pages written, ${params.tasksCompleted} of ${params.tasksTotal} tasks completed.
+
+Entries:
+${serialized}`,
+    },
+  ]);
+
+  const validDates = new Set(params.entries.map((e) => e.entry_date));
+  return {
+    headline: (parsed.headline || "Your Week in Quiet Review").trim(),
+    narrative_body: (parsed.narrative_body || "").trim(),
+    best_day_date:
+      parsed.best_day_date && validDates.has(parsed.best_day_date)
+        ? parsed.best_day_date
+        : null,
+    energy_pattern: (
+      parsed.energy_pattern ||
+      "Small, unhurried moments anchored your week."
+    ).trim(),
+  };
+}

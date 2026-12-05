@@ -2,6 +2,7 @@ import {
   sqliteTable,
   text,
   integer,
+  real,
   uniqueIndex,
   index,
 } from "drizzle-orm/sqlite-core";
@@ -83,6 +84,16 @@ export const userSettings = sqliteTable("user_settings", {
   pinHash: text("pin_hash"),
   globalSilentPaper: integer("global_silent_paper").notNull().default(0),
   timezone: text("timezone").notNull().default("UTC"),
+  journalSetupDone: integer("journal_setup_done").notNull().default(0),
+  journalModulesJson: text("journal_modules_json")
+    .notNull()
+    .default(
+      '["mood","day_score","sleep","screen_time","selfie","voice","story","photos","habits"]'
+    ),
+  streakFreezesAvailable: integer("streak_freezes_available")
+    .notNull()
+    .default(1),
+  lastFreezeUsedDate: text("last_freeze_used_date"),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
 });
@@ -104,6 +115,11 @@ export const journalEntries = sqliteTable(
     photoR2Key: text("photo_r2_key"),
     audioR2Key: text("audio_r2_key"),
     audioDurationSec: integer("audio_duration_sec"),
+    dayScore: integer("day_score"),
+    sleepHours: real("sleep_hours"),
+    screenTimeMin: integer("screen_time_min"),
+    selfieR2Key: text("selfie_r2_key"),
+    photoKeysJson: text("photo_keys_json").default("[]"),
     silentPaper: integer("silent_paper").notNull().default(0),
     isClosed: integer("is_closed").notNull().default(0),
     closedAt: integer("closed_at"),
@@ -166,6 +182,64 @@ export const aiUsageLogs = sqliteTable("ai_usage_logs", {
   createdAt: integer("created_at").notNull(),
 });
 
+export const habits = sqliteTable(
+  "habits",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    emoji: text("emoji").notNull().default("✨"),
+    colorTint: text("color_tint").notNull().default("#C5E3D3"),
+    frequencyType: text("frequency_type").notNull().default("daily"),
+    customDaysJson: text("custom_days_json").notNull().default("[1,2,3,4,5,6,7]"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isArchived: integer("is_archived").notNull().default(0),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [index("idx_habits_user").on(table.userId)]
+);
+
+export const habitLogs = sqliteTable(
+  "habit_logs",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    habitId: text("habit_id")
+      .notNull()
+      .references(() => habits.id, { onDelete: "cascade" }),
+    logDate: text("log_date").notNull(),
+    isCompleted: integer("is_completed").notNull().default(1),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("idx_habit_logs_unique").on(
+      table.userId,
+      table.habitId,
+      table.logDate
+    ),
+  ]
+);
+
+export const userAchievements = sqliteTable(
+  "user_achievements",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    badgeKey: text("badge_key").notNull(),
+    unlockedAt: integer("unlocked_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("idx_achievements_unique").on(table.userId, table.badgeKey),
+  ]
+);
+
 export const schema = {
   user,
   session,
@@ -176,4 +250,7 @@ export const schema = {
   tasks,
   weeklyLetters,
   aiUsageLogs,
+  habits,
+  habitLogs,
+  userAchievements,
 };

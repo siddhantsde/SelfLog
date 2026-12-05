@@ -10,7 +10,7 @@
 ## 2. Visual Design System (Match `DESIGN.md` & `stitch-design/` 1:1)
 - Always inspect `DESIGN.md` and `stitch-design/*.html` before writing UI components.
 - Style: Soft Editorial Stationery — split tinted header band + lifted cream sheet (`rounded-t-[28px]`), crisp `1.25px` solid outlines, `20px` card radius, ZERO heavy drop shadows, minimum 40–50% open breathing room.
-- Day Palette: Band `#F7C59F` (Today) / `#C5E3D3` (Life Book) / `#FBE29D` (Insights), Sheet `#FDFBF7`, Cards `#FFFFFF`, Ink/Borders `#1F1D1B`, Muted `#6F6A64`, Primary CTA `#E88D67`.
+- Day Palette: Band `#F7C59F` (Home / Journal) / `#C5E3D3` (Calendar) / `#FBE29D` (Analytics), Sheet `#FDFBF7`, Cards `#FFFFFF`, Ink/Borders `#1F1D1B`, Muted `#6F6A64`, Primary CTA `#E88D67`.
 - Night Palette: Band `#26211D`, Sheet `#141312`, Cards `#1E1C1A`, Text `#F3EFE9`, Borders `#34302C`, Muted `#9B948C`, Primary CTA `#E89976`.
 - Fonts: `Instrument Serif` (daily chapter titles & editorial headings) + `Plus Jakarta Sans` (UI, dates, body, tabular numbers).
 - Responsive Rule: Every screen must look native at BOTH `390px` mobile (floating bottom pill nav, one-hand thumb reach) and `1440px` desktop (220px left sidebar, max-width 1040px airy workspace).

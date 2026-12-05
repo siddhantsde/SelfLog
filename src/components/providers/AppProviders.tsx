@@ -8,18 +8,51 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { AuthModal } from "@/components/modals/AuthModal";
 import { SettingsDrawer } from "@/components/modals/SettingsDrawer";
-import { EyeOff } from "lucide-react";
+import { PinLockShield } from "@/components/modals/PinLockShield";
+import { useSession } from "@/lib/auth-client";
 
 export type ThemeMode = "auto" | "day" | "night";
 export type ResolvedTheme = "day" | "night";
+
+export interface CloudSettings {
+  plan_tier: "free" | "pro";
+  theme_mode: ThemeMode;
+  night_start_hour: number;
+  global_silent_paper: number;
+  timezone: string;
+  has_pin: boolean;
+  journal_setup_done: number;
+  journal_modules_json: string;
+  streak_freezes_available: number;
+}
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
 
 interface AppContextValue {
   themeMode: ThemeMode;
   resolvedTheme: ResolvedTheme;
   setThemeMode: (mode: ThemeMode) => void;
   cycleThemeMode: () => void;
+  cloudSettings: CloudSettings;
+  updateCloudSettings: (
+    patch: Partial<{
+      theme_mode: ThemeMode;
+      night_start_hour: number;
+      global_silent_paper: number;
+      timezone: string;
+      journal_setup_done: number;
+      journal_modules_json: string;
+    }>
+  ) => Promise<void>;
+  settingsLoaded: boolean;
+  refreshCloudSettings: () => Promise<void>;
   isAuthModalOpen: boolean;
   openAuthModal: (onSuccess?: () => void) => void;
   closeAuthModal: () => void;
@@ -29,22 +62,55 @@ interface AppContextValue {
   isBlurred: boolean;
   toggleBlur: () => void;
   setIsBlurred: (blurred: boolean) => void;
+  canInstallPwa: boolean;
+  promptInstallPwa: () => Promise<void>;
 }
+
+const DEFAULT_SETTINGS: CloudSettings = {
+  plan_tier: "free",
+  theme_mode: "auto",
+  night_start_hour: 19,
+  global_silent_paper: 0,
+  timezone: "UTC",
+  has_pin: false,
+  journal_setup_done: 0,
+  journal_modules_json:
+    '["mood","day_score","sleep","screen_time","selfie","voice","story","photos","habits"]',
+  streak_freezes_available: 1,
+};
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-function resolveAutoTheme(): ResolvedTheme {
+function resolveAutoTheme(nightStartHour: number): ResolvedTheme {
   const hour = new Date().getHours();
-  return hour >= 19 || hour < 6 ? "night" : "day";
+  return hour >= nightStartHour || hour < 6 ? "night" : "day";
 }
 
+const PROTECTED_APP_PATHS = new Set([
+  "/home",
+  "/journal",
+  "/calendar",
+  "/analytics",
+  "/today",
+  "/book",
+  "/insights",
+]);
+
 export function AppProviders({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { data: session } = useSession();
+
+  const [cloudSettings, setCloudSettings] =
+    useState<CloudSettings>(DEFAULT_SETTINGS);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [themeMode, setThemeModeState] = useState<ThemeMode>("auto");
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("day");
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isBlurred, setIsBlurred] = useState(false);
   const [authCallback, setAuthCallback] = useState<(() => void) | null>(null);
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("selflog-theme-mode");
@@ -53,9 +119,52 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const userId = session?.user?.id ?? null;
+
+  const refreshCloudSettings = useCallback(async () => {
+    try {
+      const res = await fetch("/api/settings");
+      if (!res.ok) return;
+      const data = (await res.json()) as CloudSettings;
+      setCloudSettings(data);
+      if (
+        data.theme_mode === "auto" ||
+        data.theme_mode === "day" ||
+        data.theme_mode === "night"
+      ) {
+        setThemeModeState(data.theme_mode);
+        window.localStorage.setItem("selflog-theme-mode", data.theme_mode);
+      }
+      setSettingsLoaded(true);
+    } catch {
+      // ignore offline or temporary errors silently
+    }
+  }, []);
+
+  useEffect(() => {
+    if (userId) {
+      refreshCloudSettings();
+    } else {
+      setCloudSettings(DEFAULT_SETTINGS);
+      setSettingsLoaded(false);
+    }
+  }, [userId, refreshCloudSettings]);
+
+  useEffect(() => {
+    if (
+      cloudSettings.has_pin &&
+      PROTECTED_APP_PATHS.has(pathname) &&
+      window.sessionStorage.getItem("selflog_pin_unlocked") !== "1"
+    ) {
+      setIsBlurred(true);
+    }
+  }, [cloudSettings.has_pin, pathname]);
+
   useEffect(() => {
     const nextResolved: ResolvedTheme =
-      themeMode === "auto" ? resolveAutoTheme() : themeMode;
+      themeMode === "auto"
+        ? resolveAutoTheme(cloudSettings.night_start_hour)
+        : themeMode;
     setResolvedTheme(nextResolved);
 
     const root = document.documentElement;
@@ -64,12 +173,79 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove("dark");
     }
-  }, [themeMode]);
+  }, [themeMode, cloudSettings.night_start_hour]);
 
-  const setThemeMode = useCallback((mode: ThemeMode) => {
-    setThemeModeState(mode);
-    window.localStorage.setItem("selflog-theme-mode", mode);
+  // Shift + L desktop shortcut for instant blur lock
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.shiftKey && e.key.toLowerCase() === "l") {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        e.preventDefault();
+        setIsBlurred((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  // PWA beforeinstallprompt listener
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  const promptInstallPwa = useCallback(async () => {
+    if (!deferredPrompt) return;
+    await deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    setDeferredPrompt(null);
+  }, [deferredPrompt]);
+
+  const updateCloudSettings = useCallback(
+    async (
+      patch: Partial<{
+        theme_mode: ThemeMode;
+        night_start_hour: number;
+        global_silent_paper: number;
+        timezone: string;
+        journal_setup_done: number;
+        journal_modules_json: string;
+      }>
+    ) => {
+      setCloudSettings((prev) => ({ ...prev, ...patch }));
+      if (patch.theme_mode) {
+        setThemeModeState(patch.theme_mode);
+        window.localStorage.setItem("selflog-theme-mode", patch.theme_mode);
+      }
+      if (!session?.user) return;
+      try {
+        const res = await fetch("/api/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patch),
+        });
+        if (res.ok) {
+          const updated = (await res.json()) as CloudSettings;
+          setCloudSettings(updated);
+        }
+      } catch {
+        // keep optimistic local state
+      }
+    },
+    [session?.user]
+  );
+
+  const setThemeMode = useCallback(
+    (mode: ThemeMode) => {
+      updateCloudSettings({ theme_mode: mode });
+    },
+    [updateCloudSettings]
+  );
 
   const cycleThemeMode = useCallback(() => {
     const order: ThemeMode[] = ["auto", "day", "night"];
@@ -97,6 +273,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       resolvedTheme,
       setThemeMode,
       cycleThemeMode,
+      cloudSettings,
+      settingsLoaded,
+      updateCloudSettings,
+      refreshCloudSettings,
       isAuthModalOpen,
       openAuthModal,
       closeAuthModal,
@@ -106,12 +286,18 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       isBlurred,
       toggleBlur,
       setIsBlurred,
+      canInstallPwa: Boolean(deferredPrompt),
+      promptInstallPwa,
     }),
     [
       themeMode,
       resolvedTheme,
       setThemeMode,
       cycleThemeMode,
+      cloudSettings,
+      settingsLoaded,
+      updateCloudSettings,
+      refreshCloudSettings,
       isAuthModalOpen,
       openAuthModal,
       closeAuthModal,
@@ -120,53 +306,44 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       closeSettings,
       isBlurred,
       toggleBlur,
+      deferredPrompt,
+      promptInstallPwa,
     ]
   );
 
   return (
-    <AppContext.Provider value={value}>
-      <div
-        className={
-          isBlurred
-            ? "blur-lg select-none pointer-events-none transition-all duration-200"
-            : "transition-all duration-200"
-        }
-      >
-        {children}
-      </div>
-
-      {isBlurred && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/25 backdrop-blur-md p-6">
-          <div className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-8 py-7 text-center max-w-xs w-full flex flex-col items-center gap-4">
-            <div className="w-11 h-11 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#FBE29D] text-[#1F1D1B] flex items-center justify-center">
-              <EyeOff className="w-5 h-5" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <h2 className="font-display text-[26px] leading-[32px] text-[var(--sl-ink)]">
-                Selflog is veiled
-              </h2>
-              <p className="text-[13px] text-[var(--sl-muted)]">
-                Your private pages are hidden from view.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsBlurred(false)}
-              className="w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2.5 text-[13px] font-semibold transition-opacity hover:opacity-90"
-            >
-              Reveal Pages
-            </button>
-          </div>
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+    >
+      <AppContext.Provider value={value}>
+        <div
+          className={
+            isBlurred
+              ? "blur-xl select-none pointer-events-none transition-all duration-300"
+              : "transition-all duration-300"
+          }
+        >
+          {children}
         </div>
-      )}
 
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={closeAuthModal}
-        onSuccess={authCallback}
-      />
-      <SettingsDrawer isOpen={isSettingsOpen} onClose={closeSettings} />
-    </AppContext.Provider>
+        <AnimatePresence>
+          {isBlurred && (
+            <PinLockShield
+              hasPin={cloudSettings.has_pin}
+              onUnlock={() => setIsBlurred(false)}
+            />
+          )}
+        </AnimatePresence>
+
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={closeAuthModal}
+          onSuccess={authCallback}
+        />
+        <SettingsDrawer isOpen={isSettingsOpen} onClose={closeSettings} />
+      </AppContext.Provider>
+    </MotionConfig>
   );
 }
 
