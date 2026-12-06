@@ -20,10 +20,17 @@ import {
   Moon,
   Sparkles,
   Lock,
-  Mic,
   Flame,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Pause,
+  Play,
 } from "lucide-react";
 import { useAppContext } from "@/components/providers/AppProviders";
+import {
+  DESK_SOUNDS,
+  useAmbientAudio,
+} from "@/components/providers/AmbientAudioProvider";
 import { useSession } from "@/lib/auth-client";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
@@ -94,11 +101,40 @@ export function PersistentAppShell({
     toggleBlur,
   } = useAppContext();
   const { data: session } = useSession();
+  const { isPlaying, selectedSound, togglePlay } = useAmbientAudio();
+  const activeSoundMeta =
+    DESK_SOUNDS.find((s) => s.id === selectedSound) ?? DESK_SOUNDS[0];
 
   const [streakInfo, setStreakInfo] = useState<{
     streak: number;
     freezes: number;
   }>({ streak: 0, freezes: 1 });
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("selflog_sidebar_collapsed") === "1") {
+        setIsCollapsed(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleSidebar = () => {
+    setIsCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(
+          "selflog_sidebar_collapsed",
+          next ? "1" : "0"
+        );
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!session?.user) return;
@@ -156,28 +192,59 @@ export function PersistentAppShell({
   return (
     <AppHeaderContext.Provider value={headerCtxValue}>
       <div className="min-h-screen w-full flex bg-paper-bg text-ink transition-colors duration-200">
-        {/* Persistent Desktop Left Sidebar (244px, locked width) */}
-        <aside className="hidden md:flex w-[244px] min-w-[244px] max-w-[244px] shrink-0 h-screen sticky top-0 sidebar-paper border-r-[1.5px] border-outline flex-col justify-between p-5 transition-colors duration-200">
-          <div className="flex flex-col gap-6">
-            <Link href="/" className="flex items-center gap-2.5 px-1 group">
-              <span
-                className="w-7 h-7 rounded-full bg-marigold zine-border flex items-center justify-center zine-shadow-sm transition-transform group-hover:-rotate-6"
-                aria-hidden="true"
-              >
-                <span className="w-2.5 h-2.5 rounded-full bg-ink" />
-              </span>
-              <span className="font-headline text-[24px] leading-[30px] font-bold text-ink tracking-tight">
-                Selflog
-              </span>
-            </Link>
-
-            <Link
-              href="/journal?speak=1"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-forest text-on-forest zine-border px-4 py-2.5 zine-shadow-sm text-[13px] font-bold tracking-[0.01em] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+        {/* Persistent Desktop Left Sidebar (224px expanded / 68px collapsed) */}
+        <aside
+          className={`hidden md:flex shrink-0 h-screen sticky top-0 z-30 sidebar-paper border-r-[1.5px] border-outline flex-col justify-between transition-[width] duration-200 ease-out ${
+            isCollapsed
+              ? "w-[68px] min-w-[68px] max-w-[68px] px-2 py-4"
+              : "w-[224px] min-w-[224px] max-w-[224px] p-4"
+          }`}
+        >
+          <div className="flex flex-col gap-5">
+            {/* Brand Header Row + Collapse Toggle */}
+            <div
+              className={`flex ${
+                isCollapsed
+                  ? "flex-col items-center gap-2.5"
+                  : "items-center justify-between px-1"
+              }`}
             >
-              <Mic className="w-[18px] h-[18px]" strokeWidth={2.1} />
-              <span>Speak Your Day</span>
-            </Link>
+              <Link
+                href="/"
+                className="relative flex items-center gap-2.5 group"
+              >
+                <span
+                  className="w-7 h-7 rounded-full bg-marigold zine-border flex items-center justify-center zine-shadow-sm shrink-0 transition-transform group-hover:-rotate-6"
+                  aria-hidden="true"
+                >
+                  <span className="w-2.5 h-2.5 rounded-full bg-ink" />
+                </span>
+                {!isCollapsed && (
+                  <span className="font-headline text-[23px] leading-[28px] font-bold text-ink tracking-tight whitespace-nowrap">
+                    Selflog
+                  </span>
+                )}
+                {isCollapsed && (
+                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                    Selflog
+                  </span>
+                )}
+              </Link>
+
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                className="w-7 h-7 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm flex items-center justify-center hover:bg-marigold hover:text-on-marigold active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-colors shrink-0"
+              >
+                {isCollapsed ? (
+                  <PanelLeftOpen className="w-3.5 h-3.5" />
+                ) : (
+                  <PanelLeftClose className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
 
             <nav
               aria-label="Workspace navigation"
@@ -192,7 +259,10 @@ export function PersistentAppShell({
                     href={item.href}
                     prefetch={true}
                     aria-current={isActive ? "page" : undefined}
-                    className={`relative h-[42px] flex items-center gap-3 rounded-full px-3.5 text-[13px] font-bold tracking-[0.01em] transition-colors ${
+                    aria-label={item.label}
+                    className={`group relative h-[42px] flex items-center rounded-full text-[13px] font-bold tracking-[0.01em] transition-colors ${
+                      isCollapsed ? "justify-center px-0" : "gap-3 px-3.5"
+                    } ${
                       isActive
                         ? "text-on-marigold"
                         : "text-ink hover:bg-card-surface"
@@ -209,34 +279,115 @@ export function PersistentAppShell({
                       className="relative z-10 w-[19px] h-[19px] shrink-0"
                       strokeWidth={isActive ? 2.2 : 1.8}
                     />
-                    <span className="relative z-10">{item.label}</span>
+                    {!isCollapsed && (
+                      <span className="relative z-10 whitespace-nowrap">
+                        {item.label}
+                      </span>
+                    )}
+                    {isCollapsed && (
+                      <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                        {item.label}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
             </nav>
           </div>
 
-          <div className="flex flex-col gap-4">
-            <div className="rounded-[14px] bg-sage text-on-sage zine-border zine-shadow-sm px-3 py-2.5 flex items-center gap-2.5">
+          <div className="flex flex-col gap-3">
+            {/* Persistent Mini Audio Indicator (visible only when Desk Sounds are playing) */}
+            {isPlaying && (
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={`Pause ${activeSoundMeta.label} desk sound`}
+                className={`group relative rounded-[12px] bg-rail-blush text-ink zine-border zine-shadow-sm flex items-center transition-colors hover:bg-marigold ${
+                  isCollapsed
+                    ? "w-10 h-10 mx-auto justify-center p-0"
+                    : "px-3 py-2 justify-between gap-2"
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <div
+                    className="flex items-end gap-0.5 h-3.5 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <span className="w-0.5 h-2 bg-forest rounded-full animate-pulse" />
+                    <span
+                      className="w-0.5 h-3.5 bg-forest rounded-full animate-pulse"
+                      style={{ animationDelay: "120ms" }}
+                    />
+                    <span
+                      className="w-0.5 h-2.5 bg-forest rounded-full animate-pulse"
+                      style={{ animationDelay: "240ms" }}
+                    />
+                  </div>
+                  {!isCollapsed && (
+                    <span className="text-[11px] font-bold truncate">
+                      {activeSoundMeta.emoji} {activeSoundMeta.label}
+                    </span>
+                  )}
+                </div>
+
+                {!isCollapsed && (
+                  <span className="w-6 h-6 rounded-full bg-card-surface zine-border flex items-center justify-center shrink-0">
+                    {isPlaying ? (
+                      <Pause className="w-3 h-3 fill-current" />
+                    ) : (
+                      <Play className="w-3 h-3 fill-current ml-0.5" />
+                    )}
+                  </span>
+                )}
+
+                {isCollapsed && (
+                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                    {activeSoundMeta.label} · Tap to Pause
+                  </span>
+                )}
+              </button>
+            )}
+
+            <div
+              className={`group relative rounded-[14px] bg-sage text-on-sage zine-border zine-shadow-sm flex items-center ${
+                isCollapsed
+                  ? "w-10 h-10 mx-auto justify-center p-0"
+                  : "px-3 py-2.5 gap-2.5"
+              }`}
+            >
               <div className="w-7 h-7 rounded-full bg-card-surface zine-border flex items-center justify-center shrink-0">
                 <Flame
                   className="w-4 h-4 text-ink fill-marigold"
                   strokeWidth={2}
                 />
               </div>
-              <span className="text-[11px] font-bold tracking-[0.02em] text-on-sage tabular-nums truncate">
-                {streakInfo.streak} Day Streak · {streakInfo.freezes} Freeze
-              </span>
+              {!isCollapsed && (
+                <span className="text-[11px] font-bold tracking-[0.02em] text-on-sage tabular-nums truncate">
+                  {streakInfo.streak}-day streak · {streakInfo.freezes} freeze
+                </span>
+              )}
+              {isCollapsed && (
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold tabular-nums">
+                  {streakInfo.streak}-day streak
+                </span>
+              )}
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-paper-grid">
-              <div className="flex items-center gap-1.5">
+            <div
+              className={`flex items-center pt-2 border-t border-paper-grid ${
+                isCollapsed ? "flex-col gap-2" : "justify-between"
+              }`}
+            >
+              <div
+                className={`flex items-center ${
+                  isCollapsed ? "flex-col gap-1.5" : "gap-1.5"
+                }`}
+              >
                 <button
                   type="button"
                   onClick={cycleThemeMode}
                   aria-label={`Theme mode: ${themeLabel}. Switch mode`}
-                  title={`Theme: ${themeLabel}`}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+                  className="group relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
                 >
                   {themeMode === "auto" ? (
                     <Sparkles className="w-4 h-4" />
@@ -245,34 +396,51 @@ export function PersistentAppShell({
                   ) : (
                     <Moon className="w-4 h-4 text-marigold" />
                   )}
+                  {isCollapsed && (
+                    <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                      Theme: {themeLabel}
+                    </span>
+                  )}
                 </button>
                 <button
                   type="button"
                   onClick={toggleBlur}
                   aria-label="Instant blur lock"
-                  title="Instant blur lock (Shift + L)"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+                  className="group relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
                 >
                   <Lock className="w-4 h-4" />
+                  {isCollapsed && (
+                    <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                      Instant Blur Lock
+                    </span>
+                  )}
                 </button>
                 <button
                   type="button"
                   onClick={openSettings}
                   aria-label="Settings"
-                  title="Settings"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+                  className="group relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
                 >
                   <Settings className="w-4 h-4" />
+                  {isCollapsed && (
+                    <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                      Settings
+                    </span>
+                  )}
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => (session?.user ? openSettings() : openAuthModal())}
-                className="font-handwritten text-[20px] leading-none font-semibold text-handwritten-ink hover:underline truncate max-w-[82px]"
-              >
-                {firstName}
-              </button>
+              {!isCollapsed && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    session?.user ? openSettings() : openAuthModal()
+                  }
+                  className="font-handwritten text-[20px] leading-none font-semibold text-handwritten-ink hover:underline truncate max-w-[82px]"
+                >
+                  {firstName}
+                </button>
+              )}
             </div>
           </div>
         </aside>

@@ -13,6 +13,7 @@ import { AnimatePresence, MotionConfig } from "framer-motion";
 import { AuthModal } from "@/components/modals/AuthModal";
 import { SettingsDrawer } from "@/components/modals/SettingsDrawer";
 import { PinLockShield } from "@/components/modals/PinLockShield";
+import { AmbientAudioProvider } from "@/components/providers/AmbientAudioProvider";
 import { useSession } from "@/lib/auth-client";
 
 export type ThemeMode = "auto" | "day" | "night";
@@ -317,15 +318,17 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
     >
       <AppContext.Provider value={value}>
-        <div
-          className={
-            isBlurred
-              ? "blur-xl select-none pointer-events-none transition-all duration-300"
-              : "transition-all duration-300"
-          }
-        >
-          {children}
-        </div>
+        <AmbientAudioProvider>
+          <div
+            className={
+              isBlurred
+                ? "blur-xl select-none pointer-events-none transition-all duration-300"
+                : "transition-all duration-300"
+            }
+          >
+            {children}
+          </div>
+        </AmbientAudioProvider>
 
         <AnimatePresence>
           {isBlurred && (

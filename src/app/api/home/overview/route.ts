@@ -16,6 +16,30 @@ import {
   isNonEmptyEntryRow,
 } from "@/lib/achievements";
 import { ALL_MODULE_KEYS } from "@/lib/journal-modules";
+import { addDaysToDateKey } from "@/lib/date-utils";
+
+function countWords(text: string | null | undefined): number {
+  if (!text) return 0;
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
+
+function parsePhotosJson(
+  raw: string | null | undefined
+): Array<{ key: string; caption?: string }> {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (p): p is { key: string; caption?: string } =>
+        Boolean(p && typeof p.key === "string" && p.key.length > 0)
+    );
+  } catch {
+    return [];
+  }
+}
 
 export async function GET(request: Request) {
   try {
@@ -158,6 +182,86 @@ export async function GET(request: Request) {
           target: 30,
         };
 
+    const totalWords = allEntries.reduce((sum, e) => {
+      return sum + countWords(e.cleanedContent || e.rawContent);
+    }, 0);
+
+    const totalVoiceClips = allEntries.filter((e) =>
+      Boolean(e.audioR2Key)
+    ).length;
+
+    const entryByDate = new Map(allEntries.map((e) => [e.entryDate, e]));
+    const habitsDoneByDate = new Map<string, number>();
+    for (const l of allCompletedLogs) {
+      if (l.isCompleted === 1) {
+        habitsDoneByDate.set(
+          l.logDate,
+          (habitsDoneByDate.get(l.logDate) ?? 0) + 1
+        );
+      }
+    }
+
+    const usageSeries30d = Array.from({ length: 30 }, (_, idx) => {
+      const dateKey = addDaysToDateKey(todayKey, idx - 29);
+      const e = entryByDate.get(dateKey);
+      const hasEntry = e ? isNonEmptyEntryRow(e) : false;
+      const wordCount = e ? countWords(e.cleanedContent || e.rawContent) : 0;
+      const hasVoice = Boolean(e?.audioR2Key);
+      const audioDurationSec = e?.audioDurationSec ?? 0;
+      const parsedPhotos = e ? parsePhotosJson(e.photoKeysJson) : [];
+      const hasPhoto = Boolean(
+        e?.selfieR2Key || parsedPhotos.length > 0 || e?.photoR2Key
+      );
+      const habitsDone = habitsDoneByDate.get(dateKey) ?? 0;
+
+      let activityScore = 0;
+      if (hasEntry || wordCount > 0 || hasVoice || hasPhoto || habitsDone > 0) {
+        const entryPts = hasEntry ? 25 : 0;
+        const wordPts = Math.min(35, Math.round((wordCount / 80) * 35));
+        const voicePts = hasVoice ? 15 : 0;
+        const photoPts = hasPhoto ? 10 : 0;
+        const habitPts = Math.min(15, habitsDone * 5);
+        activityScore = Math.min(
+          100,
+          entryPts + wordPts + voicePts + photoPts + habitPts
+        );
+      }
+
+      return {
+        date: dateKey,
+        word_count: wordCount,
+        has_entry: hasEntry,
+        has_voice: hasVoice,
+        audio_duration_sec: audioDurationSec,
+        has_photo: hasPhoto,
+        habits_done: habitsDone,
+        chapter_title: e?.chapterTitle ?? null,
+        mood: e?.mood ?? null,
+        activity_score: activityScore,
+      };
+    });
+
+    const recentPolaroids = [...allEntries]
+      .sort((a, b) => b.entryDate.localeCompare(a.entryDate))
+      .map((e) => {
+        const parsedPhotos = parsePhotosJson(e.photoKeysJson);
+        const key = e.selfieR2Key || parsedPhotos[0]?.key || e.photoR2Key;
+        if (!key) return null;
+        return {
+          date: e.entryDate,
+          image_url: `/api/media/${key}`,
+          caption:
+            parsedPhotos[0]?.caption || e.chapterTitle || e.entryDate,
+          mood: e.mood ?? null,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null)
+      .slice(0, 4);
+
+    const todayHasEntry = todayEntryRow
+      ? isNonEmptyEntryRow(todayEntryRow)
+      : false;
+
     return NextResponse.json({
       entry: todayEntryRow
         ? {
@@ -186,6 +290,18 @@ export async function GET(request: Request) {
       total_pages_written: nonEmptyEntries.length,
       unlocked_badges: unlockedBadges,
       next_milestone: nextMilestone,
+      usage_series_30d: usageSeries30d,
+      lifetime_stats: {
+        total_pages: nonEmptyEntries.length,
+        total_words: totalWords,
+        total_voice_clips: totalVoiceClips,
+        current_streak: currentStreak,
+        best_streak: bestStreak,
+        streak_freezes_available: freezesAvailable,
+      },
+      recent_polaroids: recentPolaroids,
+      today_has_entry: todayHasEntry,
+      today_chapter_title: todayEntryRow?.chapterTitle ?? null,
     });
   } catch (error) {
     console.error("GET /api/home/overview failed:", error);

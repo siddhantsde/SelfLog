@@ -126,6 +126,9 @@ export default function JournalPage() {
   const [isDateInitialized, setIsDateInitialized] = useState(false);
   const [isCustomizing, setIsCustomizing] = useState(false);
   const [recordPromptActive, setRecordPromptActive] = useState(false);
+  const [inspirationPrompt, setInspirationPrompt] = useState<string | null>(
+    null
+  );
 
   // Client cache for zero-glitch date switching
   const dayCacheRef = useRef<Map<string, JournalDayResponse>>(new Map());
@@ -199,6 +202,10 @@ export default function JournalPage() {
     }
     if (params.get("record") === "1") {
       setRecordPromptActive(true);
+    }
+    const paramPrompt = params.get("prompt");
+    if (paramPrompt && paramPrompt.trim()) {
+      setInspirationPrompt(paramPrompt.trim());
     }
     setIsDateInitialized(true);
   }, []);
@@ -1015,6 +1022,22 @@ export default function JournalPage() {
                     />
                   </svg>
                 </div>
+
+                {inspirationPrompt && (
+                  <div className="rounded-[10px] bg-rail-butter zine-border px-3.5 py-2 flex items-center justify-between gap-2">
+                    <span className="font-handwritten text-[17px] leading-[21px] font-semibold text-ink">
+                      Spark: &ldquo;{inspirationPrompt}&rdquo;
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setInspirationPrompt(null)}
+                      aria-label="Dismiss spark prompt"
+                      className="text-muted-ink hover:text-ink shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
 
                 {cleanedContent && (
                   <div className="flex items-center">
