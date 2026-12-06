@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Courier_Prime, Plus_Jakarta_Sans, Caveat } from "next/font/google";
+import { Courier_Prime, Plus_Jakarta_Sans, Caveat, Kalam } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 
@@ -21,6 +21,13 @@ const caveat = Caveat({
   subsets: ["latin"],
   weight: ["600"],
   variable: "--font-caveat",
+  display: "swap",
+});
+
+const kalam = Kalam({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-kalam",
   display: "swap",
 });
 
@@ -57,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${courierPrime.variable} ${plusJakartaSans.variable} ${caveat.variable}`}
+      className={`${courierPrime.variable} ${plusJakartaSans.variable} ${caveat.variable} ${kalam.variable}`}
       suppressHydrationWarning
     >
       <body className="antialiased selection:bg-[#F4CE65] selection:text-[#232721]">

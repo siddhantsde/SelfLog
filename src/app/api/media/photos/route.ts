@@ -5,8 +5,14 @@ import { drizzle } from "drizzle-orm/d1";
 import { journalEntries, schema } from "@/db/schema";
 import { isValidDateKey, requireUserSession } from "@/lib/server-session";
 
-const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_BYTES = 6 * 1024 * 1024;
 const MAX_PHOTOS_PER_DAY = 4;
+const ALLOWED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+]);
 
 interface StoredPhoto {
   key: string;
@@ -67,16 +73,24 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!(file instanceof File) || !file.type.startsWith("image/")) {
+    if (!(file instanceof File)) {
       return NextResponse.json(
-        { error: "Valid image file is required." },
+        { error: "Please upload a JPEG, PNG, or WebP image." },
+        { status: 400 }
+      );
+    }
+
+    const mime = (file.type || "").toLowerCase();
+    if (!ALLOWED_MIME_TYPES.has(mime) && !mime.startsWith("image/")) {
+      return NextResponse.json(
+        { error: "Please upload a JPEG, PNG, or WebP image." },
         { status: 400 }
       );
     }
 
     if (file.size > MAX_BYTES) {
       return NextResponse.json(
-        { error: "Photo must be 2MB or smaller." },
+        { error: "Photo must be 6MB or smaller." },
         { status: 400 }
       );
     }
@@ -105,43 +119,39 @@ export async function POST(request: Request) {
       );
     }
 
-    const key = `users/${session.user.id}/photos/${entryDate}-${crypto.randomUUID()}.webp`;
+    const ext = mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg";
+    const key = `users/${session.user.id}/photos/${entryDate}-${crypto.randomUUID()}.${ext}`;
     const bytes = await file.arrayBuffer();
     await env.MEDIA_BUCKET.put(key, bytes, {
-      httpMetadata: { contentType: file.type || "image/webp" },
+      httpMetadata: { contentType: file.type || "image/jpeg" },
     });
 
     const nextPhotos = [...currentPhotos, { key, caption }];
     const now = Date.now();
 
-    if (cur) {
-      await db
-        .update(journalEntries)
-        .set({
-          photoKeysJson: JSON.stringify(nextPhotos),
-          photoR2Key: cur.photoR2Key || key,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(journalEntries.id, cur.id),
-            eq(journalEntries.userId, session.user.id)
-          )
-        );
-    } else {
-      await db.insert(journalEntries).values({
+    await db
+      .insert(journalEntries)
+      .values({
         id: crypto.randomUUID(),
         userId: session.user.id,
         entryDate,
         photoR2Key: key,
         photoKeysJson: JSON.stringify(nextPhotos),
         activityTagsJson: "[]",
+        emotionsJson: "[]",
         silentPaper: 0,
         isClosed: 0,
         createdAt: now,
         updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: [journalEntries.userId, journalEntries.entryDate],
+        set: {
+          photoKeysJson: JSON.stringify(nextPhotos),
+          photoR2Key: cur?.photoR2Key || key,
+          updatedAt: now,
+        },
       });
-    }
 
     return NextResponse.json({
       ok: true,

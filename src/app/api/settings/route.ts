@@ -50,6 +50,19 @@ export async function GET() {
     }
 
     const row = rows[0];
+    let modulesJson = row?.journalModulesJson ?? DEFAULT_MODULES_JSON;
+    if (
+      row &&
+      modulesJson ===
+        '["mood","day_score","sleep","screen_time","selfie","voice","story","photos","habits"]'
+    ) {
+      modulesJson = DEFAULT_MODULES_JSON;
+      await db
+        .update(userSettings)
+        .set({ journalModulesJson: modulesJson, updatedAt: Date.now() })
+        .where(eq(userSettings.userId, session.user.id));
+    }
+
     return NextResponse.json({
       plan_tier: row?.planTier ?? "free",
       theme_mode: row?.themeMode ?? "auto",
@@ -58,7 +71,7 @@ export async function GET() {
       timezone: row?.timezone ?? "UTC",
       has_pin: Boolean(row?.pinHash),
       journal_setup_done: row?.journalSetupDone ?? 0,
-      journal_modules_json: row?.journalModulesJson ?? DEFAULT_MODULES_JSON,
+      journal_modules_json: modulesJson,
       streak_freezes_available: row?.streakFreezesAvailable ?? 1,
     });
   } catch (error) {

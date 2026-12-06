@@ -215,6 +215,56 @@ export async function POST(request: Request) {
       filledFields.push("screen_time");
     }
 
+    const nextEnergy = existing?.energyLevel || extracted.energy_level;
+    if (!existing?.energyLevel && extracted.energy_level) {
+      filledFields.push("energy");
+    }
+
+    let existingEmotions: string[] = [];
+    try {
+      const p = existing?.emotionsJson ? JSON.parse(existing.emotionsJson) : [];
+      if (Array.isArray(p)) existingEmotions = p;
+    } catch {}
+    const nextEmotions =
+      existingEmotions.length > 0
+        ? existingEmotions
+        : extracted.emotions || [];
+    if (existingEmotions.length === 0 && nextEmotions.length > 0) {
+      filledFields.push("emotions");
+    }
+
+    let curSections: {
+      grateful?: string[];
+      win?: string;
+      letting_go?: string;
+      font_style?: string;
+    } = {};
+    try {
+      if (existing?.diarySectionsJson) {
+        curSections = JSON.parse(existing.diarySectionsJson);
+      }
+    } catch {}
+
+    const curGrateful = Array.isArray(curSections.grateful)
+      ? curSections.grateful
+      : ["", "", ""];
+    const hasExistingGrateful = curGrateful.some((g) => g && g.trim().length > 0);
+    const nextGrateful =
+      !hasExistingGrateful && extracted.diary_grateful.length > 0
+        ? [0, 1, 2].map((i) => extracted.diary_grateful[i] || "")
+        : curGrateful;
+    const nextWin =
+      curSections.win && curSections.win.trim()
+        ? curSections.win
+        : extracted.diary_win || "";
+
+    const nextDiarySectionsJson = JSON.stringify({
+      grateful: nextGrateful,
+      win: nextWin,
+      letting_go: curSections.letting_go || "",
+      font_style: curSections.font_style || "handwriting",
+    });
+
     await db
       .update(journalEntries)
       .set({
@@ -224,6 +274,9 @@ export async function POST(request: Request) {
         dayScore: nextScore,
         sleepHours: nextSleep,
         screenTimeMin: nextScreen,
+        energyLevel: nextEnergy,
+        emotionsJson: JSON.stringify(nextEmotions),
+        diarySectionsJson: nextDiarySectionsJson,
         updatedAt: Date.now(),
       })
       .where(

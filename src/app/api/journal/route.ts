@@ -36,6 +36,67 @@ function parsePhotoList(json: string | null | undefined, legacyKey: string | nul
   return list;
 }
 
+function parseDiarySections(raw: string | null | undefined) {
+  const empty = {
+    grateful: ["", "", ""],
+    win: "",
+    letting_go: "",
+    font_style: "handwriting" as "handwriting" | "book" | "clean",
+  };
+  if (!raw) return empty;
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const rawGrateful = Array.isArray(parsed.grateful) ? parsed.grateful : [];
+    const g = [0, 1, 2].map((i) =>
+      typeof rawGrateful[i] === "string" ? (rawGrateful[i] as string) : ""
+    );
+    const font =
+      parsed.font_style === "book" || parsed.font_style === "clean"
+        ? parsed.font_style
+        : "handwriting";
+    return {
+      grateful: g,
+      win: typeof parsed.win === "string" ? parsed.win : "",
+      letting_go: typeof parsed.letting_go === "string" ? parsed.letting_go : "",
+      font_style: font,
+    };
+  } catch {
+    return empty;
+  }
+}
+
+function sanitizeDiaryHtml(input: string | null | undefined): string | null {
+  if (input === null || input === undefined) return null;
+  // Strip script/style blocks and allow only safe formatting tags without attributes
+  const withoutScripts = input
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "");
+  return withoutScripts.replace(
+    /<(\/?)([a-zA-Z0-9]+)(?:\s[^>]*)?>/g,
+    (match, slash: string, tag: string) => {
+      const lower = tag.toLowerCase();
+      const allowed = new Set([
+        "b",
+        "strong",
+        "i",
+        "em",
+        "u",
+        "mark",
+        "ul",
+        "ol",
+        "li",
+        "blockquote",
+        "p",
+        "br",
+        "div",
+      ]);
+      if (!allowed.has(lower)) return "";
+      if (lower === "br") return "<br>";
+      return `<${slash}${lower}>`;
+    }
+  );
+}
+
 function serializeEntry(row: typeof journalEntries.$inferSelect) {
   let activityTags: string[] = [];
   try {
@@ -43,6 +104,15 @@ function serializeEntry(row: typeof journalEntries.$inferSelect) {
     if (Array.isArray(parsed)) activityTags = parsed;
   } catch {
     activityTags = [];
+  }
+  let emotions: string[] = [];
+  try {
+    const parsed = row.emotionsJson ? JSON.parse(row.emotionsJson) : [];
+    if (Array.isArray(parsed)) {
+      emotions = parsed.filter((e): e is string => typeof e === "string");
+    }
+  } catch {
+    emotions = [];
   }
   return {
     id: row.id,
@@ -56,6 +126,9 @@ function serializeEntry(row: typeof journalEntries.$inferSelect) {
     day_score: row.dayScore,
     sleep_hours: row.sleepHours,
     screen_time_min: row.screenTimeMin,
+    energy_level: row.energyLevel ?? null,
+    emotions,
+    diary_sections: parseDiarySections(row.diarySectionsJson),
     selfie_url: row.selfieR2Key ? `/api/media/${row.selfieR2Key}` : null,
     photos: parsePhotoList(row.photoKeysJson, row.photoR2Key),
     audio_url: row.audioR2Key ? `/api/media/${row.audioR2Key}` : null,
@@ -180,6 +253,15 @@ export async function PUT(request: Request) {
       day_score?: number | null;
       sleep_hours?: number | null;
       screen_time_min?: number | null;
+      energy_level?: string | null;
+      emotions?: string[];
+      emotions_json?: string;
+      diary_sections?: {
+        grateful?: string[];
+        win?: string;
+        letting_go?: string;
+        font_style?: "handwriting" | "book" | "clean";
+      };
       silent_paper?: number;
     };
 
@@ -241,6 +323,34 @@ export async function PUT(request: Request) {
           : 0
         : cur?.silentPaper ?? 0;
 
+    const VALID_ENERGY = new Set(["drained", "low", "steady", "high", "charged"]);
+    const energyLevel =
+      body.energy_level === null
+        ? null
+        : typeof body.energy_level === "string" &&
+          VALID_ENERGY.has(body.energy_level)
+        ? body.energy_level
+        : cur?.energyLevel ?? null;
+
+    let emotionsJson = cur?.emotionsJson ?? "[]";
+    if (Array.isArray(body.emotions)) {
+      const clean = body.emotions.filter((e): e is string => typeof e === "string");
+      emotionsJson = JSON.stringify(clean);
+    } else if (typeof body.emotions_json === "string") {
+      emotionsJson = body.emotions_json;
+    }
+
+    let diarySectionsJson = cur?.diarySectionsJson ?? "{}";
+    if (body.diary_sections && typeof body.diary_sections === "object") {
+      const normalized = parseDiarySections(JSON.stringify(body.diary_sections));
+      diarySectionsJson = JSON.stringify(normalized);
+    }
+
+    const sanitizedRaw =
+      body.raw_content !== undefined
+        ? sanitizeDiaryHtml(body.raw_content)
+        : undefined;
+
     if (cur) {
       await db
         .update(journalEntries)
@@ -250,7 +360,7 @@ export async function PUT(request: Request) {
               ? body.chapter_title
               : cur.chapterTitle,
           rawContent:
-            body.raw_content !== undefined ? body.raw_content : cur.rawContent,
+            sanitizedRaw !== undefined ? sanitizedRaw : cur.rawContent,
           highlightLine:
             body.highlight_line !== undefined
               ? body.highlight_line
@@ -263,6 +373,9 @@ export async function PUT(request: Request) {
           dayScore,
           sleepHours,
           screenTimeMin,
+          energyLevel,
+          emotionsJson,
+          diarySectionsJson,
           silentPaper,
           updatedAt: now,
         })
@@ -278,13 +391,16 @@ export async function PUT(request: Request) {
         userId: session.user.id,
         entryDate,
         chapterTitle: body.chapter_title ?? null,
-        rawContent: body.raw_content ?? null,
+        rawContent: sanitizedRaw ?? null,
         highlightLine: body.highlight_line ?? null,
         mood: body.mood ?? null,
         activityTagsJson: body.activity_tags_json ?? "[]",
         dayScore,
         sleepHours,
         screenTimeMin,
+        energyLevel,
+        emotionsJson,
+        diarySectionsJson,
         silentPaper,
         isClosed: 0,
         createdAt: now,

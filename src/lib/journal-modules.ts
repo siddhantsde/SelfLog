@@ -1,12 +1,14 @@
 export type JournalModuleKey =
+  | "selfie"
+  | "photos"
   | "mood"
   | "day_score"
   | "sleep"
   | "screen_time"
-  | "selfie"
+  | "energy"
+  | "emotions"
   | "voice"
   | "story"
-  | "photos"
   | "habits";
 
 export interface JournalModuleDef {
@@ -16,20 +18,27 @@ export interface JournalModuleDef {
 }
 
 export const JOURNAL_MODULES: JournalModuleDef[] = [
-  { key: "mood", label: "Daily Mood", description: "Quick emoji check-in" },
-  { key: "day_score", label: "Day Score", description: "Rate your day 1–10" },
-  { key: "sleep", label: "Sleep Hours", description: "Track rest & recovery" },
-  { key: "screen_time", label: "Screen Time", description: "Keep phone hours honest" },
-  { key: "selfie", label: "Daily Selfie", description: "Snap how you looked" },
-  { key: "voice", label: "Voice Journal", description: "Talk & auto-fill day" },
-  { key: "story", label: "Written Diary", description: "Optional text reflections" },
-  { key: "photos", label: "Photo Memories", description: "Save up to 4 moments" },
-  { key: "habits", label: "Custom Habits", description: "Daily discipline & streaks" },
+  { key: "selfie", label: "Daily Selfie", description: "Snap a quick photo of yourself" },
+  { key: "photos", label: "Day Photos", description: "Add up to 4 memory photos" },
+  { key: "mood", label: "Daily Mood", description: "How your day felt overall" },
+  { key: "day_score", label: "Day Score", description: "Rate your day from 1 to 10" },
+  { key: "sleep", label: "Sleep Hours", description: "How long you slept" },
+  { key: "screen_time", label: "Screen Time", description: "Hours spent on your phone" },
+  { key: "energy", label: "Energy Level", description: "How energized you felt" },
+  { key: "emotions", label: "Emotions", description: "Pick the feelings you had" },
+  { key: "voice", label: "Voice Journal", description: "Talk and auto-fill your day" },
+  { key: "story", label: "Written Diary", description: "Write freely about your day" },
+  { key: "habits", label: "Daily Habits", description: "Check off your daily goals" },
 ];
 
 export const ALL_MODULE_KEYS: JournalModuleKey[] = JOURNAL_MODULES.map((m) => m.key);
 
-export const SIMPLE_MODULE_KEYS: JournalModuleKey[] = ["mood", "voice", "story"];
+export const SIMPLE_MODULE_KEYS: JournalModuleKey[] = [
+  "mood",
+  "energy",
+  "voice",
+  "story",
+];
 
 const VALID_MODULE_SET = new Set<string>(ALL_MODULE_KEYS);
 

@@ -8,6 +8,7 @@
   --font-title: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-label: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-handwritten: var(--font-caveat), cursive;
+  --font-handwriting: var(--font-kalam), cursive;
 
   --color-paper-bg: var(--zine-paper-bg);
   --color-paper-grid: var(--zine-paper-grid);
@@ -147,4 +148,98 @@ body {
 .highlighter-swipe {
   background: linear-gradient(180deg, transparent 52%, var(--zine-marigold) 52%, var(--zine-marigold) 94%, transparent 94%);
   padding-inline: 4px;
+}
+
+.zine-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zine-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--zine-card-surface);
+  border: 1.75px solid var(--zine-border);
+  box-shadow: 1.5px 2px 0px var(--zine-shadow-color);
+  cursor: grab;
+  transition: transform 0.12s ease;
+}
+
+.zine-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.08);
+}
+
+.zine-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--zine-card-surface);
+  border: 1.75px solid var(--zine-border);
+  box-shadow: 1.5px 2px 0px var(--zine-shadow-color);
+  cursor: grab;
+}
+
+.diary-ruled-paper {
+  background-color: #FFFDF7;
+  background-image:
+    radial-gradient(rgba(35, 39, 33, 0.025) 1px, transparent 0),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      rgba(35, 39, 33, 0.08) 31px,
+      rgba(35, 39, 33, 0.08) 32px
+    );
+  background-size: 14px 14px, 100% 32px;
+}
+
+html.dark .diary-ruled-paper {
+  background-color: #1D1B18;
+  background-image:
+    radial-gradient(rgba(243, 239, 233, 0.02) 1px, transparent 0),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      rgba(243, 239, 233, 0.07) 31px,
+      rgba(243, 239, 233, 0.07) 32px
+    );
+  background-size: 14px 14px, 100% 32px;
+}
+
+.diary-prose mark {
+  background-color: rgba(244, 206, 101, 0.58);
+  color: inherit;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.diary-prose ul {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+}
+
+.diary-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.35rem;
+}
+
+.diary-prose blockquote {
+  border-left: 3px solid var(--zine-sage);
+  padding-left: 0.85rem;
+  font-style: italic;
+  color: var(--zine-muted-ink);
+}
+
+.diary-prose:empty::before {
+  content: attr(data-placeholder);
+  color: var(--zine-muted-ink);
+  opacity: 0.55;
+  pointer-events: none;
 }

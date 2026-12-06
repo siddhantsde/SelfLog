@@ -3,14 +3,16 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
+  Camera,
+  Images,
   Smile,
-  Gauge,
+  Star,
   Moon,
   Smartphone,
-  Camera,
+  Zap,
+  Heart,
   Mic,
   PenLine,
-  Images,
   CheckSquare,
   Check,
   ArrowRight,
@@ -19,20 +21,33 @@ import {
   ALL_MODULE_KEYS,
   JOURNAL_MODULES,
   JournalModuleKey,
-  SIMPLE_MODULE_KEYS,
 } from "@/lib/journal-modules";
 import { useAppContext } from "@/components/providers/AppProviders";
+import {
+  SILKY_EASE,
+  staggerContainerVariants,
+  staggerItemVariants,
+} from "@/components/shell/PageTransition";
 
-const MODULE_ICONS: Record<JournalModuleKey, React.ComponentType<{ className?: string }>> = {
-  mood: Smile,
-  day_score: Gauge,
-  sleep: Moon,
-  screen_time: Smartphone,
-  selfie: Camera,
-  voice: Mic,
-  story: PenLine,
-  photos: Images,
-  habits: CheckSquare,
+const MODULE_STYLE: Record<
+  JournalModuleKey,
+  {
+    Icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+    badgeBg: string;
+    iconColor: string;
+  }
+> = {
+  selfie: { Icon: Camera, badgeBg: "#FCE4EC", iconColor: "#E05A7A" },
+  photos: { Icon: Images, badgeBg: "#FFF0E0", iconColor: "#EA7C30" },
+  mood: { Icon: Smile, badgeBg: "#FEF7D6", iconColor: "#D99B16" },
+  day_score: { Icon: Star, badgeBg: "#E2F5EE", iconColor: "#1E9B71" },
+  sleep: { Icon: Moon, badgeBg: "#E6ECFE", iconColor: "#4A6CF7" },
+  screen_time: { Icon: Smartphone, badgeBg: "#F1E8FC", iconColor: "#8E54D1" },
+  energy: { Icon: Zap, badgeBg: "#FEF3D6", iconColor: "#D97706" },
+  emotions: { Icon: Heart, badgeBg: "#FCE8EE", iconColor: "#D94D7A" },
+  voice: { Icon: Mic, badgeBg: "#E3F2E8", iconColor: "#2D533E" },
+  story: { Icon: PenLine, badgeBg: "#F5ECE3", iconColor: "#8C5E3C" },
+  habits: { Icon: CheckSquare, badgeBg: "#E4F6EC", iconColor: "#2B9A66" },
 };
 
 interface JournalModuleCustomizerProps {
@@ -46,7 +61,7 @@ export function JournalModuleCustomizer({
   onSaved,
   onCancel,
 }: JournalModuleCustomizerProps) {
-  const { resolvedTheme, updateCloudSettings } = useAppContext();
+  const { updateCloudSettings } = useAppContext();
   const [selected, setSelected] = useState<JournalModuleKey[]>(
     initialSelected.length > 0 ? initialSelected : [...ALL_MODULE_KEYS]
   );
@@ -76,57 +91,47 @@ export function JournalModuleCustomizer({
     <motion.section
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
+      transition={{ duration: 0.24, ease: SILKY_EASE }}
       className="max-w-2xl mx-auto rounded-[14px] zine-border zine-shadow bg-card-surface p-6 md:p-8 flex flex-col gap-6"
     >
-      <header className="flex flex-col gap-2 text-center sm:text-left">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-muted-ink">
-          Personalize Your Page
-        </span>
-        <h2 className="font-headline text-[28px] md:text-[34px] leading-[34px] md:leading-[40px] font-bold tracking-[-0.02em]">
-          What do you want to journal?
+      <header className="flex flex-col gap-1.5 text-center sm:text-left">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-muted-ink">
+            Your Journal Setup
+          </span>
+          <span className="rounded-full bg-paper-bg zine-dashed px-3 py-0.5 text-[11px] font-bold text-ink tabular-nums">
+            {selected.length} / {JOURNAL_MODULES.length} selected
+          </span>
+        </div>
+        <h2 className="font-headline text-[26px] md:text-[32px] leading-[32px] md:leading-[38px] font-bold tracking-[-0.02em]">
+          What do you want to track today?
         </h2>
         <p className="text-[14px] leading-[21px] text-muted-ink">
-          Pick only what matters to you. You can change this anytime.
+          Choose only what you like. You can change this anytime.
         </p>
       </header>
 
-      {/* Quick 1-tap starter presets */}
-      <div className="flex flex-wrap items-center gap-2">
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          type="button"
-          onClick={() => setSelected([...SIMPLE_MODULE_KEYS])}
-          className="rounded-full zine-border zine-shadow-sm bg-sage text-on-sage px-3.5 py-1.5 text-[12px] font-bold hover:opacity-90"
-        >
-          Keep It Simple
-        </motion.button>
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          type="button"
-          onClick={() => setSelected([...ALL_MODULE_KEYS])}
-          className="rounded-full zine-border zine-shadow-sm bg-marigold text-on-marigold px-3.5 py-1.5 text-[12px] font-bold hover:opacity-90"
-        >
-          Full Discipline
-        </motion.button>
-        <span className="text-[12px] font-bold text-muted-ink ml-auto tabular-nums">
-          {selected.length} / {JOURNAL_MODULES.length} selected
-        </span>
-      </div>
-
-      {/* 2-Column Tactile Checkbox Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* 2-Column Tactile Colorful Checkbox Cards */}
+      <motion.div
+        variants={staggerContainerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+      >
         {JOURNAL_MODULES.map((mod) => {
-          const Icon = MODULE_ICONS[mod.key];
+          const style = MODULE_STYLE[mod.key];
+          const Icon = style.Icon;
           const isChecked = selected.includes(mod.key);
+
           return (
             <motion.button
               key={mod.key}
+              variants={staggerItemVariants}
               whileTap={{ scale: 0.97 }}
               type="button"
               onClick={() => toggleModule(mod.key)}
               aria-pressed={isChecked}
-              className={`rounded-[12px] zine-border p-3.5 flex items-center justify-between gap-3 text-left transition-colors ${
+              className={`rounded-[12px] zine-border p-3.5 flex items-center justify-between gap-3 text-left transition-all duration-150 ${
                 isChecked
                   ? "bg-rail-mint zine-shadow-sm"
                   : "bg-paper-bg/70 opacity-75 hover:opacity-100"
@@ -134,16 +139,16 @@ export function JournalModuleCustomizer({
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span
-                  className={`w-9 h-9 rounded-full zine-border flex items-center justify-center shrink-0 transition-colors ${
-                    isChecked
-                      ? "bg-sage text-on-sage"
-                      : "bg-card-surface text-muted-ink"
-                  }`}
+                  style={{ backgroundColor: style.badgeBg }}
+                  className="w-10 h-10 rounded-[12px] zine-border flex items-center justify-center shrink-0"
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon
+                    className="w-[18px] h-[18px]"
+                    style={{ color: style.iconColor }}
+                  />
                 </span>
                 <div className="flex flex-col min-w-0">
-                  <span className="text-[13px] font-bold truncate">
+                  <span className="text-[13px] font-bold text-ink truncate">
                     {mod.label}
                   </span>
                   <span className="text-[11px] text-muted-ink truncate">
@@ -152,23 +157,25 @@ export function JournalModuleCustomizer({
                 </div>
               </div>
 
-              <span
+              <motion.span
+                animate={isChecked ? { scale: [1, 1.18, 1] } : { scale: 1 }}
+                transition={{ duration: 0.2, ease: SILKY_EASE }}
                 className={`w-5 h-5 rounded-[6px] zine-border flex items-center justify-center shrink-0 transition-colors ${
                   isChecked
                     ? "bg-sage text-on-sage"
                     : "bg-card-surface text-transparent"
                 }`}
               >
-                <Check className="w-3 h-3" strokeWidth={2.5} />
-              </span>
+                <Check className="w-3.5 h-3.5" strokeWidth={2.6} />
+              </motion.span>
             </motion.button>
           );
         })}
-      </div>
+      </motion.div>
 
       {selected.length === 0 && (
         <p className="text-[12px] font-bold text-[#B85038]">
-          Please select at least 1 journal component to continue.
+          Please pick at least 1 option to continue.
         </p>
       )}
 
@@ -189,7 +196,7 @@ export function JournalModuleCustomizer({
           onClick={handleSave}
           className="inline-flex items-center gap-2 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-6 py-2.5 text-[13px] font-bold hover:opacity-95 disabled:opacity-50"
         >
-          <span>{isSaving ? "Saving..." : "Save My Journal Setup"}</span>
+          <span>{isSaving ? "Saving..." : "Save My Journal"}</span>
           <ArrowRight className="w-4 h-4" />
         </motion.button>
       </div>

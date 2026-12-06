@@ -88,7 +88,7 @@ export const userSettings = sqliteTable("user_settings", {
   journalModulesJson: text("journal_modules_json")
     .notNull()
     .default(
-      '["mood","day_score","sleep","screen_time","selfie","voice","story","photos","habits"]'
+      '["mood","day_score","sleep","screen_time","energy","emotions","selfie","photos","voice","story","habits"]'
     ),
   streakFreezesAvailable: integer("streak_freezes_available")
     .notNull()
@@ -118,6 +118,9 @@ export const journalEntries = sqliteTable(
     dayScore: integer("day_score"),
     sleepHours: real("sleep_hours"),
     screenTimeMin: integer("screen_time_min"),
+    energyLevel: text("energy_level"),
+    emotionsJson: text("emotions_json").notNull().default("[]"),
+    diarySectionsJson: text("diary_sections_json").notNull().default("{}"),
     selfieR2Key: text("selfie_r2_key"),
     photoKeysJson: text("photo_keys_json").default("[]"),
     silentPaper: integer("silent_paper").notNull().default(0),
