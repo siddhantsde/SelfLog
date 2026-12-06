@@ -60,7 +60,7 @@ export function InlineAudioPlayer({
     displayDuration > 0 ? Math.min(100, (currentTime / displayDuration) * 100) : 0;
 
   return (
-    <div className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2 flex items-center gap-3">
+    <div className="rounded-full zine-border bg-rail-blush px-3.5 py-2 flex items-center gap-3">
       <audio
         ref={audioRef}
         src={audioUrl}
@@ -82,11 +82,7 @@ export function InlineAudioPlayer({
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
-        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-opacity hover:opacity-90 ${
-          resolvedTheme === "night"
-            ? "bg-[#E89976] text-[#141312]"
-            : "bg-[#1F1D1B] text-[#FFFFFF]"
-        }`}
+        className="w-8 h-8 rounded-full zine-border bg-card-surface text-ink flex items-center justify-center shrink-0 transition-opacity hover:opacity-85"
       >
         {isPlaying ? (
           <Pause className="w-3.5 h-3.5 fill-current" />
@@ -96,11 +92,9 @@ export function InlineAudioPlayer({
       </button>
 
       <div className="flex-1 flex flex-col gap-1 min-w-0">
-        <div className="relative w-full h-2 rounded-full bg-[var(--sl-border-subtle)]/50 overflow-hidden">
+        <div className="relative w-full h-2 rounded-full bg-paper-grid overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all ${
-              resolvedTheme === "night" ? "bg-[#E89976]" : "bg-[#E88D67]"
-            }`}
+            className="h-full rounded-full transition-all bg-forest"
             style={{ width: `${progressPct}%` }}
           />
           <input
@@ -116,7 +110,7 @@ export function InlineAudioPlayer({
         </div>
       </div>
 
-      <span className="text-[12px] font-semibold tabular-nums text-[var(--sl-muted)] shrink-0">
+      <span className="text-[12px] font-bold tabular-nums text-ink shrink-0">
         {isPlaying
           ? formatDurationSec(currentTime)
           : formatDurationSec(displayDuration)}
@@ -128,7 +122,7 @@ export function InlineAudioPlayer({
           onClick={onDelete}
           aria-label="Delete voice note"
           title="Delete voice note"
-          className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--sl-muted)] hover:text-[var(--sl-ink)] shrink-0"
+          className="w-7 h-7 rounded-full flex items-center justify-center text-muted-ink hover:text-ink shrink-0"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>

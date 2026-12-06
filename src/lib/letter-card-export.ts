@@ -64,24 +64,24 @@ export function downloadWeeklyLetterPng(data: WeeklyLetterExportData) {
 
   const palette = data.isNightMode
     ? {
-        band: "#26211D",
-        sheet: "#141312",
-        card: "#1E1C1A",
-        ink: "#F3EFE9",
-        muted: "#9B948C",
-        border: "#34302C",
-        accent: "#E89976",
-        pillBg: "#26211D",
+        band: "#191B17",
+        sheet: "#141512",
+        card: "#1C1E1A",
+        ink: "#ECECE3",
+        muted: "#9B9F93",
+        border: "#3A4036",
+        accent: "#D9B754",
+        pillBg: "#232B21",
       }
     : {
-        band: "#FBE29D",
-        sheet: "#FDFBF7",
-        card: "#FFFFFF",
-        ink: "#1F1D1B",
-        muted: "#6F6A64",
-        border: "#1F1D1B",
-        accent: "#F7C59F",
-        pillBg: "#C5E3D3",
+        band: "#F1F0E6",
+        sheet: "#F7F6EE",
+        card: "#FFFDF9",
+        ink: "#232721",
+        muted: "#6B7065",
+        border: "#232721",
+        accent: "#F4CE65",
+        pillBg: "#A8C98E",
       };
 
   // Outer header band

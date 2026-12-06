@@ -41,21 +41,23 @@ export function PhotoLightboxModal({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-3 text-[var(--sl-ink)]"
+            className="w-full max-w-2xl rounded-[14px] zine-border zine-shadow bg-card-surface p-4 flex flex-col gap-3 text-ink"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold">{caption}</span>
+              <span className="font-handwritten text-[18px] font-semibold text-handwritten-ink">
+                {caption}
+              </span>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close photo"
-                className="w-8 h-8 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center hover:opacity-80"
+                className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center hover:opacity-80"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="rounded-[12px] border-[1.25px] border-[var(--sl-border)] overflow-hidden bg-[var(--sl-sheet)] max-h-[65vh] flex items-center justify-center">
+            <div className="rounded-[10px] zine-border overflow-hidden bg-paper-bg max-h-[65vh] flex items-center justify-center">
               <img
                 src={photoUrl}
                 alt={caption}
@@ -71,7 +73,7 @@ export function PhotoLightboxModal({
                     onClose();
                     onReplace();
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-1.5 text-[12px] font-semibold hover:opacity-85"
+                  className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-paper-bg px-3.5 py-1.5 text-[12px] font-bold hover:opacity-85"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Replace
@@ -82,7 +84,7 @@ export function PhotoLightboxModal({
                     onClose();
                     onDelete();
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#F5C6C2] text-[#1F1D1B] px-3.5 py-1.5 text-[12px] font-semibold hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-rail-blush text-ink px-3.5 py-1.5 text-[12px] font-bold hover:opacity-90"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   Delete

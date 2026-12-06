@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Courier_Prime, Plus_Jakarta_Sans, Caveat } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 
-const instrumentSerif = Instrument_Serif({
+const courierPrime = Courier_Prime({
   subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+  weight: ["400", "700"],
+  variable: "--font-courier-prime",
   display: "swap",
 });
 
@@ -15,6 +14,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600"],
+  variable: "--font-caveat",
   display: "swap",
 });
 
@@ -38,8 +44,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7C59F" },
-    { media: "(prefers-color-scheme: dark)", color: "#26211D" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F6EE" },
+    { media: "(prefers-color-scheme: dark)", color: "#141512" },
   ],
 };
 
@@ -51,10 +57,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${plusJakartaSans.variable}`}
+      className={`${courierPrime.variable} ${plusJakartaSans.variable} ${caveat.variable}`}
       suppressHydrationWarning
     >
-      <body className="antialiased selection:bg-[#F7C59F] selection:text-[#1F1D1B]">
+      <body className="antialiased selection:bg-[#F4CE65] selection:text-[#232721]">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

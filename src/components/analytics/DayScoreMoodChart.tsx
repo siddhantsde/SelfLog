@@ -60,15 +60,15 @@ export function DayScoreMoodChart({
   const activePoint = hoveredIdx !== null ? series[hoveredIdx] : null;
 
   return (
-    <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-4">
+    <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-5 md:p-6 flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-[15px] font-semibold">
+        <div className="flex flex-col">
+          <h2 className="font-headline text-[20px] leading-[26px] font-bold text-ink">
             {showScoreChart ? "Day Score & Mood Rhythm" : "Mood Distribution"}
           </h2>
-          <span className="text-[12px] text-[var(--sl-muted)]">
+          <span className="text-[12px] text-muted-ink">
             {activePoint
-              ? `${activePoint.date} • ${
+              ? `${activePoint.date} · ${
                   activePoint.day_score ? `${activePoint.day_score}/10` : "No score"
                 } ${
                   activePoint.mood
@@ -78,12 +78,15 @@ export function DayScoreMoodChart({
               : "Tap or hover any point for details"}
           </span>
         </div>
+        <span className="font-handwritten text-[17px] font-semibold text-handwritten-ink">
+          steady upward
+        </span>
       </div>
 
       {showScoreChart && (
         <div className="w-full overflow-hidden">
           {scoredPoints.length === 0 ? (
-            <div className="h-[130px] rounded-[14px] border border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] flex items-center justify-center text-[13px] text-[var(--sl-muted)]">
+            <div className="h-[130px] rounded-[10px] zine-dashed bg-paper-bg flex items-center justify-center text-[13px] text-muted-ink">
               Log your Day Score (1–10) in Journal to see your curve here.
             </div>
           ) : (
@@ -93,6 +96,12 @@ export function DayScoreMoodChart({
               role="img"
               aria-label="Day Score trend chart"
             >
+              <defs>
+                <linearGradient id="zineDayScoreArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#A8C98E" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="#F4CE65" stopOpacity="0.12" />
+                </linearGradient>
+              </defs>
               {/* Subtle reference lines (10, 5, 1) */}
               {[10, 5, 1].map((val) => {
                 const y = getY(val);
@@ -103,7 +112,7 @@ export function DayScoreMoodChart({
                     x2={width - padX}
                     y1={y}
                     y2={y}
-                    stroke="var(--sl-border-subtle)"
+                    stroke="var(--zine-paper-grid)"
                     strokeDasharray="3 4"
                     strokeWidth="1"
                   />
@@ -111,32 +120,37 @@ export function DayScoreMoodChart({
               })}
 
               {areaPath && (
-                <path d={areaPath} fill="#F7C59F" fillOpacity="0.28" />
+                <path d={areaPath} fill="url(#zineDayScoreArea)" />
               )}
 
               {linePath && (
                 <path
                   d={linePath}
                   fill="none"
-                  stroke="#E88D67"
-                  strokeWidth="2.5"
+                  stroke="var(--zine-ink)"
+                  strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               )}
 
-              {scoredPoints.map((pt) => {
+              {scoredPoints.map((pt, i) => {
                 const cx = getX(pt.idx);
                 const cy = getY(pt.day_score!);
                 const isHovered = hoveredIdx === pt.idx;
+                const isLast = i === scoredPoints.length - 1;
                 return (
                   <g key={pt.date}>
                     <circle
                       cx={cx}
                       cy={cy}
-                      r={isHovered ? 6 : 4.2}
-                      fill="#FDFBF7"
-                      stroke="#1F1D1B"
+                      r={isHovered ? 6 : isLast ? 4.5 : 3.8}
+                      fill={
+                        isLast
+                          ? "var(--zine-marigold)"
+                          : "var(--zine-card-surface)"
+                      }
+                      stroke="var(--zine-ink)"
                       strokeWidth="1.5"
                       className="cursor-pointer transition-all"
                       onMouseEnter={() => setHoveredIdx(pt.idx)}
@@ -151,8 +165,8 @@ export function DayScoreMoodChart({
       )}
 
       {/* 5-Mood Distribution Bar */}
-      <div className="pt-2 border-t border-[var(--sl-border-subtle)] flex flex-col gap-2">
-        <div className="w-full h-5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] overflow-hidden flex">
+      <div className="pt-2 border-t border-paper-grid flex flex-col gap-2">
+        <div className="w-full h-5 rounded-full zine-border bg-paper-bg overflow-hidden flex">
           {totalMoods === 0 ? (
             <div className="w-full h-full opacity-30" />
           ) : (
@@ -165,14 +179,14 @@ export function DayScoreMoodChart({
                   key={id}
                   style={{ width: `${pct}%`, backgroundColor: info.bg }}
                   title={`${info.label}: ${count}`}
-                  className="h-full border-r border-[#1F1D1B]/40 last:border-r-0"
+                  className="h-full border-r border-outline/40 last:border-r-0"
                 />
               );
             })
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-[var(--sl-muted)]">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold text-muted-ink">
           {Object.entries(MOOD_STYLES).map(([id, info]) => (
             <span key={id} className="inline-flex items-center gap-1 tabular-nums">
               <span>{info.emoji}</span>

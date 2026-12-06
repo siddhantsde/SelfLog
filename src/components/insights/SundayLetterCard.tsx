@@ -58,28 +58,26 @@ export function SundayLetterCard({
 
   if (!letter) {
     return (
-      <article className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-6 md:p-7 flex flex-col gap-5">
+      <article className="relative rounded-[14px] zine-border zine-shadow bg-card-surface p-6 pt-7 md:p-7 flex flex-col gap-5 mt-2">
+        <div
+          className="washi-tape w-20 h-4 mx-auto -mt-10 mb-0 -rotate-[1deg]"
+          aria-hidden="true"
+        />
         <header className="flex items-start justify-between gap-3">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
               Sunday Life Letter
             </span>
-            <h2 className="font-display text-[28px] leading-[34px]">
+            <h2 className="font-headline text-[24px] leading-[30px] font-bold">
               Your Week in Quiet Review
             </h2>
           </div>
-          <span
-            className={`w-9 h-9 rounded-full border-[1.25px] border-[var(--sl-border)] flex items-center justify-center shrink-0 ${
-              resolvedTheme === "night"
-                ? "bg-[var(--sl-sheet)] text-[#E89976]"
-                : "bg-[#F7C59F] text-[#1F1D1B]"
-            }`}
-          >
+          <span className="w-9 h-9 rounded-full zine-border bg-rail-butter text-ink flex items-center justify-center shrink-0">
             <Mail className="w-4 h-4" />
           </span>
         </header>
 
-        <p className="text-[14px] leading-[22px] text-[var(--sl-muted)]">
+        <p className="text-[14px] leading-[22px] text-muted-ink">
           Distill your last 7 days into a warm 5-line keepsake letter—covering
           your biggest win, mood shifts, and energy patterns.
         </p>
@@ -89,7 +87,7 @@ export function SundayLetterCard({
             type="button"
             onClick={onGenerate}
             disabled={isGenerating || globalSilentPaper}
-            className="inline-flex items-center gap-2 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2.5 text-[13px] font-semibold hover:opacity-90 disabled:opacity-55"
+            className="inline-flex items-center gap-2 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-5 py-2.5 text-[13px] font-bold hover:opacity-95 disabled:opacity-55"
           >
             {isGenerating ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -112,18 +110,24 @@ export function SundayLetterCard({
   const weekRange = formatWeekRange(letter.weekStartDate);
 
   return (
-    <article className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-6 md:p-7 flex flex-col gap-5">
+    <article className="relative rounded-[14px] zine-border zine-shadow bg-card-surface p-5 pt-7 md:p-7 flex flex-col gap-4 mt-2">
+      {/* Translucent Yellow Washi Tape Strip at Top Center */}
+      <div
+        className="washi-tape w-20 h-4 mx-auto -mt-10 mb-0 -rotate-[1deg]"
+        aria-hidden="true"
+      />
+
       <header className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
               Sunday Life Letter
             </span>
-            <span className="text-[11px] font-medium text-[var(--sl-muted)] tabular-nums">
-              • {weekRange}
+            <span className="text-[11px] font-medium text-muted-ink tabular-nums">
+              · {weekRange}
             </span>
           </div>
-          <h2 className="font-display text-[28px] md:text-[32px] leading-[34px] md:leading-[38px]">
+          <h2 className="font-headline text-[22px] md:text-[26px] leading-[28px] md:leading-[32px] font-bold">
             {letter.headline}
           </h2>
         </div>
@@ -136,7 +140,7 @@ export function SundayLetterCard({
                 disabled={!hasOlder}
                 onClick={() => onChangeIndex(activeIndex + 1)}
                 aria-label="Previous week letter"
-                className="w-8 h-8 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center disabled:opacity-35"
+                className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center disabled:opacity-35"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -145,54 +149,39 @@ export function SundayLetterCard({
                 disabled={!hasNewer}
                 onClick={() => onChangeIndex(activeIndex - 1)}
                 aria-label="Next week letter"
-                className="w-8 h-8 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center disabled:opacity-35"
+                className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center disabled:opacity-35"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </>
           )}
-          <span
-            className={`w-9 h-9 rounded-full border-[1.25px] border-[var(--sl-border)] flex items-center justify-center ${
-              resolvedTheme === "night"
-                ? "bg-[var(--sl-sheet)] text-[#E89976]"
-                : "bg-[#F7C59F] text-[#1F1D1B]"
-            }`}
-          >
+          <span className="w-9 h-9 rounded-full zine-border bg-rail-butter text-ink flex items-center justify-center">
             <Mail className="w-4 h-4" />
           </span>
         </div>
       </header>
 
-      <p className="text-[14px] leading-[23px] text-[var(--sl-ink)] whitespace-pre-wrap max-w-prose">
+      <p className="text-[14px] leading-[23px] text-ink whitespace-pre-wrap max-w-prose">
         {letter.narrativeBody}
       </p>
 
       {letter.energyPattern && (
-        <div
-          className={`rounded-[16px] border-[1.25px] px-4 py-3 text-[13px] leading-[19px] ${
-            resolvedTheme === "night"
-              ? "bg-[var(--sl-sheet)] border-[var(--sl-border)] text-[var(--sl-ink)]"
-              : "bg-[#C5E3D3]/60 border-[#1F1D1B] text-[#1F1D1B]"
-          }`}
-        >
-          <span className="text-[10px] font-bold uppercase tracking-wider block opacity-75 mb-0.5">
-            Energy Pattern
-          </span>
-          {letter.energyPattern}
-        </div>
+        <p className="font-handwritten text-[19px] leading-[24px] font-semibold text-handwritten-ink">
+          &ldquo;{letter.energyPattern}&rdquo;
+        </p>
       )}
 
       {/* Mini stats strip */}
-      <div className="flex flex-wrap items-center gap-2 pt-1 text-[12px] font-semibold text-[var(--sl-muted)] tabular-nums">
+      <div className="flex flex-wrap items-center gap-2 pt-1 text-[12px] font-bold text-muted-ink tabular-nums">
         <span>{letter.pagesWrittenCount} Pages Written</span>
-        <span>•</span>
-        <span>{letter.tasksCompletedCount} Tasks Closed</span>
+        <span>·</span>
+        <span>{letter.tasksCompletedCount} Habits Closed</span>
         {letter.bestDayDate && (
           <>
-            <span>•</span>
+            <span>·</span>
             <Link
               href={`/journal?date=${letter.bestDayDate}`}
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] px-2.5 py-0.5 text-[11px] text-[var(--sl-ink)] hover:opacity-80"
+              className="inline-flex items-center gap-1 rounded-full zine-border bg-paper-bg px-2.5 py-0.5 text-[11px] text-ink hover:bg-rail-mint"
             >
               <Calendar className="w-3 h-3" />
               Best Day: {formatDisplayDate(letter.bestDayDate)}
@@ -202,12 +191,12 @@ export function SundayLetterCard({
       </div>
 
       {/* Bottom action row */}
-      <footer className="pt-2 border-t border-[var(--sl-border-subtle)] flex flex-wrap items-center justify-between gap-2.5">
+      <footer className="pt-2 border-t border-paper-grid flex flex-wrap items-center justify-between gap-2.5">
         <button
           type="button"
           onClick={onGenerate}
           disabled={isGenerating || globalSilentPaper}
-          className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-4 py-2 text-[12px] font-semibold hover:opacity-85 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-paper-bg px-4 py-2 text-[12px] font-bold hover:opacity-85 disabled:opacity-50"
         >
           {isGenerating ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -215,7 +204,7 @@ export function SundayLetterCard({
             <Sparkles className="w-3.5 h-3.5" />
           )}
           <span>
-            {isGenerating ? "Refreshing..." : "Generate / Refresh Letter"}
+            {isGenerating ? "Refreshing..." : "Generate / Refresh"}
           </span>
         </button>
 
@@ -233,7 +222,7 @@ export function SundayLetterCard({
               isNightMode: resolvedTheme === "night",
             })
           }
-          className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#FBE29D] text-[#1F1D1B] px-4 py-2 text-[12px] font-semibold hover:opacity-90"
+          className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-4 py-2 text-[12px] font-bold active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
         >
           <Bookmark className="w-3.5 h-3.5" />
           <span>Save Card</span>

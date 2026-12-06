@@ -20,6 +20,9 @@ import {
   Minus,
   Check,
   X,
+  Smile,
+  Moon,
+  Smartphone,
 } from "lucide-react";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
@@ -114,6 +117,7 @@ export default function JournalPage() {
     openAuthModal,
     cloudSettings,
     settingsLoaded,
+    toggleBlur,
   } = useAppContext();
   const { data: session, isPending: sessionPending } = useSession();
 
@@ -653,23 +657,23 @@ export default function JournalPage() {
 
   const ringIfHighlighted = (field: string) =>
     highlightedFields.has(field)
-      ? "ring-2 ring-[#E88D67] transition-all duration-300"
+      ? "ring-2 ring-[#F4CE65] transition-all duration-300"
       : "";
 
   const weekStrip = (
-    <div className="flex items-center gap-1.5 md:gap-2">
+    <div className="flex items-center gap-1.5 sm:gap-2">
       <button
         type="button"
         onClick={() => handleSelectDate(addDaysToDateKey(selectedDate, -7))}
         aria-label="Previous week"
-        className="w-7 h-7 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] flex items-center justify-center hover:opacity-80 shrink-0"
+        className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:opacity-80 shrink-0"
       >
-        <ChevronLeft className="w-3.5 h-3.5" />
+        <ChevronLeft className="w-4 h-4" />
       </button>
 
       <nav
         aria-label="Week calendar"
-        className="flex-1 grid grid-cols-7 md:flex items-center gap-0.5 md:gap-1.5 text-center"
+        className="grid grid-cols-7 gap-1 sm:gap-1.5 flex-1 sm:flex-initial"
       >
         {weekDays.map((day) => {
           const isSelected = day.dateKey === selectedDate;
@@ -679,46 +683,29 @@ export default function JournalPage() {
               key={day.dateKey}
               type="button"
               onClick={() => handleSelectDate(day.dateKey)}
-              className={`flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 py-1 px-0.5 md:px-2.5 rounded-full transition-colors ${
+              aria-pressed={isSelected}
+              className={`sm:w-[54px] rounded-[10px] zine-border zine-shadow-sm py-1.5 px-1 flex flex-col items-center gap-0.5 transition-colors ${
                 isSelected
-                  ? resolvedTheme === "night"
-                    ? "border-[1.25px] border-[#E89976] bg-[#1E1C1A]"
-                    : "border-[1.25px] border-[#1F1D1B] bg-[#F7C59F]"
-                  : "hover:bg-black/5"
+                  ? "bg-sage text-on-sage"
+                  : "bg-card-surface text-ink hover:bg-paper-bg"
               }`}
             >
               <span
-                className={`text-[10px] md:text-[11px] font-semibold ${
-                  isSelected
-                    ? "text-[var(--sl-ink)]"
-                    : "text-[var(--sl-ink)] opacity-70"
+                className={`text-[10px] font-bold uppercase tracking-[0.04em] ${
+                  isSelected ? "text-on-sage" : "text-muted-ink"
                 }`}
               >
-                {day.weekday}
+                {day.weekday.slice(0, 3)}
               </span>
-              <span className="relative flex flex-col items-center">
-                <span
-                  className={`w-7 h-7 rounded-full text-[12px] md:text-[13px] font-semibold tabular-nums flex items-center justify-center ${
-                    isSelected
-                      ? resolvedTheme === "night"
-                        ? "bg-[#E89976] text-[#141312]"
-                        : "bg-[#1F1D1B] text-[#FFFFFF]"
-                      : "text-[var(--sl-ink)]"
-                  }`}
-                >
-                  {day.dayNum}
-                </span>
-                {hasEntry && (
-                  <span
-                    aria-hidden="true"
-                    className={`w-1 h-1 rounded-full mt-0.5 ${
-                      resolvedTheme === "night"
-                        ? "bg-[#E89976]"
-                        : "bg-[#1F1D1B]"
-                    }`}
-                  />
-                )}
+              <span className="font-headline text-[18px] leading-[22px] font-bold tabular-nums">
+                {day.dayNum}
               </span>
+              <span
+                aria-hidden="true"
+                className={`w-1.5 h-1.5 rounded-full ${
+                  hasEntry ? "bg-ink" : "bg-transparent"
+                }`}
+              />
             </button>
           );
         })}
@@ -728,16 +715,16 @@ export default function JournalPage() {
         type="button"
         onClick={() => handleSelectDate(addDaysToDateKey(selectedDate, 7))}
         aria-label="Next week"
-        className="w-7 h-7 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] flex items-center justify-center hover:opacity-80 shrink-0"
+        className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:opacity-80 shrink-0"
       >
-        <ChevronRight className="w-3.5 h-3.5" />
+        <ChevronRight className="w-4 h-4" />
       </button>
 
       {selectedDate !== todayKey && (
         <button
           type="button"
           onClick={() => handleSelectDate(todayKey)}
-          className="hidden sm:inline-flex rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-2.5 py-1 text-[11px] font-semibold hover:opacity-85 shrink-0"
+          className="hidden sm:inline-flex rounded-full zine-border zine-shadow-sm bg-card-surface px-3 py-1.5 text-[11px] font-bold hover:opacity-85 shrink-0"
         >
           Today
         </button>
@@ -747,58 +734,10 @@ export default function JournalPage() {
 
   const curHours = Math.floor((screenTimeMin ?? 0) / 60);
   const curMins = (screenTimeMin ?? 0) % 60;
+  const habitsDoneCount = habitsList.filter((h) => h.is_completed === 1).length;
 
   return (
-    <AppShell
-      activeTab="journal"
-      title="JOURNAL"
-      bandVariant="journal"
-      headerLeftExtra={
-        <span className="text-[12px] font-medium text-[var(--sl-ink)] opacity-75">
-          Week {weekNumber}
-        </span>
-      }
-      headerCenter={weekStrip}
-      headerRight={
-        session?.user && cloudSettings.journal_setup_done === 1 ? (
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            type="button"
-            onClick={() => setIsCustomizing((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-4 py-2 text-[12px] font-semibold hover:opacity-85"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>{isCustomizing ? "Back to Page" : "Customize"}</span>
-          </motion.button>
-        ) : null
-      }
-      mobileHeaderExtra={
-        <div className="flex flex-col gap-2">
-          {weekStrip}
-          <div className="flex items-center justify-center gap-2">
-            {selectedDate !== todayKey && (
-              <button
-                type="button"
-                onClick={() => handleSelectDate(todayKey)}
-                className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-3 py-0.5 text-[11px] font-semibold"
-              >
-                Jump to Today
-              </button>
-            )}
-            {session?.user && cloudSettings.journal_setup_done === 1 && (
-              <button
-                type="button"
-                onClick={() => setIsCustomizing((prev) => !prev)}
-                className="inline-flex items-center gap-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-3 py-0.5 text-[11px] font-semibold"
-              >
-                <SlidersHorizontal className="w-3 h-3" />
-                <span>{isCustomizing ? "Done" : "Customize"}</span>
-              </button>
-            )}
-          </div>
-        </div>
-      }
-    >
+    <AppShell activeTab="journal" title="JOURNAL" bandVariant="journal">
       <input
         ref={selfieInputRef}
         type="file"
@@ -815,10 +754,88 @@ export default function JournalPage() {
         onChange={handlePhotoUpload}
       />
 
+      {/* Mobile Top Bar (< md) */}
+      <header className="md:hidden flex items-center justify-between mb-3">
+        <h1 className="font-headline text-[28px] leading-[34px] font-bold text-ink">
+          Journal
+        </h1>
+        <div className="flex items-center gap-1.5">
+          {session?.user && cloudSettings.journal_setup_done === 1 && (
+            <button
+              type="button"
+              onClick={() => setIsCustomizing((prev) => !prev)}
+              aria-label="Customize modules"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={toggleBlur}
+            aria-label="Instant blur lock"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+          >
+            <Lock className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* Top Control Strip: Week Date Cards + Desktop Silent Paper / Customize */}
+      {session?.user && !showSetupPicker && (
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+          {weekStrip}
+
+          <div className="flex items-center justify-between md:justify-end gap-2 shrink-0">
+            <span className="md:hidden text-[11px] font-bold uppercase tracking-wider text-muted-ink">
+              Week {weekNumber}
+            </span>
+            <div className="flex items-center gap-2">
+              {selectedDate !== todayKey && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectDate(todayKey)}
+                  className="sm:hidden rounded-full zine-border zine-shadow-sm bg-card-surface px-3 py-1 text-[11px] font-bold"
+                >
+                  Today
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const next = silentPaper === 1 ? 0 : 1;
+                  setSilentPaper(next);
+                  persistJournal({ silent_paper: next });
+                }}
+                aria-pressed={silentPaper === 1}
+                className={`hidden md:inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm px-3.5 py-1.5 text-[12px] font-bold transition-colors ${
+                  silentPaper === 1
+                    ? "bg-sage text-on-sage"
+                    : "bg-card-surface text-ink hover:bg-paper-bg"
+                }`}
+              >
+                <EyeOff className="w-3.5 h-3.5" />
+                <span>Silent Paper</span>
+              </button>
+              {cloudSettings.journal_setup_done === 1 && (
+                <button
+                  type="button"
+                  onClick={() => setIsCustomizing((prev) => !prev)}
+                  className="hidden md:inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-card-surface text-ink px-3.5 py-1.5 text-[12px] font-bold hover:bg-paper-bg"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>{isCustomizing ? "Back to Page" : "Customize"}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Subtle 2px top shimmer bar when fetching uncached date */}
       {isFetchingDate && (
-        <div className="mb-3 h-[2px] w-full overflow-hidden rounded-full bg-[var(--sl-border-subtle)]/40">
-          <div className="h-full w-1/3 bg-[#E88D67] animate-pulse rounded-full" />
+        <div className="mb-3 h-[2px] w-full overflow-hidden rounded-full bg-paper-grid">
+          <div className="h-full w-1/3 bg-forest animate-pulse rounded-full" />
         </div>
       )}
 
@@ -834,13 +851,13 @@ export default function JournalPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: SILKY_EASE }}
-            className="mb-5 rounded-[16px] border-[1.25px] border-[#1F1D1B] bg-[#C5E3D3] text-[#1F1D1B] px-4 py-3 flex items-center justify-between gap-3"
+            className="mb-5 rounded-[14px] zine-border zine-shadow-sm bg-sage text-on-sage px-4 py-3 flex items-center justify-between gap-3"
           >
-            <span className="text-[13px] font-semibold">{autoFillBanner}</span>
+            <span className="text-[13px] font-bold">{autoFillBanner}</span>
             <button
               type="button"
               onClick={() => setAutoFillBanner(null)}
-              className="text-[12px] font-semibold underline shrink-0"
+              className="rounded-full bg-card-surface text-ink zine-border px-2.5 py-0.5 text-[11px] font-bold shrink-0"
             >
               Done
             </button>
@@ -854,16 +871,16 @@ export default function JournalPage() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="mb-5 rounded-[16px] border-[1.25px] border-[#1F1D1B] bg-[#F5C6C2] text-[#1F1D1B] px-4 py-3 flex items-center justify-between gap-3"
+            className="mb-5 rounded-[14px] zine-border zine-shadow-sm bg-rail-blush text-ink px-4 py-3 flex items-center justify-between gap-3"
           >
-            <span className="text-[13px] font-medium flex items-center gap-2">
+            <span className="text-[13px] font-bold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               {toastError}
             </span>
             <button
               type="button"
               onClick={() => setToastError(null)}
-              className="text-[12px] font-semibold underline"
+              className="text-[12px] font-bold underline"
             >
               Dismiss
             </button>
@@ -872,21 +889,21 @@ export default function JournalPage() {
       </AnimatePresence>
 
       {!sessionPending && !session?.user ? (
-        <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
-          <div className="w-12 h-12 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#F7C59F] text-[#1F1D1B] flex items-center justify-center">
+        <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
+          <div className="w-12 h-12 rounded-full zine-border bg-marigold text-on-marigold flex items-center justify-center">
             <Lock className="w-5 h-5" />
           </div>
-          <h2 className="font-display text-[28px] leading-[34px]">
+          <h2 className="font-headline text-[26px] leading-[32px] font-bold">
             Your private journal awaits
           </h2>
-          <p className="text-[14px] leading-[21px] text-[var(--sl-muted)]">
+          <p className="text-[14px] leading-[21px] text-muted-ink">
             Sign in to customize your daily check-in and save entries securely to
-            your Life Book.
+            your Field Notebook.
           </p>
           <button
             type="button"
             onClick={() => openAuthModal()}
-            className="mt-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-6 py-2.5 text-[13px] font-semibold hover:opacity-90"
+            className="mt-1 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-6 py-2.5 text-[13px] font-bold hover:opacity-95"
           >
             Sign In to Open Journal
           </button>
@@ -903,39 +920,35 @@ export default function JournalPage() {
         />
       ) : isInitialLoad ? (
         <div className="flex flex-col gap-5 animate-pulse">
-          <div className="h-28 rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
-          <div className="h-56 rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
+          <div className="h-28 rounded-[14px] zine-border bg-card-surface" />
+          <div className="h-64 rounded-[14px] zine-border bg-card-surface" />
         </div>
       ) : (
         <motion.div
           key={selectedDate}
-          initial={{ opacity: 0.7 }}
+          initial={{ opacity: 0.75 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.18, ease: SILKY_EASE }}
-          className="flex flex-col gap-6"
+          className="grid grid-cols-1 lg:grid-cols-[62fr_38fr] gap-5 md:gap-7 items-start"
         >
-          {/* ZONE 1 — HERO "SPEAK YOUR DAY" AUTO-FILL BAR */}
-          {hasModule("voice") && (
-            <section
-              className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-3.5 ${
-                recordPromptActive ? "ring-2 ring-[#E88D67]" : ""
-              }`}
-            >
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                    Speak Once, Fill Everything • {displayDate}
-                  </span>
-                  <h2 className="font-display text-[24px] leading-[30px]">
-                    Tap to Speak Your Day
-                  </h2>
-                  <p className="text-[12px] text-[var(--sl-muted)]">
-                    Mention your sleep, screen time, habits, mood, day score
-                    &amp; story—Selflog fills everything automatically.
-                  </p>
-                </div>
-
-                <div className="shrink-0">
+          {/* LEFT COLUMN (62% — Main Diary Sheet: Voice Bar + Story + Photo Scraps) */}
+          <article className="w-full rounded-[14px] bg-card-surface zine-border zine-shadow p-5 md:p-8 flex flex-col gap-5">
+            {/* Top Integrated Voice Auto-Fill Bar (Soft Blush) */}
+            {hasModule("voice") && (
+              <div
+                className={`rounded-[12px] bg-rail-blush zine-border p-3.5 flex flex-col gap-2.5 ${
+                  recordPromptActive ? "ring-2 ring-[#F4CE65]" : ""
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
+                      Speak Once, Fill Everything
+                    </span>
+                    <span className="text-[12px] font-medium text-ink">
+                      Auto-fills sleep, mood, habits &amp; diary
+                    </span>
+                  </div>
                   <VoiceRecorderWidget
                     maxSeconds={60}
                     isProcessing={isUploadingAudio}
@@ -944,596 +957,628 @@ export default function JournalPage() {
                     onError={showError}
                   />
                 </div>
+
+                {audioUrl && (
+                  <InlineAudioPlayer
+                    audioUrl={audioUrl}
+                    durationSec={audioDurationSec}
+                    isClosed={false}
+                    onDelete={handleDeleteAudio}
+                  />
+                )}
               </div>
+            )}
 
-              {audioUrl && (
-                <InlineAudioPlayer
-                  audioUrl={audioUrl}
-                  durationSec={audioDurationSec}
-                  isClosed={false}
-                  onDelete={handleDeleteAudio}
-                />
-              )}
-            </section>
-          )}
-
-          {/* ZONE 2 — COMPACT DAILY VITALS & HABITS GRID */}
-          {(hasModule("mood") ||
-            hasModule("day_score") ||
-            hasModule("sleep") ||
-            hasModule("screen_time") ||
-            hasModule("habits")) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-              {/* Mood */}
-              {hasModule("mood") && (
-                <section
-                  className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3 ${ringIfHighlighted(
-                    "mood"
-                  )}`}
-                >
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                    Daily Mood
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {MOOD_OPTIONS.map((m) => {
-                      const active = mood === m.id;
-                      return (
-                        <motion.button
-                          whileTap={{ scale: 0.96 }}
-                          key={m.id}
-                          type="button"
-                          onClick={() => {
-                            const next = active ? null : m.id;
-                            setMood(next);
-                            persistJournal({ mood: next });
-                          }}
-                          style={
-                            active
-                              ? { backgroundColor: m.bg, color: "#1F1D1B" }
-                              : undefined
-                          }
-                          className={`rounded-full border-[1.25px] px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-                            active
-                              ? "border-[#1F1D1B]"
-                              : "border-[var(--sl-border)] bg-[var(--sl-sheet)] text-[var(--sl-muted)] hover:text-[var(--sl-ink)]"
-                          }`}
-                        >
-                          {m.emoji} {m.label}
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {/* Day Score (1–10) */}
-              {hasModule("day_score") && (
-                <section
-                  className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3 ${ringIfHighlighted(
-                    "day_score"
-                  )}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                      Day Score
+            {/* Chapter Title + Wavy Sage Divider + Open Writing Canvas */}
+            {hasModule("story") && (
+              <div
+                className={`flex flex-col gap-4 ${ringIfHighlighted("story")}`}
+              >
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink tabular-nums">
+                      {displayDate}
                     </span>
-                    <span className="text-[12px] font-semibold tabular-nums">
-                      {dayScore ? `${dayScore} / 10 • ${getScoreLabel(dayScore)}` : "Tap 1–10"}
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rail-mint zine-border px-2.5 py-0.5 text-[11px] font-bold text-ink">
+                      {saveState === "saving"
+                        ? "Saving..."
+                        : saveState === "saved"
+                        ? "Saved ✓"
+                        : "Draft"}
                     </span>
                   </div>
-                  <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
-                      const active = dayScore === num;
-                      return (
-                        <motion.button
-                          whileTap={{ scale: 0.93 }}
-                          key={num}
-                          type="button"
-                          onClick={() => {
-                            const next = active ? null : num;
-                            setDayScore(next);
-                            persistJournal({ day_score: next });
-                          }}
-                          className={`h-9 rounded-full border-[1.25px] text-[12px] font-bold tabular-nums transition-colors ${
-                            active
-                              ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)] border-[var(--sl-border)]"
-                              : "bg-[var(--sl-sheet)] text-[var(--sl-ink)] border-[var(--sl-border-subtle)] hover:border-[var(--sl-border)]"
-                          }`}
-                        >
-                          {num}
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
 
-              {/* Sleep Hours */}
-              {hasModule("sleep") && (
-                <section
-                  className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3 ${ringIfHighlighted(
-                    "sleep"
-                  )}`}
-                >
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                    Sleep Hours
-                  </span>
-                  <div className="flex items-center justify-between gap-3">
-                    <motion.button
-                      whileTap={{ scale: 0.92 }}
-                      type="button"
-                      onClick={() => {
-                        const next = Math.max(0, (sleepHours ?? 7) - 0.5);
-                        setSleepHours(next);
-                        persistJournal({ sleep_hours: next });
-                      }}
-                      aria-label="Decrease sleep hours"
-                      className="w-9 h-9 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
-                    >
-                      <Minus className="w-4 h-4" />
-                    </motion.button>
-                    <span className="font-display text-[32px] leading-none tabular-nums">
-                      {sleepHours !== null ? `${sleepHours}h` : "—"}
-                    </span>
-                    <motion.button
-                      whileTap={{ scale: 0.92 }}
-                      type="button"
-                      onClick={() => {
-                        const next = Math.min(24, (sleepHours ?? 7) + 0.5);
-                        setSleepHours(next);
-                        persistJournal({ sleep_hours: next });
-                      }}
-                      aria-label="Increase sleep hours"
-                      className="w-9 h-9 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </motion.button>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[6, 7, 7.5, 8].map((preset) => (
+                  <input
+                    type="text"
+                    value={chapterTitle}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setChapterTitle(val);
+                      scheduleAutoSave({ chapter_title: val });
+                    }}
+                    placeholder={`Give ${displayDate.split(",")[0]} a chapter title...`}
+                    className="w-full bg-transparent border-0 p-0 font-headline text-[24px] md:text-[30px] leading-[30px] md:leading-[36px] font-bold tracking-[-0.015em] text-ink placeholder:text-muted-ink/55 focus:outline-none"
+                  />
+
+                  <svg
+                    width="180"
+                    height="8"
+                    viewBox="0 0 200 8"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M1 4.5C5.5 1 10 1 14.5 4.5C19 8 23.5 8 28 4.5C32.5 1 37 1 41.5 4.5C46 8 50.5 8 55 4.5C59.5 1 64 1 68.5 4.5C73 8 77.5 8 82 4.5C86.5 1 91 1 95.5 4.5C100 8 104.5 8 109 4.5C113.5 1 118 1 122.5 4.5C127 8 131.5 8 136 4.5C140.5 1 145 1 149.5 4.5C154 8 158.5 8 163 4.5C167.5 1 172 1 176.5 4.5C181 8 185.5 8 190 4.5C194 1.5 197 1.5 199 4"
+                      stroke="#A8C98E"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+
+                {cleanedContent && (
+                  <div className="flex items-center">
+                    <div className="inline-grid grid-cols-2 rounded-full zine-border bg-paper-bg p-0.5 gap-0.5">
                       <button
-                        key={preset}
                         type="button"
-                        onClick={() => {
-                          setSleepHours(preset);
-                          persistJournal({ sleep_hours: preset });
-                        }}
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
-                          sleepHours === preset
-                            ? "border-[#1F1D1B] bg-[#C5E3D3] text-[#1F1D1B]"
-                            : "border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] text-[var(--sl-muted)]"
+                        onClick={() => setContentViewMode("cleaned")}
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
+                          contentViewMode === "cleaned"
+                            ? "bg-marigold text-on-marigold zine-border"
+                            : "text-muted-ink"
                         }`}
                       >
-                        {preset}h
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* Screen Time */}
-              {hasModule("screen_time") && (
-                <section
-                  className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3 ${ringIfHighlighted(
-                    "screen_time"
-                  )}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                      Screen Time
-                    </span>
-                    <span className="font-display text-[26px] leading-none tabular-nums">
-                      {screenTimeMin !== null ? `${curHours}h ${curMins}m` : "—"}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const next = Math.max(0, (screenTimeMin ?? 120) - 60);
-                          setScreenTimeMin(next);
-                          persistJournal({ screen_time_min: next });
-                        }}
-                        className="rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] px-2.5 py-1 text-[11px] font-semibold"
-                      >
-                        -1h
+                        Cleaned
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          const next = Math.min(960, (screenTimeMin ?? 0) + 60);
-                          setScreenTimeMin(next);
-                          persistJournal({ screen_time_min: next });
-                        }}
-                        className="rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] px-2.5 py-1 text-[11px] font-semibold"
+                        onClick={() => setContentViewMode("raw")}
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors ${
+                          contentViewMode === "raw"
+                            ? "bg-marigold text-on-marigold zine-border"
+                            : "text-muted-ink"
+                        }`}
                       >
-                        +1h
+                        Raw Original
                       </button>
                     </div>
-                    <div className="flex items-center gap-1">
-                      {[0, 15, 30, 45].map((m) => (
+                  </div>
+                )}
+
+                {cleanedContent && contentViewMode === "cleaned" ? (
+                  <div className="text-[14px] leading-[23px] whitespace-pre-wrap min-h-[160px] text-ink">
+                    {cleanedContent}
+                  </div>
+                ) : (
+                  <textarea
+                    ref={textareaRef}
+                    value={rawContent}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setRawContent(val);
+                      scheduleAutoSave({ raw_content: val });
+                    }}
+                    placeholder="Write freely about today—what felt heavy, what felt light, or what you want to remember..."
+                    className="w-full bg-transparent border-0 p-0 text-[14px] leading-[23px] text-ink placeholder:text-muted-ink/55 focus:outline-none resize-none min-h-[170px]"
+                  />
+                )}
+
+                <div className="py-2.5 border-t border-paper-grid flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+                    <PenLine className="w-4 h-4 text-handwritten-ink shrink-0" />
+                    <input
+                      type="text"
+                      value={highlightLine}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setHighlightLine(val);
+                        scheduleAutoSave({ highlight_line: val });
+                      }}
+                      placeholder="one good moment from today..."
+                      className="w-full bg-transparent border-0 p-0 font-handwritten text-[18px] leading-[22px] font-semibold text-handwritten-ink placeholder:text-muted-ink/60 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {silentPaper === 1 || globalSilentPaper ? (
+                      <span className="text-[11px] font-bold text-muted-ink">
+                        Silent Paper
+                      </span>
+                    ) : rawContent.trim().length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={handleCleanUp}
+                        disabled={isCleaningUp}
+                        className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-marigold text-on-marigold px-3 py-1 text-[11px] font-bold hover:opacity-90 disabled:opacity-60"
+                      >
+                        {isCleaningUp ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Sparkles className="w-3 h-3" />
+                        )}
+                        <span>{isCleaningUp ? "Tidying..." : "Clean Up"}</span>
+                      </button>
+                    ) : null}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = silentPaper === 1 ? 0 : 1;
+                        setSilentPaper(next);
+                        persistJournal({ silent_paper: next });
+                      }}
+                      aria-pressed={silentPaper === 1}
+                      className={`md:hidden inline-flex items-center gap-1 rounded-full zine-border px-2.5 py-1 text-[11px] font-bold ${
+                        silentPaper === 1
+                          ? "bg-sage text-on-sage"
+                          : "bg-paper-bg text-ink"
+                      }`}
+                    >
+                      <EyeOff className="w-3 h-3" />
+                      <span>Silent</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Photo Scraps Contact Strip */}
+            {hasModule("photos") && (
+              <div className="pt-4 border-t border-paper-grid flex flex-col gap-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
+                    Photo Scraps ({photos.length}/4)
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {photos.map((p, idx) => (
+                    <figure
+                      key={p.key}
+                      className={`bg-card-surface zine-border p-1.5 pb-2 rounded-[6px] zine-shadow-sm flex flex-col gap-1 ${
+                        idx % 2 === 0 ? "-rotate-[1deg]" : "rotate-[1deg]"
+                      }`}
+                    >
+                      <div className="relative group aspect-square rounded-[4px] overflow-hidden">
                         <button
-                          key={m}
+                          type="button"
+                          onClick={() =>
+                            setLightbox({
+                              url: p.url,
+                              caption: p.caption || displayDate,
+                            })
+                          }
+                          className="w-full h-full"
+                        >
+                          <img
+                            src={p.url}
+                            alt={p.caption || "Photo memory"}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePhoto(p.key)}
+                          aria-label="Remove photo"
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/65 text-white flex items-center justify-center opacity-80 hover:opacity-100"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        defaultValue={p.caption || ""}
+                        onBlur={(e) =>
+                          handleUpdatePhotoCaption(p.key, e.target.value)
+                        }
+                        placeholder="caption..."
+                        className="w-full bg-transparent border-0 p-0 font-handwritten text-[15px] leading-[18px] font-semibold text-handwritten-ink text-center placeholder:text-muted-ink/50 focus:outline-none"
+                      />
+                    </figure>
+                  ))}
+
+                  {photos.length < 4 && (
+                    <button
+                      type="button"
+                      disabled={isUploadingPhoto}
+                      onClick={() => photoInputRef.current?.click()}
+                      className="aspect-square rounded-[6px] bg-paper-bg zine-dashed flex flex-col items-center justify-center gap-1 text-ink hover:bg-rail-mint transition-colors disabled:opacity-50"
+                    >
+                      <Camera className="w-5 h-5" />
+                      <span className="text-[11px] font-bold">
+                        {isUploadingPhoto ? "Saving..." : "+ Add Photo"}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </article>
+
+          {/* RIGHT COLUMN (38% — Tactile Zine Check-In Column) */}
+          <div className="flex flex-col gap-4">
+            {/* Top Feature: Washi-Taped Polaroid Selfie + Retake/Expand */}
+            {hasModule("selfie") && (
+              <div className="flex items-center justify-between gap-4 px-1">
+                <div className="relative pt-2 w-32 shrink-0">
+                  <div
+                    className="absolute inset-0 top-3 left-1.5 bg-sage zine-border rounded-[6px] rotate-[3deg]"
+                    aria-hidden="true"
+                  />
+                  <figure className="relative bg-card-surface zine-border p-1.5 pb-2 rounded-[6px] -rotate-[2deg] zine-shadow-sm">
+                    <div
+                      className="washi-tape w-10 h-3 mx-auto -mt-3 mb-1 rotate-[2deg]"
+                      aria-hidden="true"
+                    />
+                    {isUploadingSelfie ? (
+                      <div className="w-full aspect-square bg-paper-bg zine-dashed rounded-[4px] flex items-center justify-center text-[11px] font-bold text-muted-ink">
+                        Saving...
+                      </div>
+                    ) : selfieUrl ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightbox({
+                            url: selfieUrl,
+                            caption: `Daily Selfie · ${displayDate}`,
+                          })
+                        }
+                        className="w-full aspect-square block overflow-hidden zine-border rounded-[4px]"
+                      >
+                        <img
+                          src={selfieUrl}
+                          alt={`Daily selfie for ${displayDate}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => selfieInputRef.current?.click()}
+                        className="w-full aspect-square bg-paper-bg zine-dashed rounded-[4px] flex flex-col items-center justify-center gap-1 text-muted-ink hover:text-ink"
+                      >
+                        <Camera className="w-5 h-5" />
+                        <span className="text-[10px] font-bold">Snap</span>
+                      </button>
+                    )}
+                    <figcaption className="font-handwritten text-[15px] leading-[18px] font-semibold text-handwritten-ink text-center mt-1">
+                      Daily Selfie
+                    </figcaption>
+                  </figure>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => selfieInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-card-surface zine-border zine-shadow-sm px-3 py-1.5 text-[11px] font-bold text-ink hover:bg-paper-bg"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>{selfieUrl ? "Retake" : "Take Selfie"}</span>
+                  </button>
+                  {selfieUrl && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightbox({
+                            url: selfieUrl,
+                            caption: `Daily Selfie · ${displayDate}`,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-full bg-card-surface zine-border zine-shadow-sm px-3 py-1.5 text-[11px] font-bold text-ink hover:bg-paper-bg"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5" />
+                        <span>Expand</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDeleteSelfie}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-rail-blush zine-border px-3 py-1.5 text-[11px] font-bold text-ink hover:opacity-85"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Split-Column: Mood & Day Score (Butter Left Rail) */}
+            {(hasModule("mood") || hasModule("day_score")) && (
+              <article
+                className={`w-full rounded-[14px] bg-card-surface zine-border zine-shadow overflow-hidden grid grid-cols-[64px_1fr] ${ringIfHighlighted(
+                  "mood"
+                )} ${ringIfHighlighted("day_score")}`}
+              >
+                <div className="bg-rail-butter border-r-[1.5px] border-outline flex flex-col items-center justify-center gap-1 py-3 px-2">
+                  <div className="w-8 h-8 rounded-full bg-card-surface zine-border flex items-center justify-center">
+                    <Smile className="w-[18px] h-[18px] text-ink" />
+                  </div>
+                  <span className="text-[12px] font-bold text-ink tabular-nums">
+                    {dayScore ? `${dayScore} / 10` : "— / 10"}
+                  </span>
+                </div>
+
+                <div className="p-3.5 flex flex-col gap-2.5">
+                  {hasModule("mood") && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {MOOD_OPTIONS.map((m) => {
+                        const active = mood === m.id;
+                        return (
+                          <motion.button
+                            whileTap={{ scale: 0.96 }}
+                            key={m.id}
+                            type="button"
+                            onClick={() => {
+                              const next = active ? null : m.id;
+                              setMood(next);
+                              persistJournal({ mood: next });
+                            }}
+                            className={`rounded-full zine-border px-2.5 py-0.5 text-[11px] font-bold transition-colors ${
+                              active
+                                ? "bg-sage text-on-sage"
+                                : "bg-card-surface text-ink hover:bg-paper-bg"
+                            }`}
+                          >
+                            {m.emoji} {m.label}
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {hasModule("day_score") && (
+                    <div className="grid grid-cols-5 sm:grid-cols-10 gap-1">
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
+                        const active = dayScore === num;
+                        return (
+                          <motion.button
+                            whileTap={{ scale: 0.93 }}
+                            key={num}
+                            type="button"
+                            onClick={() => {
+                              const next = active ? null : num;
+                              setDayScore(next);
+                              persistJournal({ day_score: next });
+                            }}
+                            className={`rounded-[6px] zine-border py-1 text-[11px] font-bold tabular-nums transition-colors ${
+                              active
+                                ? "bg-sage text-on-sage"
+                                : "bg-card-surface text-ink hover:bg-paper-bg"
+                            }`}
+                          >
+                            {num}
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </article>
+            )}
+
+            {/* Split-Column: Sleep & Screen Time (Powder Sky Left Rail) */}
+            {(hasModule("sleep") || hasModule("screen_time")) && (
+              <article
+                className={`w-full rounded-[14px] bg-card-surface zine-border zine-shadow overflow-hidden grid grid-cols-[64px_1fr] ${ringIfHighlighted(
+                  "sleep"
+                )} ${ringIfHighlighted("screen_time")}`}
+              >
+                <div className="bg-rail-sky border-r-[1.5px] border-outline flex flex-col items-center justify-center gap-1 py-3 px-2">
+                  <div className="w-8 h-8 rounded-full bg-card-surface zine-border flex items-center justify-center">
+                    <Moon className="w-[18px] h-[18px] text-ink" />
+                  </div>
+                  <span className="text-[11px] font-bold text-ink">Vitals</span>
+                </div>
+
+                <div className="p-3.5 flex flex-col gap-3">
+                  {hasModule("sleep") && (
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-muted-ink">
+                          Sleep
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {[6, 7, 7.5, 8].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => {
+                                setSleepHours(preset);
+                                persistJournal({ sleep_hours: preset });
+                              }}
+                              className={`rounded-full zine-border px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                                sleepHours === preset
+                                  ? "bg-sage text-on-sage"
+                                  : "bg-paper-bg text-muted-ink"
+                              }`}
+                            >
+                              {preset}h
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="inline-flex items-center justify-between rounded-[10px] bg-paper-bg zine-border px-3 py-1.5">
+                        <button
                           type="button"
                           onClick={() => {
-                            const next = curHours * 60 + m;
+                            const next = Math.max(0, (sleepHours ?? 7) - 0.5);
+                            setSleepHours(next);
+                            persistJournal({ sleep_hours: next });
+                          }}
+                          aria-label="Decrease sleep hours"
+                          className="p-0.5 text-ink hover:opacity-70"
+                        >
+                          <Minus className="w-4 h-4" />
+                        </button>
+                        <span className="text-[14px] font-bold text-ink tabular-nums">
+                          {sleepHours !== null ? `${sleepHours}h` : "—"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = Math.min(24, (sleepHours ?? 7) + 0.5);
+                            setSleepHours(next);
+                            persistJournal({ sleep_hours: next });
+                          }}
+                          aria-label="Increase sleep hours"
+                          className="p-0.5 text-ink hover:opacity-70"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {hasModule("screen_time") && (
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-muted-ink">
+                          Screen Time
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {[0, 15, 30, 45].map((m) => (
+                            <button
+                              key={m}
+                              type="button"
+                              onClick={() => {
+                                const next = curHours * 60 + m;
+                                setScreenTimeMin(next);
+                                persistJournal({ screen_time_min: next });
+                              }}
+                              className={`rounded-full zine-border px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                                screenTimeMin !== null && curMins === m
+                                  ? "bg-marigold text-on-marigold"
+                                  : "bg-paper-bg text-muted-ink"
+                              }`}
+                            >
+                              :{String(m).padStart(2, "0")}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="inline-flex items-center justify-between rounded-[10px] bg-paper-bg zine-border px-3 py-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = Math.max(
+                              0,
+                              (screenTimeMin ?? 120) - 60
+                            );
                             setScreenTimeMin(next);
                             persistJournal({ screen_time_min: next });
                           }}
-                          className={`rounded-full border px-2 py-1 text-[11px] font-semibold tabular-nums ${
-                            screenTimeMin !== null && curMins === m
-                              ? "border-[#1F1D1B] bg-[#FBE29D] text-[#1F1D1B]"
-                              : "border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] text-[var(--sl-muted)]"
-                          }`}
+                          className="text-[11px] font-bold text-ink px-1"
                         >
-                          :{String(m).padStart(2, "0")}
+                          -1h
                         </button>
-                      ))}
+                        <span className="inline-flex items-center gap-1 text-[13px] font-bold text-ink tabular-nums">
+                          <Smartphone className="w-3.5 h-3.5 text-muted-ink" />
+                          {screenTimeMin !== null
+                            ? `${curHours}h ${curMins}m`
+                            : "—"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = Math.min(
+                              960,
+                              (screenTimeMin ?? 0) + 60
+                            );
+                            setScreenTimeMin(next);
+                            persistJournal({ screen_time_min: next });
+                          }}
+                          className="text-[11px] font-bold text-ink px-1"
+                        >
+                          +1h
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </section>
-              )}
+                  )}
+                </div>
+              </article>
+            )}
 
-              {/* Custom Habits */}
-              {hasModule("habits") && (
-                <section
-                  className={`md:col-span-2 rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3.5 ${ringIfHighlighted(
-                    "habits"
-                  )}`}
-                >
+            {/* Split-Column: Today's Habits (Mint Left Rail) */}
+            {hasModule("habits") && (
+              <article
+                className={`w-full rounded-[14px] bg-card-surface zine-border zine-shadow overflow-hidden grid grid-cols-[64px_1fr] ${ringIfHighlighted(
+                  "habits"
+                )}`}
+              >
+                <div className="bg-rail-mint border-r-[1.5px] border-outline flex flex-col items-center justify-center gap-1 py-3 px-2">
+                  <div className="w-8 h-8 rounded-full bg-card-surface zine-border flex items-center justify-center">
+                    <Check className="w-[18px] h-[18px] text-ink" />
+                  </div>
+                  <span className="text-[12px] font-bold text-ink tabular-nums">
+                    {habitsDoneCount} / {habitsList.length}
+                  </span>
+                </div>
+
+                <div className="p-3.5 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                      Daily Habits ({habitsList.filter((h) => h.is_completed === 1).length}/{habitsList.length})
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
+                      Today&apos;s Habits
                     </span>
                     <button
                       type="button"
                       onClick={() => setIsAddHabitOpen(true)}
-                      className="inline-flex items-center gap-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3 py-1 text-[11px] font-semibold"
+                      className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold hover:bg-rail-mint"
                     >
                       <Plus className="w-3 h-3" />
-                      Add Habit
+                      Add
                     </button>
                   </div>
 
                   {habitsList.length === 0 ? (
-                    <p className="text-[13px] text-[var(--sl-muted)]">
+                    <p className="text-[12px] text-muted-ink">
                       No habits scheduled for this day yet.
                     </p>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="flex flex-col gap-1.5">
                       {habitsList.map((h) => {
                         const done = h.is_completed === 1;
                         return (
                           <motion.button
-                            whileTap={{ scale: 0.98 }}
+                            whileTap={{ scale: 0.985 }}
                             key={h.id}
                             type="button"
                             onClick={() => handleToggleHabit(h.id)}
-                            className="rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2.5 flex items-center gap-3 text-left"
+                            className="w-full flex items-center justify-between gap-2 py-0.5 text-left"
                           >
-                            <motion.span
-                              animate={done ? { scale: [1, 1.15, 1] } : { scale: 1 }}
-                              className={`w-5 h-5 rounded-full border-[1.25px] flex items-center justify-center shrink-0 ${
+                            <span className="flex items-center gap-2 min-w-0">
+                              <span className="text-[14px] shrink-0">
+                                {h.emoji}
+                              </span>
+                              <span
+                                className={`text-[13px] truncate ${
+                                  done
+                                    ? "font-semibold text-ink"
+                                    : "font-medium text-muted-ink"
+                                }`}
+                              >
+                                {h.name}
+                              </span>
+                            </span>
+                            <span
+                              className={`w-5 h-5 rounded-[6px] zine-border flex items-center justify-center shrink-0 transition-colors ${
                                 done
-                                  ? resolvedTheme === "night"
-                                    ? "bg-[#E89976] border-[#E89976] text-[#141312]"
-                                    : "bg-[#1F1D1B] border-[#1F1D1B] text-[#FFFFFF]"
-                                  : "bg-[var(--sl-card)] border-[var(--sl-border)] text-transparent"
+                                  ? "bg-sage text-on-sage"
+                                  : "bg-card-surface text-transparent"
                               }`}
                             >
                               <Check className="w-3 h-3" strokeWidth={2.5} />
-                            </motion.span>
-                            <span className="text-[15px]">{h.emoji}</span>
-                            <span
-                              className={`text-[13px] font-medium truncate ${
-                                done ? "line-through text-[var(--sl-muted)]" : ""
-                              }`}
-                            >
-                              {h.name}
                             </span>
                           </motion.button>
                         );
                       })}
                     </div>
                   )}
-                </section>
-              )}
-            </div>
-          )}
-
-          {/* ZONE 3 — MEMORIES & OPTIONAL WRITTEN DIARY */}
-          {(hasModule("selfie") || hasModule("photos")) && (
-            <div className="grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr] gap-5 items-start">
-              {hasModule("selfie") && (
-                <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                      Daily Selfie
-                    </span>
-                    {selfieUrl && (
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => selfieInputRef.current?.click()}
-                          aria-label="Retake selfie"
-                          className="w-7 h-7 rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
-                        >
-                          <RefreshCw className="w-3 h-3" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleDeleteSelfie}
-                          aria-label="Remove selfie"
-                          className="w-7 h-7 rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {isUploadingSelfie ? (
-                    <div className="h-44 rounded-[14px] border-[1.25px] border-dashed border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center text-[12px] text-[var(--sl-muted)]">
-                      Saving selfie...
-                    </div>
-                  ) : selfieUrl ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightbox({
-                          url: selfieUrl,
-                          caption: `Daily Selfie • ${displayDate}`,
-                        })
-                      }
-                      className="relative group h-48 w-full rounded-[14px] border-[1.25px] border-[var(--sl-border)] overflow-hidden bg-[var(--sl-sheet)]"
-                    >
-                      <img
-                        src={selfieUrl}
-                        alt={`Selfie for ${displayDate}`}
-                        className="w-full h-full object-cover"
-                      />
-                      <span className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <Maximize2 className="w-3.5 h-3.5" />
-                      </span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => selfieInputRef.current?.click()}
-                      className="h-44 rounded-[14px] border-[1.25px] border-dashed border-[var(--sl-border)] bg-[var(--sl-sheet)] flex flex-col items-center justify-center gap-2 text-[var(--sl-muted)] hover:text-[var(--sl-ink)] transition-colors"
-                    >
-                      <Camera className="w-6 h-6" />
-                      <span className="text-[12px] font-semibold">
-                        Snap Today&apos;s Selfie
-                      </span>
-                    </button>
-                  )}
-                </section>
-              )}
-
-              {hasModule("photos") && (
-                <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                      Photo Memories ({photos.length}/4)
-                    </span>
-                    {photos.length < 4 && (
-                      <button
-                        type="button"
-                        disabled={isUploadingPhoto}
-                        onClick={() => photoInputRef.current?.click()}
-                        className="inline-flex items-center gap-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3 py-1 text-[11px] font-semibold disabled:opacity-50"
-                      >
-                        <Plus className="w-3 h-3" />
-                        {isUploadingPhoto ? "Uploading..." : "Add Photo"}
-                      </button>
-                    )}
-                  </div>
-
-                  {photos.length === 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => photoInputRef.current?.click()}
-                      className="h-44 rounded-[14px] border-[1.25px] border-dashed border-[var(--sl-border)] bg-[var(--sl-sheet)] flex flex-col items-center justify-center gap-2 text-[var(--sl-muted)] hover:text-[var(--sl-ink)] transition-colors"
-                    >
-                      <Camera className="w-6 h-6" />
-                      <span className="text-[12px] font-semibold">
-                        Add up to 4 Photo Memories
-                      </span>
-                    </button>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-3">
-                      {photos.map((p) => (
-                        <div
-                          key={p.key}
-                          className="rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-2 flex flex-col gap-1.5"
-                        >
-                          <div className="relative group h-28 rounded-[10px] overflow-hidden border border-[var(--sl-border-subtle)]">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setLightbox({
-                                  url: p.url,
-                                  caption: p.caption || displayDate,
-                                })
-                              }
-                              className="w-full h-full"
-                            >
-                              <img
-                                src={p.url}
-                                alt={p.caption || "Photo memory"}
-                                className="w-full h-full object-cover"
-                              />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeletePhoto(p.key)}
-                              aria-label="Remove photo"
-                              className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center opacity-80 hover:opacity-100"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </div>
-                          <input
-                            type="text"
-                            defaultValue={p.caption || ""}
-                            onBlur={(e) =>
-                              handleUpdatePhotoCaption(p.key, e.target.value)
-                            }
-                            placeholder="Short caption..."
-                            className="w-full bg-transparent border-0 px-1 py-0.5 text-[11px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)] focus:outline-none"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              )}
-            </div>
-          )}
-
-          {/* Optional Written Diary */}
-          {hasModule("story") && (
-            <section
-              className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-8 flex flex-col gap-5 ${ringIfHighlighted(
-                "story"
-              )}`}
-            >
-              <header className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-medium uppercase tracking-wider text-[var(--sl-muted)]">
-                  Written Diary • {displayDate}
-                </span>
-                <span className="text-[11px] font-medium text-[var(--sl-muted)]">
-                  {saveState === "saving"
-                    ? "Saving..."
-                    : saveState === "saved"
-                    ? "Saved ✓"
-                    : ""}
-                </span>
-              </header>
-
-              <input
-                type="text"
-                value={chapterTitle}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setChapterTitle(val);
-                  scheduleAutoSave({ chapter_title: val });
-                }}
-                placeholder={`Give ${displayDate.split(",")[0]} a chapter title...`}
-                className="w-full bg-transparent border-0 p-0 font-display text-[28px] md:text-[36px] leading-[34px] md:leading-[42px] tracking-[-0.25px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)]/60 focus:outline-none"
-              />
-
-              {cleanedContent && (
-                <div className="flex items-center">
-                  <div className="inline-grid grid-cols-2 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-0.5 gap-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setContentViewMode("cleaned")}
-                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                        contentViewMode === "cleaned"
-                          ? resolvedTheme === "night"
-                            ? "bg-[#E89976] text-[#141312]"
-                            : "bg-[#1F1D1B] text-[#FFFFFF]"
-                          : "text-[var(--sl-muted)]"
-                      }`}
-                    >
-                      Cleaned
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setContentViewMode("raw")}
-                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                        contentViewMode === "raw"
-                          ? resolvedTheme === "night"
-                            ? "bg-[#E89976] text-[#141312]"
-                            : "bg-[#1F1D1B] text-[#FFFFFF]"
-                          : "text-[var(--sl-muted)]"
-                      }`}
-                    >
-                      Raw Original
-                    </button>
-                  </div>
                 </div>
-              )}
-
-              {cleanedContent && contentViewMode === "cleaned" ? (
-                <div className="text-[14px] leading-[22px] whitespace-pre-wrap max-w-prose">
-                  {cleanedContent}
-                </div>
-              ) : (
-                <textarea
-                  ref={textareaRef}
-                  value={rawContent}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setRawContent(val);
-                    scheduleAutoSave({ raw_content: val });
-                  }}
-                  placeholder="Write freely about today—what felt heavy, what felt light, or what you want to remember..."
-                  className="w-full bg-transparent border-0 p-0 text-[14px] leading-[22px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)]/60 focus:outline-none resize-none min-h-[120px] max-w-prose"
-                />
-              )}
-
-              <div className="py-3 border-y border-[var(--sl-border-subtle)] flex items-center gap-2.5">
-                <PenLine className="w-4 h-4 text-[var(--sl-muted)] shrink-0" />
-                <input
-                  type="text"
-                  value={highlightLine}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setHighlightLine(val);
-                    scheduleAutoSave({ highlight_line: val });
-                  }}
-                  placeholder="One good moment from today..."
-                  className="w-full bg-transparent border-0 p-0 text-[13px] md:text-[14px] italic text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)] focus:outline-none"
-                />
-              </div>
-
-              <footer className="flex flex-wrap items-center justify-end gap-2">
-                {silentPaper === 1 || globalSilentPaper ? (
-                  <span className="text-[11px] font-medium text-[var(--sl-muted)]">
-                    Silent Paper — untouched private text
-                  </span>
-                ) : rawContent.trim().length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={handleCleanUp}
-                    disabled={isCleaningUp}
-                    className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#FBE29D] text-[#1F1D1B] px-3.5 py-2 text-[12px] font-semibold hover:opacity-90 disabled:opacity-60"
-                  >
-                    {isCleaningUp ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-3.5 h-3.5" />
-                    )}
-                    <span>{isCleaningUp ? "Tidying..." : "Clean Up"}</span>
-                  </button>
-                ) : null}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = silentPaper === 1 ? 0 : 1;
-                    setSilentPaper(next);
-                    persistJournal({ silent_paper: next });
-                  }}
-                  aria-pressed={silentPaper === 1}
-                  className={`inline-flex items-center gap-1.5 rounded-full border-[1.25px] px-3.5 py-2 text-[12px] font-medium transition-colors ${
-                    silentPaper === 1
-                      ? resolvedTheme === "night"
-                        ? "bg-[#E89976] text-[#141312] border-[#E89976]"
-                        : "bg-[#1F1D1B] text-[#FFFFFF] border-[#1F1D1B]"
-                      : "bg-[var(--sl-sheet)] text-[var(--sl-ink)] border-[var(--sl-border)] hover:opacity-80"
-                  }`}
-                >
-                  <EyeOff className="w-3.5 h-3.5" />
-                  <span>Silent Paper</span>
-                </button>
-              </footer>
-            </section>
-          )}
+              </article>
+            )}
+          </div>
         </motion.div>
       )}
 
@@ -1564,22 +1609,22 @@ export default function JournalPage() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-3"
+              className="w-full max-w-2xl rounded-[14px] zine-border zine-shadow bg-card-surface p-4 flex flex-col gap-3 text-ink"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[13px] font-semibold">
+                <span className="font-handwritten text-[18px] font-semibold text-handwritten-ink">
                   {lightbox.caption}
                 </span>
                 <button
                   type="button"
                   onClick={() => setLightbox(null)}
                   aria-label="Close photo"
-                  className="w-8 h-8 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
+                  className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="rounded-[12px] border-[1.25px] border-[var(--sl-border)] overflow-hidden bg-[var(--sl-sheet)] max-h-[70vh] flex items-center justify-center">
+              <div className="rounded-[10px] zine-border overflow-hidden bg-paper-bg max-h-[70vh] flex items-center justify-center">
                 <img
                   src={lightbox.url}
                   alt={lightbox.caption}

@@ -101,16 +101,16 @@ export function AddHabitModal({
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.22, ease: SILKY_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-6 text-[var(--sl-ink)] flex flex-col gap-5"
+            className="w-full max-w-md rounded-[14px] zine-border zine-shadow bg-card-surface p-6 text-ink flex flex-col gap-5"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
                   Daily Discipline
                 </span>
                 <h2
                   id="add-habit-title"
-                  className="font-display text-[26px] leading-[32px]"
+                  className="font-headline text-[24px] leading-[30px] font-bold"
                 >
                   New Custom Habit
                 </h2>
@@ -119,7 +119,7 @@ export function AddHabitModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="w-8 h-8 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center hover:opacity-80"
+                className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center hover:opacity-80"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -129,7 +129,7 @@ export function AddHabitModal({
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="habit-name-input"
-                  className="text-[12px] font-medium text-[var(--sl-muted)]"
+                  className="text-[12px] font-bold text-muted-ink"
                 >
                   Habit name
                 </label>
@@ -140,12 +140,12 @@ export function AddHabitModal({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g., Morning Run, Read 15 Pages, No Sugar"
-                  className="w-full rounded-[12px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2.5 text-[14px] focus:outline-none"
+                  className="w-full rounded-[10px] zine-border bg-paper-bg px-3.5 py-2.5 text-[14px] focus:outline-none"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-medium text-[var(--sl-muted)]">
+                <span className="text-[12px] font-bold text-muted-ink">
                   Icon
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -154,10 +154,10 @@ export function AddHabitModal({
                       key={em}
                       type="button"
                       onClick={() => setEmoji(em)}
-                      className={`w-9 h-9 rounded-full border-[1.25px] text-[16px] flex items-center justify-center transition-transform ${
+                      className={`w-9 h-9 rounded-full zine-border text-[16px] flex items-center justify-center transition-transform ${
                         emoji === em
-                          ? "border-[#1F1D1B] bg-[#FBE29D] scale-105"
-                          : "border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)]"
+                          ? "bg-marigold scale-105 zine-shadow-sm"
+                          : "bg-paper-bg opacity-80 hover:opacity-100"
                       }`}
                     >
                       {em}
@@ -167,7 +167,7 @@ export function AddHabitModal({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-medium text-[var(--sl-muted)]">
+                <span className="text-[12px] font-bold text-muted-ink">
                   Soft Tint
                 </span>
                 <div className="flex items-center gap-2">
@@ -178,10 +178,10 @@ export function AddHabitModal({
                       onClick={() => setColorTint(tint)}
                       style={{ backgroundColor: tint }}
                       aria-label={`Color ${tint}`}
-                      className={`w-7 h-7 rounded-full border-[1.25px] transition-transform ${
+                      className={`w-7 h-7 rounded-full zine-border transition-transform ${
                         colorTint === tint
-                          ? "border-[#1F1D1B] scale-110 ring-2 ring-[#1F1D1B]/30"
-                          : "border-[#1F1D1B]/50"
+                          ? "scale-110 zine-shadow-sm"
+                          : "opacity-75 hover:opacity-100"
                       }`}
                     />
                   ))}
@@ -189,19 +189,19 @@ export function AddHabitModal({
               </div>
 
               <div className="flex flex-col gap-2">
-                <span className="text-[12px] font-medium text-[var(--sl-muted)]">
+                <span className="text-[12px] font-bold text-muted-ink">
                   Schedule
                 </span>
-                <div className="grid grid-cols-3 gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-1">
+                <div className="grid grid-cols-3 gap-1.5 rounded-full zine-border bg-paper-bg p-1">
                   {(["daily", "weekdays", "custom"] as const).map((freq) => (
                     <button
                       key={freq}
                       type="button"
                       onClick={() => setFrequencyType(freq)}
-                      className={`rounded-full py-1.5 text-[12px] font-semibold capitalize transition-colors ${
+                      className={`rounded-full py-1.5 text-[12px] font-bold capitalize transition-colors ${
                         frequencyType === freq
-                          ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)] border border-[#1F1D1B]"
-                          : "text-[var(--sl-muted)]"
+                          ? "bg-marigold text-on-marigold zine-border zine-shadow-sm"
+                          : "text-muted-ink"
                       }`}
                     >
                       {freq}
@@ -218,10 +218,10 @@ export function AddHabitModal({
                           key={d.num}
                           type="button"
                           onClick={() => toggleDay(d.num)}
-                          className={`w-8 h-8 rounded-full border-[1.25px] text-[11px] font-semibold transition-colors ${
+                          className={`w-8 h-8 rounded-full zine-border text-[11px] font-bold transition-colors ${
                             active
-                              ? "bg-[#C5E3D3] text-[#1F1D1B] border-[#1F1D1B]"
-                              : "bg-[var(--sl-sheet)] text-[var(--sl-muted)] border-[var(--sl-border-subtle)]"
+                              ? "bg-sage text-on-sage"
+                              : "bg-paper-bg text-muted-ink"
                           }`}
                         >
                           {d.label}
@@ -233,7 +233,7 @@ export function AddHabitModal({
               </div>
 
               {error && (
-                <p className="text-[12px] font-medium text-[#E88D67]">
+                <p className="text-[12px] font-bold text-[#B85038]">
                   {error}
                 </p>
               )}
@@ -242,7 +242,7 @@ export function AddHabitModal({
                 whileTap={{ scale: 0.97 }}
                 type="submit"
                 disabled={isSaving || !name.trim()}
-                className="w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2.5 text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50"
+                className="w-full rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-5 py-2.5 text-[13px] font-bold flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-50"
               >
                 <Plus className="w-4 h-4" />
                 <span>{isSaving ? "Creating..." : "Create Habit"}</span>

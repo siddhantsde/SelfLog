@@ -103,23 +103,23 @@ export function PinLockShield({ hasPin, onUnlock }: PinLockShieldProps) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 8 }}
           onClick={(e) => e.stopPropagation()}
-          className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-8 py-7 text-center max-w-xs w-full flex flex-col items-center gap-4 text-[var(--sl-ink)] cursor-default"
+          className="rounded-[14px] zine-border zine-shadow bg-card-surface px-8 py-7 text-center max-w-xs w-full flex flex-col items-center gap-4 text-ink cursor-default"
         >
-          <div className="w-11 h-11 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#FBE29D] text-[#1F1D1B] flex items-center justify-center">
+          <div className="w-11 h-11 rounded-full zine-border bg-marigold text-on-marigold flex items-center justify-center">
             <EyeOff className="w-5 h-5" />
           </div>
           <div className="flex flex-col gap-1">
-            <h2 className="font-display text-[26px] leading-[32px]">
+            <h2 className="font-headline text-[24px] leading-[30px] font-bold">
               Selflog Hidden
             </h2>
-            <p className="text-[13px] text-[var(--sl-muted)]">
+            <p className="text-[13px] text-muted-ink">
               Tap below to resume your private page.
             </p>
           </div>
           <button
             type="button"
             onClick={onUnlock}
-            className="w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2.5 text-[13px] font-semibold transition-opacity hover:opacity-90"
+            className="w-full rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-5 py-2.5 text-[13px] font-bold transition-opacity hover:opacity-95"
           >
             Tap to Resume
           </button>
@@ -140,17 +140,17 @@ export function PinLockShield({ hasPin, onUnlock }: PinLockShieldProps) {
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 8 }}
-        className="rounded-[24px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-7 py-7 text-center max-w-xs w-full flex flex-col items-center gap-5 text-[var(--sl-ink)]"
+        className="rounded-[14px] zine-border zine-shadow bg-card-surface px-7 py-7 text-center max-w-xs w-full flex flex-col items-center gap-5 text-ink"
       >
-        <div className="w-11 h-11 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#C5E3D3] text-[#1F1D1B] flex items-center justify-center">
+        <div className="w-11 h-11 rounded-full zine-border bg-sage text-on-sage flex items-center justify-center">
           <Lock className="w-5 h-5" />
         </div>
 
         <div className="flex flex-col gap-1">
-          <h2 className="font-display text-[26px] leading-[32px]">
+          <h2 className="font-headline text-[24px] leading-[30px] font-bold">
             Enter Selflog PIN
           </h2>
-          <p className="text-[12px] text-[var(--sl-muted)]">
+          <p className="text-[12px] text-muted-ink">
             Your private Life Book is locked.
           </p>
         </div>
@@ -162,8 +162,8 @@ export function PinLockShield({ hasPin, onUnlock }: PinLockShieldProps) {
             return (
               <span
                 key={idx}
-                className={`w-3.5 h-3.5 rounded-full border-[1.25px] border-[var(--sl-border)] transition-colors ${
-                  filled ? "bg-[var(--sl-cta)]" : "bg-[var(--sl-sheet)]"
+                className={`w-3.5 h-3.5 rounded-full zine-border transition-colors ${
+                  filled ? "bg-forest" : "bg-paper-bg"
                 }`}
               />
             );
@@ -171,7 +171,7 @@ export function PinLockShield({ hasPin, onUnlock }: PinLockShieldProps) {
         </div>
 
         {error && (
-          <p className="text-[12px] font-medium text-[#E88D67]">{error}</p>
+          <p className="text-[12px] font-bold text-[#B85038]">{error}</p>
         )}
 
         {/* Tactile Numeric Keypad */}
@@ -182,7 +182,7 @@ export function PinLockShield({ hasPin, onUnlock }: PinLockShieldProps) {
               type="button"
               disabled={isVerifying}
               onClick={() => handleDigit(num)}
-              className="h-12 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] text-[16px] font-semibold tabular-nums hover:opacity-80 active:scale-95 transition-all"
+              className="h-12 rounded-full zine-border zine-shadow-sm bg-paper-bg text-[16px] font-bold tabular-nums hover:opacity-85 active:scale-95 transition-all"
             >
               {num}
             </button>
@@ -192,7 +192,7 @@ export function PinLockShield({ hasPin, onUnlock }: PinLockShieldProps) {
             type="button"
             disabled={isVerifying}
             onClick={() => handleDigit("0")}
-            className="h-12 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] text-[16px] font-semibold tabular-nums hover:opacity-80 active:scale-95 transition-all"
+            className="h-12 rounded-full zine-border zine-shadow-sm bg-paper-bg text-[16px] font-bold tabular-nums hover:opacity-85 active:scale-95 transition-all"
           >
             0
           </button>
@@ -201,7 +201,7 @@ export function PinLockShield({ hasPin, onUnlock }: PinLockShieldProps) {
             disabled={isVerifying || digits.length === 0}
             onClick={handleBackspace}
             aria-label="Backspace"
-            className="h-12 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center hover:opacity-80 active:scale-95 transition-all disabled:opacity-40"
+            className="h-12 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center hover:opacity-85 active:scale-95 transition-all disabled:opacity-40"
           >
             <Delete className="w-4 h-4" />
           </button>
@@ -210,7 +210,7 @@ export function PinLockShield({ hasPin, onUnlock }: PinLockShieldProps) {
         <button
           type="button"
           onClick={handleSignOutReset}
-          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--sl-muted)] hover:text-[var(--sl-ink)] underline underline-offset-4 pt-1"
+          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-ink hover:text-ink underline underline-offset-4 pt-1"
         >
           <LogOut className="w-3 h-3" />
           Forgot PIN? Sign out to reset

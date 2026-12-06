@@ -1,63 +1,102 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-instrument-serif), Georgia, serif;
-  --font-headline: var(--font-instrument-serif), Georgia, serif;
+  --font-display: var(--font-courier-prime), "Courier New", monospace;
+  --font-headline: var(--font-courier-prime), "Courier New", monospace;
   --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-title: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-label: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-handwritten: var(--font-caveat), cursive;
 
-  --color-warm-apricot: #F7C59F;
-  --color-cream-paper: #FDFBF7;
-  --color-pure-white: #FFFFFF;
-  --color-terracotta: #E88D67;
-  --color-charcoal: #1F1D1B;
-  --color-butter: #FBE29D;
-  --color-soft-sage: #C5E3D3;
-  --color-soft-lavender: #DDD4EE;
-  --color-soft-blush: #F5C6C2;
-  --color-sidebar-cream: #F8F4EC;
-  --color-outline-subtle: #CBC5C2;
-  --color-muted-day: #6F6A64;
-
-  --color-night-bg: #141312;
-  --color-night-card: #1E1C1A;
-  --color-night-border: #34302C;
-  --color-night-text: #F3EFE9;
-  --color-night-text-muted: #9B948C;
-  --color-night-peach: #E89976;
-  --color-night-band: #26211D;
+  --color-paper-bg: var(--zine-paper-bg);
+  --color-paper-grid: var(--zine-paper-grid);
+  --color-sidebar-paper: var(--zine-sidebar-paper);
+  --color-card-surface: var(--zine-card-surface);
+  --color-ink: var(--zine-ink);
+  --color-muted-ink: var(--zine-muted-ink);
+  --color-outline: var(--zine-border);
+  --color-sage: var(--zine-sage);
+  --color-on-sage: var(--zine-on-sage);
+  --color-forest: var(--zine-forest);
+  --color-on-forest: var(--zine-on-forest);
+  --color-marigold: var(--zine-marigold);
+  --color-on-marigold: var(--zine-on-marigold);
+  --color-rail-mint: var(--zine-rail-mint);
+  --color-rail-blush: var(--zine-rail-blush);
+  --color-rail-sky: var(--zine-rail-sky);
+  --color-rail-butter: var(--zine-rail-butter);
+  --color-handwritten-ink: var(--zine-handwritten-ink);
+  --color-washi-bg: var(--zine-washi-bg);
 }
 
 :root {
-  --sl-sheet: #FDFBF7;
-  --sl-card: #FFFFFF;
-  --sl-sidebar: #F8F4EC;
-  --sl-ink: #1F1D1B;
-  --sl-muted: #6F6A64;
-  --sl-border: #1F1D1B;
-  --sl-border-subtle: #CBC5C2;
-  --sl-cta: #E88D67;
-  --sl-cta-text: #1F1D1B;
-  --sl-band-today: #F7C59F;
-  --sl-band-book: #C5E3D3;
-  --sl-band-insights: #FBE29D;
+  --zine-paper-bg: #F7F6EE;
+  --zine-paper-grid: #DFE5D5;
+  --zine-sidebar-paper: #F1F0E6;
+  --zine-card-surface: #FFFDF9;
+  --zine-ink: #232721;
+  --zine-muted-ink: #6B7065;
+  --zine-border: #232721;
+  --zine-shadow-color: #232721;
+  --zine-sage: #A8C98E;
+  --zine-on-sage: #232721;
+  --zine-forest: #2D533E;
+  --zine-on-forest: #FFFFFF;
+  --zine-marigold: #F4CE65;
+  --zine-on-marigold: #232721;
+  --zine-rail-mint: #E6EFE4;
+  --zine-rail-blush: #F4E4DF;
+  --zine-rail-sky: #E4EDF4;
+  --zine-rail-butter: #FAF0D2;
+  --zine-handwritten-ink: #4A6B52;
+  --zine-washi-bg: rgba(244, 206, 101, 0.72);
+  --zine-washi-border: rgba(35, 39, 33, 0.18);
+
+  /* Legacy aliases kept for compatibility */
+  --sl-sheet: #F7F6EE;
+  --sl-card: #FFFDF9;
+  --sl-sidebar: #F1F0E6;
+  --sl-ink: #232721;
+  --sl-muted: #6B7065;
+  --sl-border: #232721;
+  --sl-border-subtle: #DFE5D5;
+  --sl-cta: #2D533E;
+  --sl-cta-text: #FFFFFF;
 }
 
 html.dark {
-  --sl-sheet: #141312;
-  --sl-card: #1E1C1A;
-  --sl-sidebar: #1E1C1A;
-  --sl-ink: #F3EFE9;
-  --sl-muted: #9B948C;
-  --sl-border: #34302C;
-  --sl-border-subtle: #34302C;
-  --sl-cta: #E89976;
-  --sl-cta-text: #141312;
-  --sl-band-today: #26211D;
-  --sl-band-book: #26211D;
-  --sl-band-insights: #26211D;
+  --zine-paper-bg: #141512;
+  --zine-paper-grid: #222520;
+  --zine-sidebar-paper: #191B17;
+  --zine-card-surface: #1C1E1A;
+  --zine-ink: #ECECE3;
+  --zine-muted-ink: #9B9F93;
+  --zine-border: #3A4036;
+  --zine-shadow-color: #0B0C0A;
+  --zine-sage: #4B6640;
+  --zine-on-sage: #ECECE3;
+  --zine-forest: #3B6B50;
+  --zine-on-forest: #FFFFFF;
+  --zine-marigold: #D9B754;
+  --zine-on-marigold: #1C1E1A;
+  --zine-rail-mint: #232B21;
+  --zine-rail-blush: #2E2320;
+  --zine-rail-sky: #212930;
+  --zine-rail-butter: #2D291D;
+  --zine-handwritten-ink: #9DC4A4;
+  --zine-washi-bg: rgba(217, 183, 84, 0.45);
+  --zine-washi-border: rgba(236, 236, 227, 0.22);
+
+  --sl-sheet: #141512;
+  --sl-card: #1C1E1A;
+  --sl-sidebar: #191B17;
+  --sl-ink: #ECECE3;
+  --sl-muted: #9B9F93;
+  --sl-border: #3A4036;
+  --sl-border-subtle: #222520;
+  --sl-cta: #3B6B50;
+  --sl-cta-text: #FFFFFF;
 }
 
 html {
@@ -66,7 +105,46 @@ html {
 }
 
 body {
-  background-color: var(--sl-sheet);
-  color: var(--sl-ink);
+  background-color: var(--zine-paper-bg);
+  color: var(--zine-ink);
   font-family: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.graph-paper-bg {
+  background-color: var(--zine-paper-bg);
+  background-image:
+    linear-gradient(to right, var(--zine-paper-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--zine-paper-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.sidebar-paper {
+  background-color: var(--zine-sidebar-paper);
+}
+
+.zine-border {
+  border: 1.5px solid var(--zine-border);
+}
+
+.zine-dashed {
+  border: 1.5px dashed var(--zine-border);
+}
+
+.zine-shadow {
+  box-shadow: 2px 3px 0px var(--zine-shadow-color);
+}
+
+.zine-shadow-sm {
+  box-shadow: 1.5px 2px 0px var(--zine-shadow-color);
+}
+
+.washi-tape {
+  background: var(--zine-washi-bg);
+  border-left: 1px dashed var(--zine-washi-border);
+  border-right: 1px dashed var(--zine-washi-border);
+}
+
+.highlighter-swipe {
+  background: linear-gradient(180deg, transparent 52%, var(--zine-marigold) 52%, var(--zine-marigold) 94%, transparent 94%);
+  padding-inline: 4px;
 }

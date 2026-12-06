@@ -18,3 +18,4 @@ out/
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+stitch-final/

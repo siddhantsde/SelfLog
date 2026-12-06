@@ -65,14 +65,14 @@ export function SelfieTimelapseModal({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-[24px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 text-[var(--sl-ink)] flex flex-col gap-4"
+            className="w-full max-w-md rounded-[14px] zine-border zine-shadow bg-card-surface p-5 text-ink flex flex-col gap-4"
           >
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
                   Selfie Timelapse
                 </span>
-                <h2 className="font-display text-[22px] leading-[28px]">
+                <h2 className="font-headline text-[20px] leading-[26px] font-bold">
                   {formatDisplayDate(current.entry_date)}
                 </h2>
               </div>
@@ -80,13 +80,13 @@ export function SelfieTimelapseModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close timelapse"
-                className="w-8 h-8 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
+                className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="relative aspect-[4/5] w-full rounded-[16px] border-[1.25px] border-[var(--sl-border)] overflow-hidden bg-[var(--sl-sheet)]">
+            <div className="relative aspect-[4/5] w-full rounded-[10px] zine-border overflow-hidden bg-paper-bg">
               <img
                 src={current.selfie_url}
                 alt={current.entry_date}
@@ -94,15 +94,12 @@ export function SelfieTimelapseModal({
               />
               <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
                 {moodInfo && (
-                  <span
-                    style={{ backgroundColor: moodInfo.bg, color: "#1F1D1B" }}
-                    className="rounded-full border border-[#1F1D1B] px-2.5 py-0.5 text-[11px] font-semibold"
-                  >
+                  <span className="rounded-full zine-border bg-sage text-on-sage px-2.5 py-0.5 text-[11px] font-bold">
                     {moodInfo.emoji} {moodInfo.label}
                   </span>
                 )}
                 {current.day_score !== null && current.day_score !== undefined && (
-                  <span className="rounded-full bg-[#1F1D1B]/85 text-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ml-auto">
+                  <span className="rounded-full zine-border bg-card-surface text-ink px-2.5 py-0.5 text-[11px] font-bold tabular-nums ml-auto">
                     {current.day_score}/10
                   </span>
                 )}
@@ -120,14 +117,14 @@ export function SelfieTimelapseModal({
                   setIndex(Number(e.target.value));
                 }}
                 aria-label="Scrub timelapse"
-                className="w-full accent-[#E88D67]"
+                className="w-full accent-[#2D533E]"
               />
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setIsPlaying((p) => !p)}
-                    className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-4 py-1.5 text-[12px] font-semibold"
+                    className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-4 py-1.5 text-[12px] font-bold"
                   >
                     {isPlaying ? (
                       <>
@@ -144,12 +141,12 @@ export function SelfieTimelapseModal({
                   <button
                     type="button"
                     onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
-                    className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3 py-1.5 text-[12px] font-semibold tabular-nums"
+                    className="rounded-full zine-border bg-paper-bg px-3 py-1.5 text-[12px] font-bold tabular-nums"
                   >
                     {speed}x
                   </button>
                 </div>
-                <span className="text-[12px] font-semibold text-[var(--sl-muted)] tabular-nums">
+                <span className="text-[12px] font-bold text-muted-ink tabular-nums">
                   {index + 1} / {chronological.length}
                 </span>
               </div>

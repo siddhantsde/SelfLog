@@ -48,45 +48,45 @@ export function SleepScreenChart({
       : "—";
 
   return (
-    <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-4">
+    <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-5 md:p-6 flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-[15px] font-semibold">
+          <h2 className="font-headline text-[20px] leading-[26px] font-bold text-ink">
             {showSleep && showScreen
               ? "Sleep vs. Screen Time"
               : showSleep
               ? "Sleep Hours"
               : "Screen Time"}
           </h2>
-          <span className="text-[12px] text-[var(--sl-muted)] tabular-nums">
+          <span className="text-[12px] text-muted-ink tabular-nums">
             {active
               ? `${active.date}${
-                  active.sleep_hours !== null ? ` • Sleep ${active.sleep_hours}h` : ""
+                  active.sleep_hours !== null ? ` · Sleep ${active.sleep_hours}h` : ""
                 }${
                   active.screen_time_min !== null
-                    ? ` • Screen ${(active.screen_time_min / 60).toFixed(1)}h`
+                    ? ` · Screen ${(active.screen_time_min / 60).toFixed(1)}h`
                     : ""
                 }`
               : `${
                   showSleep
                     ? `Avg Sleep: ${avgSleepHours ?? "—"}h`
                     : ""
-                }${showSleep && showScreen ? "  •  " : ""}${
+                }${showSleep && showScreen ? "  ·  " : ""}${
                   showScreen ? `Avg Screen: ${avgScreenLabel}` : ""
                 }`}
           </span>
         </div>
 
-        <div className="flex items-center gap-3 text-[11px] font-semibold">
+        <div className="flex items-center gap-3 text-[11px] font-bold">
           {showSleep && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#C5E3D3] border border-[#1F1D1B]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-sage zine-border" />
               Sleep
             </span>
           )}
           {showScreen && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#F7C59F] border border-[#1F1D1B]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-marigold zine-border" />
               Screen
             </span>
           )}
@@ -94,7 +94,7 @@ export function SleepScreenChart({
       </div>
 
       {!hasAnyData ? (
-        <div className="h-[130px] rounded-[14px] border border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] flex items-center justify-center text-[13px] text-[var(--sl-muted)]">
+        <div className="h-[130px] rounded-[10px] zine-dashed bg-paper-bg flex items-center justify-center text-[13px] text-muted-ink">
           Log your sleep or screen time in Journal to compare your balance.
         </div>
       ) : (
@@ -144,8 +144,8 @@ export function SleepScreenChart({
                     width={barW}
                     height={sleepBarH}
                     rx={3}
-                    fill="#C5E3D3"
-                    stroke="#1F1D1B"
+                    fill="#A8C98E"
+                    stroke="var(--zine-ink)"
                     strokeWidth="1"
                   />
                 )}
@@ -156,8 +156,8 @@ export function SleepScreenChart({
                     width={barW}
                     height={screenBarH}
                     rx={3}
-                    fill="#F7C59F"
-                    stroke="#1F1D1B"
+                    fill="#F4CE65"
+                    stroke="var(--zine-ink)"
                     strokeWidth="1"
                   />
                 )}
