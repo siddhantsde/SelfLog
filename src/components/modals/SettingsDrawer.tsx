@@ -210,7 +210,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/50"
+          className="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="settings-drawer-title"
@@ -220,18 +220,18 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-sm h-full bg-[var(--sl-sheet)] border-l-[1.5px] border-[var(--sl-border)] p-6 flex flex-col justify-between overflow-y-auto text-[var(--sl-ink)]"
+            transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
+            className="w-full max-w-sm h-full bg-[var(--sl-sheet)] border-l-[1.25px] border-[var(--sl-border)] p-6 flex flex-col justify-between overflow-y-auto text-[var(--sl-ink)]"
           >
             <div className="flex flex-col gap-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                    PREFERENCES
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                    Preferences
                   </span>
                   <h2
                     id="settings-drawer-title"
-                    className="font-serif text-[28px] leading-[34px]"
+                    className="font-display text-[28px] leading-[34px]"
                   >
                     Settings &amp; Privacy
                   </h2>
@@ -240,16 +240,16 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close settings"
-                  className="w-9 h-9 ink-border ink-shadow-sm bg-[var(--sl-card)] flex items-center justify-center ink-press"
+                  className="w-9 h-9 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] flex items-center justify-center hover:opacity-80 transition-opacity"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Appearance */}
-              <section className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-3">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">APPEARANCE</span>
-                <div className="grid grid-cols-3 ink-border bg-[var(--sl-sheet)]">
+              <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-3">
+                <span className="text-[14px] font-semibold">Appearance</span>
+                <div className="grid grid-cols-3 gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-1">
                   {themeOptions.map((opt) => {
                     const active = themeMode === opt.value;
                     return (
@@ -257,9 +257,9 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                         key={opt.value}
                         type="button"
                         onClick={() => setThemeMode(opt.value)}
-                        className={`py-2 px-2 border-r-[1.5px] border-[var(--sl-border)] last:border-r-0 font-mono text-[11px] font-semibold uppercase flex items-center justify-center gap-1.5 transition-colors ${
+                        className={`rounded-full py-1.5 px-2 text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-colors ${
                           active
-                            ? "bg-[var(--sl-ochre)] text-[var(--sl-ink)]"
+                            ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)] border-[1.25px] border-[var(--sl-border)]"
                             : "text-[var(--sl-muted)] hover:text-[var(--sl-ink)]"
                         }`}
                       >
@@ -274,7 +274,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                   <div className="flex items-center justify-between pt-1">
                     <label
                       htmlFor="night-start-hour"
-                      className="font-mono text-[11px] uppercase tracking-wider text-[var(--sl-muted)]"
+                      className="text-[12px] text-[var(--sl-muted)]"
                     >
                       Night starts at
                     </label>
@@ -286,7 +286,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                           night_start_hour: Number(e.target.value),
                         })
                       }
-                      className="ink-border bg-[var(--sl-sheet)] px-3 py-1 font-mono text-[11px] font-semibold focus:outline-none"
+                      className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3 py-1 text-[12px] font-semibold focus:outline-none"
                     >
                       {[17, 18, 19, 20, 21, 22, 23].map((h) => (
                         <option key={h} value={h}>
@@ -305,17 +305,17 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                       onClose();
                       router.push("/journal");
                     }}
-                    className="w-full ink-border bg-[var(--sl-sheet)] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider flex items-center justify-between hover:opacity-85"
+                    className="w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2 text-[12px] font-semibold flex items-center justify-between hover:opacity-85"
                   >
                     <span>Customize Journal Modules</span>
-                    <span className="text-[10px] text-[var(--sl-muted)]">EDIT</span>
+                    <span className="text-[11px] text-[var(--sl-muted)]">Edit</span>
                   </button>
                 )}
               </section>
 
               {/* Privacy & PIN Shield */}
-              <section className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-3">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">PRIVACY</span>
+              <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-3">
+                <span className="text-[14px] font-semibold">Privacy</span>
 
                 {session?.user && (
                   <button
@@ -327,7 +327,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                       })
                     }
                     aria-pressed={cloudSettings.global_silent_paper === 1}
-                    className="w-full ink-border bg-[var(--sl-sheet)] px-3.5 py-2.5 flex items-center justify-between text-left"
+                    className="w-full rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2.5 flex items-center justify-between text-left"
                   >
                     <div className="flex flex-col pr-2">
                       <span className="text-[13px] font-semibold">
@@ -338,13 +338,13 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                       </span>
                     </div>
                     <span
-                      className={`w-10 h-6 ink-border p-0.5 flex items-center transition-colors shrink-0 ${
+                      className={`w-10 h-6 rounded-full border-[1.25px] border-[var(--sl-border)] p-0.5 flex items-center transition-colors shrink-0 ${
                         cloudSettings.global_silent_paper === 1
-                          ? "bg-[var(--sl-sage)] justify-end"
+                          ? "bg-[#C5E3D3] justify-end"
                           : "bg-[var(--sl-card)] justify-start"
                       }`}
                     >
-                      <span className="w-4 h-4 bg-[var(--sl-ink)]" />
+                      <span className="w-4 h-4 rounded-full bg-[#1F1D1B]" />
                     </span>
                   </button>
                 )}
@@ -355,19 +355,19 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                     onClose();
                     toggleBlur();
                   }}
-                  className="w-full ink-border bg-[var(--sl-sheet)] px-3.5 py-2.5 flex items-center justify-between text-left hover:opacity-85 transition-opacity"
+                  className="w-full rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2.5 flex items-center justify-between text-left hover:opacity-85 transition-opacity"
                 >
                   <span className="flex items-center gap-2.5 text-[13px] font-medium">
                     <EyeOff className="w-4 h-4 text-[var(--sl-muted)]" />
                     Instant Blur Screen
                   </span>
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                    SHIFT + L
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                    Shift + L
                   </span>
                 </button>
 
                 {session?.user && (
-                  <div className="ink-border bg-[var(--sl-sheet)] p-3 flex flex-col gap-2.5">
+                  <div className="rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-3 flex flex-col gap-2.5">
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-2 text-[13px] font-medium">
                         <Lock className="w-4 h-4 text-[var(--sl-muted)]" />
@@ -405,9 +405,9 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                                 setPinMode("set");
                                 setPinStatus(null);
                               }}
-                              className="ink-border bg-[var(--sl-card)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase"
+                              className="rounded-full border border-[var(--sl-border)] bg-[var(--sl-card)] px-2.5 py-0.5 text-[11px] font-semibold"
                             >
-                              SET PIN
+                              Set PIN
                             </button>
                           )}
                         </div>
@@ -429,7 +429,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                               setCurrentPin(e.target.value.replace(/\D/g, ""))
                             }
                             placeholder="Current 4-digit PIN"
-                            className="w-full ink-border bg-[var(--sl-card)] px-3 py-1.5 font-mono text-[12px] tabular-nums focus:outline-none"
+                            className="w-full rounded-[10px] border border-[var(--sl-border)] bg-[var(--sl-card)] px-3 py-1.5 text-[12px] tabular-nums focus:outline-none"
                           />
                         )}
                         {pinMode !== "remove" && (
@@ -442,7 +442,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                               setNewPin(e.target.value.replace(/\D/g, ""))
                             }
                             placeholder="New 4-digit PIN"
-                            className="w-full ink-border bg-[var(--sl-card)] px-3 py-1.5 font-mono text-[12px] tabular-nums focus:outline-none"
+                            className="w-full rounded-[10px] border border-[var(--sl-border)] bg-[var(--sl-card)] px-3 py-1.5 text-[12px] tabular-nums focus:outline-none"
                           />
                         )}
                         <div className="flex items-center justify-end gap-2">
@@ -453,14 +453,14 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                               setCurrentPin("");
                               setNewPin("");
                             }}
-                            className="font-mono text-[10px] font-semibold uppercase text-[var(--sl-muted)]"
+                            className="text-[11px] font-semibold text-[var(--sl-muted)]"
                           >
-                            CANCEL
+                            Cancel
                           </button>
                           <button
                             type="submit"
                             disabled={pinBusy}
-                            className="ink-border bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-3 py-1 font-mono text-[10px] font-semibold uppercase"
+                            className="rounded-full border border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-3 py-1 text-[11px] font-semibold"
                           >
                             {pinBusy
                               ? "Saving..."
@@ -483,23 +483,23 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
 
               {/* 1-Click Full Data Export */}
               {session?.user && (
-                <section className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-2.5">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
-                    YOUR DATA &amp; OWNERSHIP
+                <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-2.5">
+                  <span className="text-[14px] font-semibold">
+                    Your Data &amp; Ownership
                   </span>
 
                   <button
                     type="button"
                     disabled={exportingType !== null}
                     onClick={() => handleDownloadExport("md")}
-                    className="w-full ink-border bg-[var(--sl-sheet)] px-3.5 py-2 flex items-center justify-between text-[12px] font-semibold hover:opacity-85 disabled:opacity-50"
+                    className="w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2 flex items-center justify-between text-[12px] font-semibold hover:opacity-85 disabled:opacity-50"
                   >
                     <span className="flex items-center gap-2">
                       <FileText className="w-3.5 h-3.5" />
                       Download Markdown (.md)
                     </span>
-                    <span className="font-mono text-[10px] uppercase text-[var(--sl-muted)]">
-                      {exportingType === "md" ? "..." : "BOOK"}
+                    <span className="text-[11px] text-[var(--sl-muted)]">
+                      {exportingType === "md" ? "..." : "Book"}
                     </span>
                   </button>
 
@@ -507,14 +507,14 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                     type="button"
                     disabled={exportingType !== null}
                     onClick={() => handleDownloadExport("json")}
-                    className="w-full ink-border bg-[var(--sl-sheet)] px-3.5 py-2 flex items-center justify-between text-[12px] font-semibold hover:opacity-85 disabled:opacity-50"
+                    className="w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2 flex items-center justify-between text-[12px] font-semibold hover:opacity-85 disabled:opacity-50"
                   >
                     <span className="flex items-center gap-2">
                       <Download className="w-3.5 h-3.5" />
                       Download Backup (.json)
                     </span>
-                    <span className="font-mono text-[10px] uppercase text-[var(--sl-muted)]">
-                      {exportingType === "json" ? "..." : "ARCHIVE"}
+                    <span className="text-[11px] text-[var(--sl-muted)]">
+                      {exportingType === "json" ? "..." : "Archive"}
                     </span>
                   </button>
 
@@ -524,20 +524,20 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                       onClose();
                       router.push("/export/print");
                     }}
-                    className="w-full ink-border ink-shadow-sm bg-[var(--sl-ochre)] text-[var(--sl-ink)] px-3.5 py-2 flex items-center justify-between text-[12px] font-semibold ink-press"
+                    className="w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#FBE29D] text-[#1F1D1B] px-3.5 py-2 flex items-center justify-between text-[12px] font-semibold hover:opacity-90"
                   >
                     <span className="flex items-center gap-2">
                       <Printer className="w-3.5 h-3.5" />
                       Save Printable Book (PDF)
                     </span>
-                    <span className="font-mono text-[10px] uppercase">PRINT</span>
+                    <span className="text-[11px]">Print</span>
                   </button>
                 </section>
               )}
 
               {/* Add Selflog to Home Screen (PWA) */}
               {!pwaDismissed && (
-                <section className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-2">
+                <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-[13px] font-semibold">
                       <Smartphone className="w-4 h-4" />
@@ -547,9 +547,9 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                       type="button"
                       onClick={() => setPwaDismissed(true)}
                       aria-label="Dismiss install tip"
-                      className="font-mono text-[10px] uppercase text-[var(--sl-muted)] hover:text-[var(--sl-ink)]"
+                      className="text-[11px] text-[var(--sl-muted)] hover:text-[var(--sl-ink)]"
                     >
-                      HIDE
+                      Hide
                     </button>
                   </div>
 
@@ -557,9 +557,9 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                     <button
                       type="button"
                       onClick={promptInstallPwa}
-                      className="w-full ink-border ink-shadow-sm bg-[var(--sl-sage)] text-[var(--sl-ink)] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider ink-press"
+                      className="w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#C5E3D3] text-[#1F1D1B] px-3.5 py-2 text-[12px] font-semibold hover:opacity-90"
                     >
-                      INSTALL APP ON DEVICE
+                      Install App on Device
                     </button>
                   ) : (
                     <p className="text-[11px] leading-[17px] text-[var(--sl-muted)]">
@@ -584,7 +584,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                       <p className="text-[13px] font-semibold truncate">
                         {session.user.name || "Selflog Writer"}
                       </p>
-                      <span className="ink-border bg-[var(--sl-sage)] text-[var(--sl-ink)] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase">
+                      <span className="rounded-full border border-[var(--sl-border)] bg-[#C5E3D3] text-[#1F1D1B] px-2 py-0.2 text-[10px] font-bold uppercase">
                         {cloudSettings.plan_tier}
                       </span>
                     </div>
@@ -595,10 +595,10 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="ink-border ink-shadow-sm bg-[var(--sl-card)] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase flex items-center gap-1.5 ink-press shrink-0"
+                    className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-3.5 py-2 text-[12px] font-semibold flex items-center gap-1.5 hover:opacity-80 transition-opacity shrink-0"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    SIGN OUT
+                    Sign Out
                   </button>
                 </div>
               ) : (
@@ -608,7 +608,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                     onClose();
                     openAuthModal();
                   }}
-                  className="w-full ink-border ink-shadow-sm bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-2 ink-press"
+                  className="w-full rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-4 py-2.5 text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
                 >
                   <LogIn className="w-4 h-4" />
                   Sign In to Save to Cloud

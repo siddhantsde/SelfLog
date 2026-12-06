@@ -60,22 +60,22 @@ export function DayScoreMoodChart({
   const activePoint = hoveredIdx !== null ? series[hoveredIdx] : null;
 
   return (
-    <section className="ink-border ink-shadow bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-4">
+    <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em]">
-            {showScoreChart ? "DAY SCORE & MOOD RHYTHM" : "MOOD DISTRIBUTION"}
+          <h2 className="text-[15px] font-semibold">
+            {showScoreChart ? "Day Score & Mood Rhythm" : "Mood Distribution"}
           </h2>
-          <span className="font-mono text-[10px] text-[var(--sl-muted)]">
+          <span className="text-[12px] text-[var(--sl-muted)]">
             {activePoint
-              ? `${activePoint.date} // ${
-                  activePoint.day_score ? `${activePoint.day_score}/10` : "NO SCORE"
+              ? `${activePoint.date} • ${
+                  activePoint.day_score ? `${activePoint.day_score}/10` : "No score"
                 } ${
                   activePoint.mood
                     ? MOOD_STYLES[activePoint.mood]?.emoji || ""
                     : ""
                 }`
-              : "TAP OR HOVER ANY POINT FOR DETAILS"}
+              : "Tap or hover any point for details"}
           </span>
         </div>
       </div>
@@ -83,7 +83,7 @@ export function DayScoreMoodChart({
       {showScoreChart && (
         <div className="w-full overflow-hidden">
           {scoredPoints.length === 0 ? (
-            <div className="h-[130px] ink-border bg-[var(--sl-sheet)] flex items-center justify-center font-mono text-[11px] uppercase text-[var(--sl-muted)]">
+            <div className="h-[130px] rounded-[14px] border border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] flex items-center justify-center text-[13px] text-[var(--sl-muted)]">
               Log your Day Score (1–10) in Journal to see your curve here.
             </div>
           ) : (
@@ -152,7 +152,7 @@ export function DayScoreMoodChart({
 
       {/* 5-Mood Distribution Bar */}
       <div className="pt-2 border-t border-[var(--sl-border-subtle)] flex flex-col gap-2">
-        <div className="w-full h-5 ink-border bg-[var(--sl-sheet)] overflow-hidden flex">
+        <div className="w-full h-5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] overflow-hidden flex">
           {totalMoods === 0 ? (
             <div className="w-full h-full opacity-30" />
           ) : (
@@ -165,14 +165,14 @@ export function DayScoreMoodChart({
                   key={id}
                   style={{ width: `${pct}%`, backgroundColor: info.bg }}
                   title={`${info.label}: ${count}`}
-                  className="h-full border-r border-[#121212] last:border-r-0"
+                  className="h-full border-r border-[#1F1D1B]/40 last:border-r-0"
                 />
               );
             })
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] font-semibold text-[var(--sl-muted)]">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-[var(--sl-muted)]">
           {Object.entries(MOOD_STYLES).map(([id, info]) => (
             <span key={id} className="inline-flex items-center gap-1 tabular-nums">
               <span>{info.emoji}</span>

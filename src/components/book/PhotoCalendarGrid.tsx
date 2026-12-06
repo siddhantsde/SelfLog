@@ -26,13 +26,13 @@ export function PhotoCalendarGrid({
   return (
     <section
       aria-label="Memory calendar"
-      className="ink-border ink-shadow bg-[var(--sl-card)] p-4 md:p-6 flex flex-col gap-3"
+      className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 md:p-6 flex flex-col gap-3.5"
     >
       <div className="grid grid-cols-7 gap-1.5 md:gap-2 text-center">
-        {["M", "T", "W", "T", "F", "S", "S"].map((d, idx) => (
+        {["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map((d) => (
           <span
-            key={idx}
-            className="font-mono text-[10px] font-semibold uppercase text-[var(--sl-muted)]"
+            key={d}
+            className="text-[10px] md:text-[11px] font-semibold text-[var(--sl-muted)]"
           >
             {d}
           </span>
@@ -41,7 +41,7 @@ export function PhotoCalendarGrid({
 
       <div className="grid grid-cols-7 gap-1.5 md:gap-2">
         {Array.from({ length: leadingBlanks }).map((_, i) => (
-          <div key={`blank-${i}`} className="aspect-square bg-[var(--sl-sheet)]/40" />
+          <div key={`blank-${i}`} className="aspect-square" />
         ))}
 
         {days.map((dateKey) => {
@@ -53,11 +53,15 @@ export function PhotoCalendarGrid({
           const thumbUrl = entry?.selfie_url || entry?.photo_url || null;
 
           const todayRing = isToday
-            ? "ring-2 ring-[var(--sl-ink)]"
+            ? resolvedTheme === "night"
+              ? "ring-[1.5px] ring-[#E89976] ring-offset-1 ring-offset-[#1E1C1A]"
+              : "ring-[1.5px] ring-[#1F1D1B] ring-offset-1 ring-offset-[#FFFFFF]"
             : "";
 
           const selectedOutline = isSelected
-            ? "ink-shadow-sm border-[2px]"
+            ? resolvedTheme === "night"
+              ? "border-[#E89976] border-[1.75px]"
+              : "border-[#1F1D1B] border-[1.75px]"
             : "";
 
           if (thumbUrl) {
@@ -67,19 +71,19 @@ export function PhotoCalendarGrid({
                 type="button"
                 onClick={() => onSelectDate(dateKey)}
                 aria-label={`View ${dateKey} entry`}
-                className={`aspect-square ink-border overflow-hidden relative group transition-transform hover:scale-[1.02] ${todayRing} ${selectedOutline}`}
+                className={`aspect-square rounded-[10px] border-[1.25px] border-[var(--sl-border)] overflow-hidden relative group transition-transform hover:scale-[1.02] ${todayRing} ${selectedOutline}`}
               >
                 <img
                   src={thumbUrl}
                   alt={entry?.chapter_title || dateKey}
                   className="w-full h-full object-cover"
                 />
-                <span className="absolute top-1 left-1 font-mono text-[9px] font-semibold tabular-nums leading-none bg-[#121212] text-[#FFFFFF] px-1 py-0.5">
+                <span className="absolute top-1 left-1 text-[10px] font-semibold tabular-nums leading-none bg-[#1F1D1B]/85 text-[#FFFFFF] px-1.5 py-0.5 rounded-[5px]">
                   {dayNum}
                 </span>
                 {moodInfo && (
                   <span
-                    className="absolute bottom-1 right-1 text-[11px] leading-none"
+                    className="absolute bottom-1 right-1 text-[11px] leading-none drop-shadow-xs"
                     aria-hidden="true"
                   >
                     {moodInfo.emoji}
@@ -98,22 +102,22 @@ export function PhotoCalendarGrid({
                 aria-label={`View ${dateKey} entry`}
                 style={
                   moodInfo && resolvedTheme === "day"
-                    ? { backgroundColor: `${moodInfo.bg}88` }
+                    ? { backgroundColor: `${moodInfo.bg}66` }
                     : undefined
                 }
-                className={`aspect-square bg-[var(--sl-sheet)] ink-border flex flex-col items-start justify-between p-1.5 transition-transform hover:scale-[1.02] ${todayRing} ${selectedOutline}`}
+                className={`aspect-square rounded-[10px] bg-[var(--sl-sheet)] border-[1.25px] border-[var(--sl-border)] flex flex-col items-center justify-between p-1.5 transition-transform hover:scale-[1.02] ${todayRing} ${selectedOutline}`}
               >
                 <div className="w-full flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-semibold tabular-nums leading-none text-[var(--sl-ink)]">
+                  <span className="text-[11px] font-semibold tabular-nums leading-none text-[var(--sl-ink)]">
                     {dayNum}
                   </span>
                   {entry.day_score !== null && entry.day_score !== undefined && (
-                    <span className="font-mono text-[8px] font-bold tabular-nums px-1 bg-[#121212] text-[#FFFFFF]">
+                    <span className="text-[9px] font-bold tabular-nums px-1 rounded-full bg-[#1F1D1B] text-[#FFFFFF]">
                       {entry.day_score}
                     </span>
                   )}
                 </div>
-                <span className="text-[12px] leading-none self-end">
+                <span className="text-[13px] leading-none">
                   {moodInfo ? moodInfo.emoji : "•"}
                 </span>
               </button>
@@ -126,9 +130,9 @@ export function PhotoCalendarGrid({
               type="button"
               onClick={() => onSelectDate(dateKey)}
               aria-label={`Select ${dateKey}`}
-              className={`aspect-square bg-[var(--sl-sheet)]/60 border border-[var(--sl-border-subtle)] flex items-start justify-start p-1.5 hover:border-[var(--sl-border)] transition-colors ${todayRing} ${selectedOutline}`}
+              className={`aspect-square rounded-[10px] bg-[var(--sl-sheet)]/60 border border-[var(--sl-border-subtle)] flex items-center justify-center hover:border-[var(--sl-border)] transition-colors ${todayRing} ${selectedOutline}`}
             >
-              <span className="font-mono text-[10px] font-medium tabular-nums text-[var(--sl-muted)]">
+              <span className="text-[11px] font-medium tabular-nums text-[var(--sl-muted)]">
                 {dayNum}
               </span>
             </button>

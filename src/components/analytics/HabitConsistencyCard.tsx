@@ -30,13 +30,13 @@ export function HabitConsistencyCard({
   const [hoveredDay, setHoveredDay] = useState<DailyHeatmapPoint | null>(null);
 
   return (
-    <section className="ink-border ink-shadow bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-5">
+    <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em]">
-          HABIT CONSISTENCY &amp; HEATMAP
+        <h2 className="text-[15px] font-semibold">
+          Habit Consistency &amp; Heatmap
         </h2>
-        <span className="font-mono text-[10px] font-semibold uppercase text-[var(--sl-muted)]">
-          LAST 30 DAYS
+        <span className="text-[11px] font-semibold text-[var(--sl-muted)]">
+          Last 30 Days
         </span>
       </div>
 
@@ -50,31 +50,31 @@ export function HabitConsistencyCard({
           <div className="flex flex-col gap-3.5">
             {habitStats.map((h) => (
               <div key={h.id} className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between font-mono text-[11px] font-semibold uppercase">
+                <div className="flex items-center justify-between text-[12px] font-medium">
                   <span className="flex items-center gap-1.5">
                     <span>{h.emoji}</span>
                     <span>{h.name}</span>
                   </span>
                   <span className="flex items-center gap-2 tabular-nums text-[var(--sl-muted)]">
                     {h.current_streak > 0 && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[var(--sl-ink)]">
+                      <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#E88D67]">
                         <Flame className="w-3 h-3" />
-                        {h.current_streak}D
+                        {h.current_streak}d
                       </span>
                     )}
                     <span>{h.completion_rate_percent}%</span>
                   </span>
                 </div>
-                <div className="w-full h-4 ink-border bg-[var(--sl-sheet)] p-0.5">
+                <div className="w-full h-4 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-0.5">
                   <div
                     style={{
                       width: `${Math.max(
                         h.completion_rate_percent,
                         h.completion_rate_percent > 0 ? 6 : 0
                       )}%`,
-                      backgroundColor: h.color_tint || "#BDD6C2",
+                      backgroundColor: h.color_tint || "#C5E3D3",
                     }}
-                    className="h-full border-r border-[#121212] transition-all duration-300"
+                    className="h-full rounded-full border border-[#1F1D1B] transition-all duration-300"
                   />
                 </div>
               </div>
@@ -84,13 +84,13 @@ export function HabitConsistencyCard({
           {/* 30-Day Discipline Square Grid */}
           <div className="pt-3 border-t border-[var(--sl-border-subtle)] flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                30-DAY DISCIPLINE GRID
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                30-Day Discipline Grid
               </span>
-              <span className="font-mono text-[10px] text-[var(--sl-muted)] tabular-nums">
+              <span className="text-[11px] text-[var(--sl-muted)] tabular-nums">
                 {hoveredDay
                   ? `${hoveredDay.date}: ${hoveredDay.habits_done}/${hoveredDay.habits_total}`
-                  : "HOVER OR TAP SQUARE"}
+                  : "Hover or tap square"}
               </span>
             </div>
 

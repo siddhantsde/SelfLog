@@ -32,15 +32,21 @@ export function BookPageReader({
 
   if (!entry) {
     return (
-      <section className="ink-border ink-shadow bg-[var(--sl-card)] p-6 flex flex-col items-center text-center gap-3">
-        <div className="w-10 h-10 ink-border bg-[var(--sl-rose)] text-[var(--sl-ink)] flex items-center justify-center">
+      <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-6 flex flex-col items-center text-center gap-3">
+        <div
+          className={`w-10 h-10 rounded-full border-[1.25px] border-[var(--sl-border)] flex items-center justify-center ${
+            resolvedTheme === "night"
+              ? "bg-[var(--sl-sheet)] text-[#E89976]"
+              : "bg-[#C5E3D3] text-[#1F1D1B]"
+          }`}
+        >
           <BookOpen className="w-4 h-4" />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
             {displayDate}
           </span>
-          <h3 className="font-serif text-[22px] leading-[28px]">
+          <h3 className="font-display text-[22px] leading-[28px]">
             Nothing written on this day yet
           </h3>
           <p className="text-[13px] text-[var(--sl-muted)]">
@@ -49,9 +55,9 @@ export function BookPageReader({
         </div>
         <Link
           href={`/journal?date=${dateKey}`}
-          className="mt-1 inline-flex items-center gap-1.5 ink-border ink-shadow-sm bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider ink-press"
+          className="mt-1 inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-4 py-2 text-[12px] font-semibold hover:opacity-90"
         >
-          <span>WRITE A MEMORY</span>
+          <span>Write a memory for this day</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </section>
@@ -73,22 +79,22 @@ export function BookPageReader({
     entry.screen_time_min !== null;
 
   return (
-    <article className="ink-border ink-shadow bg-[var(--sl-card)] p-6 flex flex-col gap-4">
+    <article className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-6 flex flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
           {displayDate}
         </span>
         {moodInfo && (
           <span
-            style={{ backgroundColor: moodInfo.bg, color: "#121212" }}
-            className="ink-border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase"
+            style={{ backgroundColor: moodInfo.bg, color: "#1F1D1B" }}
+            className="rounded-full border-[1.25px] border-[#1F1D1B] px-2.5 py-0.5 text-[11px] font-semibold"
           >
             {moodInfo.emoji} {moodInfo.label}
           </span>
         )}
       </header>
 
-      <h3 className="font-serif text-[26px] leading-[32px] tracking-[-0.2px]">
+      <h3 className="font-display text-[26px] leading-[32px] tracking-[-0.2px]">
         {entry.chapter_title || displayDate}
       </h3>
 
@@ -96,19 +102,19 @@ export function BookPageReader({
       {hasVitals && (
         <div className="flex flex-wrap items-center gap-2">
           {entry.day_score !== null && entry.day_score !== undefined && (
-            <span className="ink-border bg-[var(--sl-ochre)] text-[var(--sl-ink)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tabular-nums">
-              SCORE {entry.day_score}/10
+            <span className="rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
+              Score {entry.day_score}/10
             </span>
           )}
           {entry.sleep_hours !== null && entry.sleep_hours !== undefined && (
-            <span className="ink-border bg-[var(--sl-sheet)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tabular-nums">
-              SLEEP {entry.sleep_hours}H
+            <span className="rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
+              Sleep {entry.sleep_hours}h
             </span>
           )}
           {entry.screen_time_min !== null &&
             entry.screen_time_min !== undefined && (
-              <span className="ink-border bg-[var(--sl-sheet)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tabular-nums">
-                SCREEN {formatScreenTime(entry.screen_time_min)}
+              <span className="rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
+                Screen {formatScreenTime(entry.screen_time_min)}
               </span>
             )}
         </div>
@@ -120,7 +126,7 @@ export function BookPageReader({
           {entry.completed_habit_names.map((hName) => (
             <span
               key={hName}
-              className="inline-flex items-center gap-1 ink-border bg-[var(--sl-sage)] text-[var(--sl-ink)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase"
+              className="inline-flex items-center gap-1 rounded-full border border-[#1F1D1B] bg-[#C5E3D3] text-[#1F1D1B] px-2.5 py-0.5 text-[11px] font-semibold"
             >
               <Check className="w-2.5 h-2.5" strokeWidth={2.5} />
               {hName}
@@ -141,7 +147,7 @@ export function BookPageReader({
                   `Daily Selfie • ${displayDate}`
                 )
               }
-              className="relative group w-24 h-28 ink-border overflow-hidden bg-[var(--sl-sheet)] shrink-0"
+              className="relative group w-24 h-28 rounded-[12px] border-[1.25px] border-[var(--sl-border)] overflow-hidden bg-[var(--sl-sheet)] shrink-0"
               aria-label="View daily selfie"
             >
               <img
@@ -149,8 +155,8 @@ export function BookPageReader({
                 alt={`Daily selfie ${displayDate}`}
                 className="w-full h-full object-cover"
               />
-              <span className="absolute bottom-1 left-1 bg-[#121212] text-[#FFFFFF] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase">
-                SELFIE
+              <span className="absolute bottom-1 left-1 rounded-full bg-[#1F1D1B]/80 text-[#FFFFFF] px-1.5 py-0.5 text-[9px] font-semibold">
+                Selfie
               </span>
             </button>
           )}
@@ -161,7 +167,7 @@ export function BookPageReader({
               onClick={() =>
                 onExpandPhoto?.(p.url, p.caption || displayDate)
               }
-              className="relative group w-24 h-28 ink-border overflow-hidden bg-[var(--sl-sheet)] shrink-0"
+              className="relative group w-24 h-28 rounded-[12px] border-[1.25px] border-[var(--sl-border)] overflow-hidden bg-[var(--sl-sheet)] shrink-0"
               aria-label={p.caption || "View photo memory"}
             >
               <img
@@ -169,11 +175,11 @@ export function BookPageReader({
                 alt={p.caption || displayDate}
                 className="w-full h-full object-cover"
               />
-              <span className="absolute top-1.5 right-1.5 w-6 h-6 bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                 <Maximize2 className="w-3 h-3" />
               </span>
               {p.caption && (
-                <span className="absolute inset-x-0 bottom-0 bg-black/70 text-white px-1.5 py-0.5 font-mono text-[9px] truncate">
+                <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white px-1.5 py-0.5 text-[9px] truncate">
                   {p.caption}
                 </span>
               )}
@@ -193,28 +199,32 @@ export function BookPageReader({
 
       {hasBothVersions && (
         <div className="flex items-center">
-          <div className="inline-grid grid-cols-2 ink-border bg-[var(--sl-sheet)]">
+          <div className="inline-grid grid-cols-2 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-0.5 gap-0.5">
             <button
               type="button"
               onClick={() => setTextMode("cleaned")}
-              className={`px-2.5 py-1 border-r-[1.5px] border-[var(--sl-border)] font-mono text-[10px] font-semibold uppercase ${
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                 textMode === "cleaned"
-                  ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)]"
+                  ? resolvedTheme === "night"
+                    ? "bg-[#E89976] text-[#141312]"
+                    : "bg-[#1F1D1B] text-[#FFFFFF]"
                   : "text-[var(--sl-muted)]"
               }`}
             >
-              CLEANED
+              Cleaned
             </button>
             <button
               type="button"
               onClick={() => setTextMode("raw")}
-              className={`px-2.5 py-1 font-mono text-[10px] font-semibold uppercase ${
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                 textMode === "raw"
-                  ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)]"
+                  ? resolvedTheme === "night"
+                    ? "bg-[#E89976] text-[#141312]"
+                    : "bg-[#1F1D1B] text-[#FFFFFF]"
                   : "text-[var(--sl-muted)]"
               }`}
             >
-              RAW
+              Raw
             </button>
           </div>
         </div>
@@ -238,9 +248,9 @@ export function BookPageReader({
       <footer className="pt-2 border-t border-[var(--sl-border-subtle)] flex justify-end">
         <Link
           href={`/journal?date=${entry.entry_date}`}
-          className="inline-flex items-center gap-1.5 ink-border ink-shadow-sm bg-[var(--sl-sheet)] px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider ink-press"
+          className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-4 py-1.5 text-[12px] font-semibold hover:opacity-85"
         >
-          <span>EDIT IN JOURNAL</span>
+          <span>Edit in Journal</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </footer>

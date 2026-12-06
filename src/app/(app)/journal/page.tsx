@@ -657,19 +657,19 @@ export default function JournalPage() {
       : "";
 
   const weekStrip = (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1.5 md:gap-2">
       <button
         type="button"
         onClick={() => handleSelectDate(addDaysToDateKey(selectedDate, -7))}
         aria-label="Previous week"
-        className="w-8 h-10 ink-border ink-shadow-sm bg-[var(--sl-card)] flex items-center justify-center ink-press shrink-0"
+        className="w-7 h-7 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] flex items-center justify-center hover:opacity-80 shrink-0"
       >
         <ChevronLeft className="w-3.5 h-3.5" />
       </button>
 
       <nav
         aria-label="Week calendar"
-        className="flex-1 grid grid-cols-7 ink-border ink-shadow-sm bg-[var(--sl-card)] text-center"
+        className="flex-1 grid grid-cols-7 md:flex items-center gap-0.5 md:gap-1.5 text-center"
       >
         {weekDays.map((day) => {
           const isSelected = day.dateKey === selectedDate;
@@ -679,26 +679,46 @@ export default function JournalPage() {
               key={day.dateKey}
               type="button"
               onClick={() => handleSelectDate(day.dateKey)}
-              className={`relative flex flex-col items-center justify-center py-1.5 px-1 border-r-[1.5px] border-[var(--sl-border)] last:border-r-0 transition-colors ${
+              className={`flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 py-1 px-0.5 md:px-2.5 rounded-full transition-colors ${
                 isSelected
-                  ? "bg-[var(--sl-ink)] text-[var(--sl-card)]"
-                  : "hover:bg-[var(--sl-sheet)] text-[var(--sl-ink)]"
+                  ? resolvedTheme === "night"
+                    ? "border-[1.25px] border-[#E89976] bg-[#1E1C1A]"
+                    : "border-[1.25px] border-[#1F1D1B] bg-[#F7C59F]"
+                  : "hover:bg-black/5"
               }`}
             >
-              <span className="font-mono text-[9px] font-semibold uppercase opacity-75">
+              <span
+                className={`text-[10px] md:text-[11px] font-semibold ${
+                  isSelected
+                    ? "text-[var(--sl-ink)]"
+                    : "text-[var(--sl-ink)] opacity-70"
+                }`}
+              >
                 {day.weekday}
               </span>
-              <span className="font-mono text-[12px] font-semibold tabular-nums leading-tight">
-                {day.dayNum}
-              </span>
-              {hasEntry && (
+              <span className="relative flex flex-col items-center">
                 <span
-                  aria-hidden="true"
-                  className={`w-1.5 h-1.5 mt-0.5 ${
-                    isSelected ? "bg-[var(--sl-ochre)]" : "bg-[var(--sl-ink)]"
+                  className={`w-7 h-7 rounded-full text-[12px] md:text-[13px] font-semibold tabular-nums flex items-center justify-center ${
+                    isSelected
+                      ? resolvedTheme === "night"
+                        ? "bg-[#E89976] text-[#141312]"
+                        : "bg-[#1F1D1B] text-[#FFFFFF]"
+                      : "text-[var(--sl-ink)]"
                   }`}
-                />
-              )}
+                >
+                  {day.dayNum}
+                </span>
+                {hasEntry && (
+                  <span
+                    aria-hidden="true"
+                    className={`w-1 h-1 rounded-full mt-0.5 ${
+                      resolvedTheme === "night"
+                        ? "bg-[#E89976]"
+                        : "bg-[#1F1D1B]"
+                    }`}
+                  />
+                )}
+              </span>
             </button>
           );
         })}
@@ -708,7 +728,7 @@ export default function JournalPage() {
         type="button"
         onClick={() => handleSelectDate(addDaysToDateKey(selectedDate, 7))}
         aria-label="Next week"
-        className="w-8 h-10 ink-border ink-shadow-sm bg-[var(--sl-card)] flex items-center justify-center ink-press shrink-0"
+        className="w-7 h-7 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] flex items-center justify-center hover:opacity-80 shrink-0"
       >
         <ChevronRight className="w-3.5 h-3.5" />
       </button>
@@ -717,9 +737,9 @@ export default function JournalPage() {
         <button
           type="button"
           onClick={() => handleSelectDate(todayKey)}
-          className="hidden sm:inline-flex h-10 items-center ink-border ink-shadow-sm bg-[var(--sl-card)] px-3 font-mono text-[10px] font-semibold uppercase tracking-wider ink-press shrink-0"
+          className="hidden sm:inline-flex rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-2.5 py-1 text-[11px] font-semibold hover:opacity-85 shrink-0"
         >
-          TODAY
+          Today
         </button>
       )}
     </div>
@@ -734,48 +754,45 @@ export default function JournalPage() {
       title="JOURNAL"
       bandVariant="journal"
       headerLeftExtra={
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-          WEEK {weekNumber}
+        <span className="text-[12px] font-medium text-[var(--sl-ink)] opacity-75">
+          Week {weekNumber}
         </span>
       }
       headerCenter={weekStrip}
       headerRight={
         session?.user && cloudSettings.journal_setup_done === 1 ? (
-          <button
+          <motion.button
+            whileTap={{ scale: 0.97 }}
             type="button"
             onClick={() => setIsCustomizing((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 ink-border ink-shadow-sm bg-[var(--sl-card)] px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider ink-press"
+            className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-4 py-2 text-[12px] font-semibold hover:opacity-85"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>{isCustomizing ? "BACK TO PAGE" : "CUSTOMIZE"}</span>
-          </button>
+            <span>{isCustomizing ? "Back to Page" : "Customize"}</span>
+          </motion.button>
         ) : null
       }
       mobileHeaderExtra={
         <div className="flex flex-col gap-2">
           {weekStrip}
-          <div className="flex items-center justify-between gap-2">
-            {selectedDate !== todayKey ? (
+          <div className="flex items-center justify-center gap-2">
+            {selectedDate !== todayKey && (
               <button
                 type="button"
                 onClick={() => handleSelectDate(todayKey)}
-                className="ink-border bg-[var(--sl-card)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase"
+                className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-3 py-0.5 text-[11px] font-semibold"
               >
-                JUMP TO TODAY
+                Jump to Today
               </button>
-            ) : (
-              <span className="font-mono text-[10px] font-semibold uppercase text-[var(--sl-ink)] opacity-75">
-                WEEK {weekNumber} // {displayDate}
-              </span>
             )}
             {session?.user && cloudSettings.journal_setup_done === 1 && (
               <button
                 type="button"
                 onClick={() => setIsCustomizing((prev) => !prev)}
-                className="inline-flex items-center gap-1 ink-border bg-[var(--sl-card)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase"
+                className="inline-flex items-center gap-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-3 py-0.5 text-[11px] font-semibold"
               >
                 <SlidersHorizontal className="w-3 h-3" />
-                <span>{isCustomizing ? "DONE" : "CUSTOMIZE"}</span>
+                <span>{isCustomizing ? "Done" : "Customize"}</span>
               </button>
             )}
           </div>
@@ -800,8 +817,8 @@ export default function JournalPage() {
 
       {/* Subtle 2px top shimmer bar when fetching uncached date */}
       {isFetchingDate && (
-        <div className="mb-3 h-[2px] w-full overflow-hidden bg-[var(--sl-border-subtle)]">
-          <div className="h-full w-1/3 bg-[var(--sl-ochre)] animate-pulse" />
+        <div className="mb-3 h-[2px] w-full overflow-hidden rounded-full bg-[var(--sl-border-subtle)]/40">
+          <div className="h-full w-1/3 bg-[#E88D67] animate-pulse rounded-full" />
         </div>
       )}
 
@@ -817,17 +834,15 @@ export default function JournalPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: SILKY_EASE }}
-            className="mb-5 ink-border ink-shadow-sm bg-[var(--sl-sage)] text-[var(--sl-ink)] px-4 py-3 flex items-center justify-between gap-3"
+            className="mb-5 rounded-[16px] border-[1.25px] border-[#1F1D1B] bg-[#C5E3D3] text-[#1F1D1B] px-4 py-3 flex items-center justify-between gap-3"
           >
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
-              {autoFillBanner}
-            </span>
+            <span className="text-[13px] font-semibold">{autoFillBanner}</span>
             <button
               type="button"
               onClick={() => setAutoFillBanner(null)}
-              className="font-mono text-[10px] font-semibold uppercase underline shrink-0"
+              className="text-[12px] font-semibold underline shrink-0"
             >
-              DONE
+              Done
             </button>
           </motion.div>
         )}
@@ -839,7 +854,7 @@ export default function JournalPage() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="mb-5 ink-border ink-shadow-sm bg-[var(--sl-rose)] text-[var(--sl-ink)] px-4 py-3 flex items-center justify-between gap-3"
+            className="mb-5 rounded-[16px] border-[1.25px] border-[#1F1D1B] bg-[#F5C6C2] text-[#1F1D1B] px-4 py-3 flex items-center justify-between gap-3"
           >
             <span className="text-[13px] font-medium flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -848,20 +863,20 @@ export default function JournalPage() {
             <button
               type="button"
               onClick={() => setToastError(null)}
-              className="font-mono text-[10px] font-semibold uppercase underline"
+              className="text-[12px] font-semibold underline"
             >
-              DISMISS
+              Dismiss
             </button>
           </motion.div>
         )}
       </AnimatePresence>
 
       {!sessionPending && !session?.user ? (
-        <section className="ink-border ink-shadow bg-[var(--sl-card)] p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
-          <div className="w-12 h-12 ink-border bg-[var(--sl-slate)] text-[var(--sl-ink)] flex items-center justify-center">
+        <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
+          <div className="w-12 h-12 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#F7C59F] text-[#1F1D1B] flex items-center justify-center">
             <Lock className="w-5 h-5" />
           </div>
-          <h2 className="font-serif text-[28px] leading-[34px]">
+          <h2 className="font-display text-[28px] leading-[34px]">
             Your private journal awaits
           </h2>
           <p className="text-[14px] leading-[21px] text-[var(--sl-muted)]">
@@ -871,9 +886,9 @@ export default function JournalPage() {
           <button
             type="button"
             onClick={() => openAuthModal()}
-            className="mt-1 ink-border ink-shadow-sm bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-6 py-2.5 font-mono text-[12px] font-semibold uppercase tracking-wider ink-press"
+            className="mt-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-6 py-2.5 text-[13px] font-semibold hover:opacity-90"
           >
-            SIGN IN TO OPEN JOURNAL
+            Sign In to Open Journal
           </button>
         </section>
       ) : showSetupPicker ? (
@@ -888,8 +903,8 @@ export default function JournalPage() {
         />
       ) : isInitialLoad ? (
         <div className="flex flex-col gap-5 animate-pulse">
-          <div className="h-28 ink-border bg-[var(--sl-card)]" />
-          <div className="h-56 ink-border bg-[var(--sl-card)]" />
+          <div className="h-28 rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
+          <div className="h-56 rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
         </div>
       ) : (
         <motion.div
@@ -902,16 +917,16 @@ export default function JournalPage() {
           {/* ZONE 1 — HERO "SPEAK YOUR DAY" AUTO-FILL BAR */}
           {hasModule("voice") && (
             <section
-              className={`ink-border ink-shadow bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-3.5 ${
-                recordPromptActive ? "ring-2 ring-[var(--sl-ochre)]" : ""
+              className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-3.5 ${
+                recordPromptActive ? "ring-2 ring-[#E88D67]" : ""
               }`}
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex flex-col gap-1">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                    SPEAK ONCE, FILL EVERYTHING // {displayDate}
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                    Speak Once, Fill Everything • {displayDate}
                   </span>
-                  <h2 className="font-serif text-[24px] leading-[30px]">
+                  <h2 className="font-display text-[24px] leading-[30px]">
                     Tap to Speak Your Day
                   </h2>
                   <p className="text-[12px] text-[var(--sl-muted)]">
@@ -924,7 +939,7 @@ export default function JournalPage() {
                   <VoiceRecorderWidget
                     maxSeconds={60}
                     isProcessing={isUploadingAudio}
-                    label="SPEAK YOUR DAY • 60S"
+                    label="Speak Your Day • 60s"
                     onAudioCaptured={handleVoiceDayCaptured}
                     onError={showError}
                   />
@@ -952,18 +967,19 @@ export default function JournalPage() {
               {/* Mood */}
               {hasModule("mood") && (
                 <section
-                  className={`ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-2.5 ${ringIfHighlighted(
+                  className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3 ${ringIfHighlighted(
                     "mood"
                   )}`}
                 >
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                    DAILY MOOD
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                    Daily Mood
                   </span>
-                  <div className="grid grid-cols-5 ink-border bg-[var(--sl-sheet)]">
+                  <div className="flex flex-wrap gap-1.5">
                     {MOOD_OPTIONS.map((m) => {
                       const active = mood === m.id;
                       return (
-                        <button
+                        <motion.button
+                          whileTap={{ scale: 0.96 }}
                           key={m.id}
                           type="button"
                           onClick={() => {
@@ -973,20 +989,17 @@ export default function JournalPage() {
                           }}
                           style={
                             active
-                              ? { backgroundColor: m.bg, color: "#121212" }
+                              ? { backgroundColor: m.bg, color: "#1F1D1B" }
                               : undefined
                           }
-                          className={`py-2.5 px-1 border-r-[1.5px] border-[var(--sl-border)] last:border-r-0 flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                          className={`rounded-full border-[1.25px] px-3 py-1.5 text-[12px] font-semibold transition-colors ${
                             active
-                              ? "font-semibold"
-                              : "text-[var(--sl-muted)] hover:bg-[var(--sl-card)]"
+                              ? "border-[#1F1D1B]"
+                              : "border-[var(--sl-border)] bg-[var(--sl-sheet)] text-[var(--sl-muted)] hover:text-[var(--sl-ink)]"
                           }`}
                         >
-                          <span className="text-[18px] leading-none">{m.emoji}</span>
-                          <span className="font-mono text-[9px] uppercase tracking-wider">
-                            {m.label}
-                          </span>
-                        </button>
+                          {m.emoji} {m.label}
+                        </motion.button>
                       );
                     })}
                   </div>
@@ -996,23 +1009,24 @@ export default function JournalPage() {
               {/* Day Score (1–10) */}
               {hasModule("day_score") && (
                 <section
-                  className={`ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-2.5 ${ringIfHighlighted(
+                  className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3 ${ringIfHighlighted(
                     "day_score"
                   )}`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                      DAY SCORE
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                      Day Score
                     </span>
-                    <span className="font-mono text-[10px] font-semibold uppercase tabular-nums">
-                      {dayScore ? `${dayScore}/10 // ${getScoreLabel(dayScore)}` : "TAP 1–10"}
+                    <span className="text-[12px] font-semibold tabular-nums">
+                      {dayScore ? `${dayScore} / 10 • ${getScoreLabel(dayScore)}` : "Tap 1–10"}
                     </span>
                   </div>
-                  <div className="grid grid-cols-5 sm:grid-cols-10 ink-border bg-[var(--sl-sheet)]">
+                  <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
                       const active = dayScore === num;
                       return (
-                        <button
+                        <motion.button
+                          whileTap={{ scale: 0.93 }}
                           key={num}
                           type="button"
                           onClick={() => {
@@ -1020,14 +1034,14 @@ export default function JournalPage() {
                             setDayScore(next);
                             persistJournal({ day_score: next });
                           }}
-                          className={`h-9 border-r-[1.5px] border-b-[1.5px] sm:border-b-0 border-[var(--sl-border)] last:border-r-0 font-mono text-[12px] font-semibold tabular-nums transition-colors ${
+                          className={`h-9 rounded-full border-[1.25px] text-[12px] font-bold tabular-nums transition-colors ${
                             active
-                              ? "bg-[var(--sl-ochre)] text-[var(--sl-ink)]"
-                              : "bg-[var(--sl-card)] text-[var(--sl-ink)] hover:bg-[var(--sl-sheet)]"
+                              ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)] border-[var(--sl-border)]"
+                              : "bg-[var(--sl-sheet)] text-[var(--sl-ink)] border-[var(--sl-border-subtle)] hover:border-[var(--sl-border)]"
                           }`}
                         >
                           {num}
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
@@ -1037,15 +1051,16 @@ export default function JournalPage() {
               {/* Sleep Hours */}
               {hasModule("sleep") && (
                 <section
-                  className={`ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-3 ${ringIfHighlighted(
+                  className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3 ${ringIfHighlighted(
                     "sleep"
                   )}`}
                 >
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                    SLEEP HOURS
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                    Sleep Hours
                   </span>
                   <div className="flex items-center justify-between gap-3">
-                    <button
+                    <motion.button
+                      whileTap={{ scale: 0.92 }}
                       type="button"
                       onClick={() => {
                         const next = Math.max(0, (sleepHours ?? 7) - 0.5);
@@ -1053,14 +1068,15 @@ export default function JournalPage() {
                         persistJournal({ sleep_hours: next });
                       }}
                       aria-label="Decrease sleep hours"
-                      className="w-9 h-9 ink-border ink-shadow-sm bg-[var(--sl-sheet)] flex items-center justify-center ink-press"
+                      className="w-9 h-9 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
                     >
                       <Minus className="w-4 h-4" />
-                    </button>
-                    <span className="font-mono text-[24px] font-semibold leading-none tabular-nums">
-                      {sleepHours !== null ? `${sleepHours}H` : "—"}
+                    </motion.button>
+                    <span className="font-display text-[32px] leading-none tabular-nums">
+                      {sleepHours !== null ? `${sleepHours}h` : "—"}
                     </span>
-                    <button
+                    <motion.button
+                      whileTap={{ scale: 0.92 }}
                       type="button"
                       onClick={() => {
                         const next = Math.min(24, (sleepHours ?? 7) + 0.5);
@@ -1068,12 +1084,12 @@ export default function JournalPage() {
                         persistJournal({ sleep_hours: next });
                       }}
                       aria-label="Increase sleep hours"
-                      className="w-9 h-9 ink-border ink-shadow-sm bg-[var(--sl-sheet)] flex items-center justify-center ink-press"
+                      className="w-9 h-9 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
                     >
                       <Plus className="w-4 h-4" />
-                    </button>
+                    </motion.button>
                   </div>
-                  <div className="grid grid-cols-4 ink-border bg-[var(--sl-sheet)]">
+                  <div className="flex flex-wrap gap-1.5">
                     {[6, 7, 7.5, 8].map((preset) => (
                       <button
                         key={preset}
@@ -1082,13 +1098,13 @@ export default function JournalPage() {
                           setSleepHours(preset);
                           persistJournal({ sleep_hours: preset });
                         }}
-                        className={`py-1 border-r-[1.5px] border-[var(--sl-border)] last:border-r-0 font-mono text-[10px] font-semibold tabular-nums ${
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                           sleepHours === preset
-                            ? "bg-[var(--sl-sage)] text-[var(--sl-ink)]"
-                            : "text-[var(--sl-muted)]"
+                            ? "border-[#1F1D1B] bg-[#C5E3D3] text-[#1F1D1B]"
+                            : "border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] text-[var(--sl-muted)]"
                         }`}
                       >
-                        {preset}H
+                        {preset}h
                       </button>
                     ))}
                   </div>
@@ -1098,16 +1114,16 @@ export default function JournalPage() {
               {/* Screen Time */}
               {hasModule("screen_time") && (
                 <section
-                  className={`ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-3 ${ringIfHighlighted(
+                  className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3 ${ringIfHighlighted(
                     "screen_time"
                   )}`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                      SCREEN TIME
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                      Screen Time
                     </span>
-                    <span className="font-mono text-[20px] font-semibold leading-none tabular-nums">
-                      {screenTimeMin !== null ? `${curHours}H ${curMins}M` : "—"}
+                    <span className="font-display text-[26px] leading-none tabular-nums">
+                      {screenTimeMin !== null ? `${curHours}h ${curMins}m` : "—"}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1119,9 +1135,9 @@ export default function JournalPage() {
                           setScreenTimeMin(next);
                           persistJournal({ screen_time_min: next });
                         }}
-                        className="ink-border ink-shadow-sm bg-[var(--sl-sheet)] px-2.5 py-1 font-mono text-[10px] font-semibold ink-press"
+                        className="rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] px-2.5 py-1 text-[11px] font-semibold"
                       >
-                        -1H
+                        -1h
                       </button>
                       <button
                         type="button"
@@ -1130,12 +1146,12 @@ export default function JournalPage() {
                           setScreenTimeMin(next);
                           persistJournal({ screen_time_min: next });
                         }}
-                        className="ink-border ink-shadow-sm bg-[var(--sl-sheet)] px-2.5 py-1 font-mono text-[10px] font-semibold ink-press"
+                        className="rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] px-2.5 py-1 text-[11px] font-semibold"
                       >
-                        +1H
+                        +1h
                       </button>
                     </div>
-                    <div className="grid grid-cols-4 ink-border bg-[var(--sl-sheet)]">
+                    <div className="flex items-center gap-1">
                       {[0, 15, 30, 45].map((m) => (
                         <button
                           key={m}
@@ -1145,10 +1161,10 @@ export default function JournalPage() {
                             setScreenTimeMin(next);
                             persistJournal({ screen_time_min: next });
                           }}
-                          className={`px-2 py-1 border-r-[1.5px] border-[var(--sl-border)] last:border-r-0 font-mono text-[10px] font-semibold tabular-nums ${
+                          className={`rounded-full border px-2 py-1 text-[11px] font-semibold tabular-nums ${
                             screenTimeMin !== null && curMins === m
-                              ? "bg-[var(--sl-ochre)] text-[var(--sl-ink)]"
-                              : "text-[var(--sl-muted)]"
+                              ? "border-[#1F1D1B] bg-[#FBE29D] text-[#1F1D1B]"
+                              : "border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] text-[var(--sl-muted)]"
                           }`}
                         >
                           :{String(m).padStart(2, "0")}
@@ -1162,21 +1178,21 @@ export default function JournalPage() {
               {/* Custom Habits */}
               {hasModule("habits") && (
                 <section
-                  className={`md:col-span-2 ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-3 ${ringIfHighlighted(
+                  className={`md:col-span-2 rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3.5 ${ringIfHighlighted(
                     "habits"
                   )}`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                      DAILY HABITS ({habitsList.filter((h) => h.is_completed === 1).length}/{habitsList.length})
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                      Daily Habits ({habitsList.filter((h) => h.is_completed === 1).length}/{habitsList.length})
                     </span>
                     <button
                       type="button"
                       onClick={() => setIsAddHabitOpen(true)}
-                      className="inline-flex items-center gap-1 ink-border ink-shadow-sm bg-[var(--sl-sheet)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase ink-press"
+                      className="inline-flex items-center gap-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3 py-1 text-[11px] font-semibold"
                     >
                       <Plus className="w-3 h-3" />
-                      ADD
+                      Add Habit
                     </button>
                   </div>
 
@@ -1189,32 +1205,34 @@ export default function JournalPage() {
                       {habitsList.map((h) => {
                         const done = h.is_completed === 1;
                         return (
-                          <button
+                          <motion.button
+                            whileTap={{ scale: 0.98 }}
                             key={h.id}
                             type="button"
                             onClick={() => handleToggleHabit(h.id)}
-                            className="h-[42px] ink-border ink-shadow-sm bg-[var(--sl-sheet)] flex items-center justify-between text-left ink-press"
+                            className="rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2.5 flex items-center gap-3 text-left"
                           >
-                            <div className="flex items-center gap-2.5 px-3 min-w-0">
-                              <span className="text-[15px]">{h.emoji}</span>
-                              <span
-                                className={`font-mono text-[11px] font-semibold uppercase truncate ${
-                                  done ? "line-through text-[var(--sl-muted)]" : ""
-                                }`}
-                              >
-                                {h.name}
-                              </span>
-                            </div>
-                            <span
-                              className={`w-10 h-full border-l-[1.5px] border-[var(--sl-border)] flex items-center justify-center shrink-0 ${
+                            <motion.span
+                              animate={done ? { scale: [1, 1.15, 1] } : { scale: 1 }}
+                              className={`w-5 h-5 rounded-full border-[1.25px] flex items-center justify-center shrink-0 ${
                                 done
-                                  ? "bg-[var(--sl-sage)] text-[var(--sl-ink)]"
-                                  : "bg-[var(--sl-card)] text-transparent"
+                                  ? resolvedTheme === "night"
+                                    ? "bg-[#E89976] border-[#E89976] text-[#141312]"
+                                    : "bg-[#1F1D1B] border-[#1F1D1B] text-[#FFFFFF]"
+                                  : "bg-[var(--sl-card)] border-[var(--sl-border)] text-transparent"
                               }`}
                             >
-                              <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                              <Check className="w-3 h-3" strokeWidth={2.5} />
+                            </motion.span>
+                            <span className="text-[15px]">{h.emoji}</span>
+                            <span
+                              className={`text-[13px] font-medium truncate ${
+                                done ? "line-through text-[var(--sl-muted)]" : ""
+                              }`}
+                            >
+                              {h.name}
                             </span>
-                          </button>
+                          </motion.button>
                         );
                       })}
                     </div>
@@ -1228,10 +1246,10 @@ export default function JournalPage() {
           {(hasModule("selfie") || hasModule("photos")) && (
             <div className="grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr] gap-5 items-start">
               {hasModule("selfie") && (
-                <section className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-3">
+                <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                      DAILY SELFIE
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                      Daily Selfie
                     </span>
                     {selfieUrl && (
                       <div className="flex items-center gap-1.5">
@@ -1239,7 +1257,7 @@ export default function JournalPage() {
                           type="button"
                           onClick={() => selfieInputRef.current?.click()}
                           aria-label="Retake selfie"
-                          className="w-7 h-7 ink-border bg-[var(--sl-sheet)] flex items-center justify-center"
+                          className="w-7 h-7 rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
                         >
                           <RefreshCw className="w-3 h-3" />
                         </button>
@@ -1247,7 +1265,7 @@ export default function JournalPage() {
                           type="button"
                           onClick={handleDeleteSelfie}
                           aria-label="Remove selfie"
-                          className="w-7 h-7 ink-border bg-[var(--sl-sheet)] flex items-center justify-center"
+                          className="w-7 h-7 rounded-full border border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -1256,8 +1274,8 @@ export default function JournalPage() {
                   </div>
 
                   {isUploadingSelfie ? (
-                    <div className="h-44 ink-border bg-[var(--sl-sheet)] flex items-center justify-center font-mono text-[11px] uppercase text-[var(--sl-muted)]">
-                      SAVING SELFIE...
+                    <div className="h-44 rounded-[14px] border-[1.25px] border-dashed border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center text-[12px] text-[var(--sl-muted)]">
+                      Saving selfie...
                     </div>
                   ) : selfieUrl ? (
                     <button
@@ -1268,14 +1286,14 @@ export default function JournalPage() {
                           caption: `Daily Selfie • ${displayDate}`,
                         })
                       }
-                      className="relative group h-48 w-full ink-border overflow-hidden bg-[var(--sl-sheet)]"
+                      className="relative group h-48 w-full rounded-[14px] border-[1.25px] border-[var(--sl-border)] overflow-hidden bg-[var(--sl-sheet)]"
                     >
                       <img
                         src={selfieUrl}
                         alt={`Selfie for ${displayDate}`}
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute top-2 right-2 w-7 h-7 bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <span className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                         <Maximize2 className="w-3.5 h-3.5" />
                       </span>
                     </button>
@@ -1283,11 +1301,11 @@ export default function JournalPage() {
                     <button
                       type="button"
                       onClick={() => selfieInputRef.current?.click()}
-                      className="h-44 border-[1.5px] border-dashed border-[var(--sl-border)] bg-[var(--sl-sheet)] flex flex-col items-center justify-center gap-2 text-[var(--sl-muted)] hover:text-[var(--sl-ink)] transition-colors"
+                      className="h-44 rounded-[14px] border-[1.25px] border-dashed border-[var(--sl-border)] bg-[var(--sl-sheet)] flex flex-col items-center justify-center gap-2 text-[var(--sl-muted)] hover:text-[var(--sl-ink)] transition-colors"
                     >
                       <Camera className="w-6 h-6" />
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider">
-                        SNAP TODAY&apos;S SELFIE
+                      <span className="text-[12px] font-semibold">
+                        Snap Today&apos;s Selfie
                       </span>
                     </button>
                   )}
@@ -1295,20 +1313,20 @@ export default function JournalPage() {
               )}
 
               {hasModule("photos") && (
-                <section className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-3">
+                <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                      PHOTO MEMORIES ({photos.length}/4)
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                      Photo Memories ({photos.length}/4)
                     </span>
                     {photos.length < 4 && (
                       <button
                         type="button"
                         disabled={isUploadingPhoto}
                         onClick={() => photoInputRef.current?.click()}
-                        className="inline-flex items-center gap-1 ink-border ink-shadow-sm bg-[var(--sl-sheet)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase ink-press disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3 py-1 text-[11px] font-semibold disabled:opacity-50"
                       >
                         <Plus className="w-3 h-3" />
-                        {isUploadingPhoto ? "UPLOADING..." : "ADD PHOTO"}
+                        {isUploadingPhoto ? "Uploading..." : "Add Photo"}
                       </button>
                     )}
                   </div>
@@ -1317,11 +1335,11 @@ export default function JournalPage() {
                     <button
                       type="button"
                       onClick={() => photoInputRef.current?.click()}
-                      className="h-44 border-[1.5px] border-dashed border-[var(--sl-border)] bg-[var(--sl-sheet)] flex flex-col items-center justify-center gap-2 text-[var(--sl-muted)] hover:text-[var(--sl-ink)] transition-colors"
+                      className="h-44 rounded-[14px] border-[1.25px] border-dashed border-[var(--sl-border)] bg-[var(--sl-sheet)] flex flex-col items-center justify-center gap-2 text-[var(--sl-muted)] hover:text-[var(--sl-ink)] transition-colors"
                     >
                       <Camera className="w-6 h-6" />
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider">
-                        ADD UP TO 4 PHOTO MEMORIES
+                      <span className="text-[12px] font-semibold">
+                        Add up to 4 Photo Memories
                       </span>
                     </button>
                   ) : (
@@ -1329,9 +1347,9 @@ export default function JournalPage() {
                       {photos.map((p) => (
                         <div
                           key={p.key}
-                          className="ink-border bg-[var(--sl-sheet)] p-2 flex flex-col gap-1.5"
+                          className="rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-2 flex flex-col gap-1.5"
                         >
-                          <div className="relative group h-28 overflow-hidden ink-border">
+                          <div className="relative group h-28 rounded-[10px] overflow-hidden border border-[var(--sl-border-subtle)]">
                             <button
                               type="button"
                               onClick={() =>
@@ -1352,7 +1370,7 @@ export default function JournalPage() {
                               type="button"
                               onClick={() => handleDeletePhoto(p.key)}
                               aria-label="Remove photo"
-                              className="absolute top-1 right-1 w-6 h-6 bg-black/75 text-white flex items-center justify-center opacity-80 hover:opacity-100"
+                              className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center opacity-80 hover:opacity-100"
                             >
                               <X className="w-3 h-3" />
                             </button>
@@ -1364,7 +1382,7 @@ export default function JournalPage() {
                               handleUpdatePhotoCaption(p.key, e.target.value)
                             }
                             placeholder="Short caption..."
-                            className="w-full bg-transparent border-0 px-1 py-0.5 font-mono text-[10px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)] focus:outline-none"
+                            className="w-full bg-transparent border-0 px-1 py-0.5 text-[11px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)] focus:outline-none"
                           />
                         </div>
                       ))}
@@ -1378,19 +1396,19 @@ export default function JournalPage() {
           {/* Optional Written Diary */}
           {hasModule("story") && (
             <section
-              className={`ink-border ink-shadow bg-[var(--sl-card)] p-5 md:p-8 flex flex-col gap-5 ${ringIfHighlighted(
+              className={`rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-8 flex flex-col gap-5 ${ringIfHighlighted(
                 "story"
               )}`}
             >
               <header className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
-                  TODAY&apos;S ENTRY // {displayDate}
+                <span className="text-[12px] font-medium uppercase tracking-wider text-[var(--sl-muted)]">
+                  Written Diary • {displayDate}
                 </span>
-                <span className="font-mono text-[10px] font-semibold uppercase text-[var(--sl-muted)]">
+                <span className="text-[11px] font-medium text-[var(--sl-muted)]">
                   {saveState === "saving"
-                    ? "SAVING..."
+                    ? "Saving..."
                     : saveState === "saved"
-                    ? "SAVED ✓"
+                    ? "Saved ✓"
                     : ""}
                 </span>
               </header>
@@ -1404,33 +1422,37 @@ export default function JournalPage() {
                   scheduleAutoSave({ chapter_title: val });
                 }}
                 placeholder={`Give ${displayDate.split(",")[0]} a chapter title...`}
-                className="w-full bg-transparent border-0 p-0 font-serif text-[28px] md:text-[36px] leading-[34px] md:leading-[42px] tracking-[-0.25px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)]/60 focus:outline-none"
+                className="w-full bg-transparent border-0 p-0 font-display text-[28px] md:text-[36px] leading-[34px] md:leading-[42px] tracking-[-0.25px] text-[var(--sl-ink)] placeholder:text-[var(--sl-muted)]/60 focus:outline-none"
               />
 
               {cleanedContent && (
                 <div className="flex items-center">
-                  <div className="inline-grid grid-cols-2 ink-border bg-[var(--sl-sheet)]">
+                  <div className="inline-grid grid-cols-2 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-0.5 gap-0.5">
                     <button
                       type="button"
                       onClick={() => setContentViewMode("cleaned")}
-                      className={`px-3 py-1 border-r-[1.5px] border-[var(--sl-border)] font-mono text-[10px] font-semibold uppercase transition-colors ${
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                         contentViewMode === "cleaned"
-                          ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)]"
+                          ? resolvedTheme === "night"
+                            ? "bg-[#E89976] text-[#141312]"
+                            : "bg-[#1F1D1B] text-[#FFFFFF]"
                           : "text-[var(--sl-muted)]"
                       }`}
                     >
-                      CLEANED
+                      Cleaned
                     </button>
                     <button
                       type="button"
                       onClick={() => setContentViewMode("raw")}
-                      className={`px-3 py-1 font-mono text-[10px] font-semibold uppercase transition-colors ${
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                         contentViewMode === "raw"
-                          ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)]"
+                          ? resolvedTheme === "night"
+                            ? "bg-[#E89976] text-[#141312]"
+                            : "bg-[#1F1D1B] text-[#FFFFFF]"
                           : "text-[var(--sl-muted)]"
                       }`}
                     >
-                      RAW ORIGINAL
+                      Raw Original
                     </button>
                   </div>
                 </div>
@@ -1471,22 +1493,22 @@ export default function JournalPage() {
 
               <footer className="flex flex-wrap items-center justify-end gap-2">
                 {silentPaper === 1 || globalSilentPaper ? (
-                  <span className="font-mono text-[10px] uppercase text-[var(--sl-muted)]">
-                    SILENT PAPER — UNTOUCHED PRIVATE TEXT
+                  <span className="text-[11px] font-medium text-[var(--sl-muted)]">
+                    Silent Paper — untouched private text
                   </span>
                 ) : rawContent.trim().length > 0 ? (
                   <button
                     type="button"
                     onClick={handleCleanUp}
                     disabled={isCleaningUp}
-                    className="inline-flex items-center gap-1.5 ink-border ink-shadow-sm bg-[var(--sl-ochre)] text-[var(--sl-ink)] px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider ink-press disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#FBE29D] text-[#1F1D1B] px-3.5 py-2 text-[12px] font-semibold hover:opacity-90 disabled:opacity-60"
                   >
                     {isCleaningUp ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
                       <Sparkles className="w-3.5 h-3.5" />
                     )}
-                    <span>{isCleaningUp ? "TIDYING..." : "CLEAN UP"}</span>
+                    <span>{isCleaningUp ? "Tidying..." : "Clean Up"}</span>
                   </button>
                 ) : null}
 
@@ -1498,14 +1520,16 @@ export default function JournalPage() {
                     persistJournal({ silent_paper: next });
                   }}
                   aria-pressed={silentPaper === 1}
-                  className={`inline-flex items-center gap-1.5 ink-border ink-shadow-sm px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider ink-press ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border-[1.25px] px-3.5 py-2 text-[12px] font-medium transition-colors ${
                     silentPaper === 1
-                      ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)]"
-                      : "bg-[var(--sl-sheet)] text-[var(--sl-ink)]"
+                      ? resolvedTheme === "night"
+                        ? "bg-[#E89976] text-[#141312] border-[#E89976]"
+                        : "bg-[#1F1D1B] text-[#FFFFFF] border-[#1F1D1B]"
+                      : "bg-[var(--sl-sheet)] text-[var(--sl-ink)] border-[var(--sl-border)] hover:opacity-80"
                   }`}
                 >
                   <EyeOff className="w-3.5 h-3.5" />
-                  <span>SILENT PAPER</span>
+                  <span>Silent Paper</span>
                 </button>
               </footer>
             </section>
@@ -1531,7 +1555,7 @@ export default function JournalPage() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: SILKY_EASE }}
             onClick={() => setLightbox(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
           >
@@ -1540,22 +1564,22 @@ export default function JournalPage() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl ink-border ink-shadow bg-[var(--sl-card)] p-4 flex flex-col gap-3"
+              className="w-full max-w-2xl rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-3"
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
+                <span className="text-[13px] font-semibold">
                   {lightbox.caption}
                 </span>
                 <button
                   type="button"
                   onClick={() => setLightbox(null)}
                   aria-label="Close photo"
-                  className="w-8 h-8 ink-border bg-[var(--sl-sheet)] flex items-center justify-center"
+                  className="w-8 h-8 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="ink-border overflow-hidden bg-[var(--sl-sheet)] max-h-[70vh] flex items-center justify-center">
+              <div className="rounded-[12px] border-[1.25px] border-[var(--sl-border)] overflow-hidden bg-[var(--sl-sheet)] max-h-[70vh] flex items-center justify-center">
                 <img
                   src={lightbox.url}
                   alt={lightbox.caption}

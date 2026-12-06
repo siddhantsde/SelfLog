@@ -25,21 +25,21 @@ export function AchievementToast({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8, scale: 0.97 }}
           transition={{ duration: 0.24, ease: SILKY_EASE }}
-          className="mb-5 ink-border ink-shadow-sm bg-[var(--sl-ochre)] text-[var(--sl-ink)] px-4 py-3 flex items-center justify-between gap-3"
+          className="mb-5 rounded-[16px] border-[1.25px] border-[#1F1D1B] bg-[#FBE29D] text-[#1F1D1B] px-4 py-3 flex items-center justify-between gap-3"
         >
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider flex items-center gap-2">
+          <span className="text-[13px] font-semibold flex items-center gap-2">
             <span>🏅</span>
             <span>
-              UNLOCKED //{" "}
+              Achievement Unlocked:{" "}
               {badges.map((b) => `${b.emoji} ${b.title}`).join(" • ")}
             </span>
           </span>
           <button
             type="button"
             onClick={onDismiss}
-            className="font-mono text-[10px] font-semibold uppercase tracking-wider underline shrink-0"
+            className="text-[12px] font-semibold underline shrink-0"
           >
-            DISMISS
+            Nice
           </button>
         </motion.div>
       )}

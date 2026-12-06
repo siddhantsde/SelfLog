@@ -209,7 +209,7 @@ export default function AnalyticsPage() {
           e.preventDefault();
           runAskQuery(queryInput);
         }}
-        className="bg-[var(--sl-card)] ink-border ink-shadow-sm pl-3.5 pr-1.5 py-1.5 flex items-center gap-2"
+        className="rounded-full bg-[var(--sl-card)] border-[1.25px] border-[var(--sl-border)] pl-4 pr-1.5 py-1.5 flex items-center gap-2"
       >
         <Search className="w-4 h-4 text-[var(--sl-muted)] shrink-0" />
         <label htmlFor="past-self-search" className="sr-only">
@@ -227,14 +227,14 @@ export default function AnalyticsPage() {
           type="submit"
           disabled={isAsking || !queryInput.trim()}
           aria-label="Ask your past self"
-          className="ink-border bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-3 py-1 font-mono text-[10px] font-semibold uppercase flex items-center gap-1 shrink-0 disabled:opacity-50"
+          className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-3 py-1 text-[11px] font-semibold flex items-center gap-1 shrink-0 disabled:opacity-50"
         >
           {isAsking ? (
             <Loader2 className="w-3 h-3 animate-spin" />
           ) : (
             <Sparkles className="w-3 h-3" />
           )}
-          <span>ASK</span>
+          <span>Ask</span>
         </button>
       </form>
 
@@ -245,7 +245,7 @@ export default function AnalyticsPage() {
               key={chip}
               type="button"
               onClick={() => runAskQuery(chip)}
-              className="ink-border bg-[var(--sl-card)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--sl-ink)] hover:opacity-85 transition-opacity"
+              className="rounded-full border border-[var(--sl-border)]/60 bg-[var(--sl-card)]/90 px-2.5 py-0.5 text-[11px] font-medium text-[var(--sl-ink)] hover:opacity-85 transition-opacity"
             >
               {chip}
             </button>
@@ -289,11 +289,11 @@ export default function AnalyticsPage() {
       </AnimatePresence>
 
       {!sessionPending && !session?.user ? (
-        <section className="ink-border ink-shadow bg-[var(--sl-card)] p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
-          <div className="w-12 h-12 ink-border bg-[var(--sl-sage)] text-[var(--sl-ink)] flex items-center justify-center">
+        <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
+          <div className="w-12 h-12 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#FBE29D] text-[#1F1D1B] flex items-center justify-center">
             <Lock className="w-5 h-5" />
           </div>
-          <h2 className="font-serif text-[28px] leading-[34px]">
+          <h2 className="font-display text-[28px] leading-[34px]">
             Quiet patterns &amp; Sunday Letters
           </h2>
           <p className="text-[14px] leading-[21px] text-[var(--sl-muted)]">
@@ -303,9 +303,9 @@ export default function AnalyticsPage() {
           <button
             type="button"
             onClick={() => openAuthModal()}
-            className="mt-1 ink-border ink-shadow-sm bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-6 py-2.5 font-mono text-[12px] font-semibold uppercase tracking-wider ink-press"
+            className="mt-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-6 py-2.5 text-[13px] font-semibold hover:opacity-90"
           >
-            SIGN IN TO OPEN ANALYTICS
+            Sign In to Open Analytics
           </button>
         </section>
       ) : isLoading ? (
@@ -314,11 +314,11 @@ export default function AnalyticsPage() {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-20 ink-border bg-[var(--sl-card)]"
+                className="h-20 rounded-[16px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]"
               />
             ))}
           </div>
-          <div className="h-64 ink-border bg-[var(--sl-card)]" />
+          <div className="h-64 rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
         </div>
       ) : (
         <div className="flex flex-col gap-6">
@@ -337,10 +337,10 @@ export default function AnalyticsPage() {
 
           {/* Range Toggle */}
           <div className="flex items-center justify-between gap-3">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--sl-muted)]">
-              OVERVIEW
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+              Overview
             </span>
-            <div className="inline-grid grid-cols-2 ink-border ink-shadow-sm bg-[var(--sl-card)]">
+            <div className="inline-grid grid-cols-2 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-0.5 gap-0.5">
               {([7, 30] as const).map((r) => {
                 const active = range === r;
                 return (
@@ -348,115 +348,128 @@ export default function AnalyticsPage() {
                     key={r}
                     type="button"
                     onClick={() => setRange(r)}
-                    className={`px-3.5 py-1.5 border-r-[1.5px] border-[var(--sl-border)] last:border-r-0 font-mono text-[10px] font-semibold uppercase transition-colors ${
+                    className={`relative rounded-full px-3.5 py-1 text-[11px] font-semibold transition-colors ${
                       active
-                        ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)]"
+                        ? resolvedTheme === "night"
+                          ? "text-[#141312]"
+                          : "text-[#FFFFFF]"
                         : "text-[var(--sl-muted)]"
                     }`}
                   >
-                    {r} DAYS
+                    {active && (
+                      <motion.span
+                        layoutId="analyticsRangePill"
+                        className={`absolute inset-0 rounded-full ${
+                          resolvedTheme === "night"
+                            ? "bg-[#E89976]"
+                            : "bg-[#1F1D1B]"
+                        }`}
+                        transition={{ duration: 0.22, ease: SILKY_EASE }}
+                      />
+                    )}
+                    <span className="relative z-10">{r} Days</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* 1. Top 4 Compact KPI Summary Boxes */}
+          {/* 1. Top 4 Compact KPI Summary Pills */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-1">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                CURRENT STREAK
+            <div className="rounded-[16px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-1">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                Current Streak
               </span>
-              <span className="font-mono text-[20px] font-bold tabular-nums flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-[var(--sl-ink)]" />
-                {summary?.current_streak ?? 0}D
+              <span className="text-[20px] font-bold tabular-nums flex items-center gap-1.5">
+                <Flame className="w-4 h-4 text-[#E88D67]" />
+                {summary?.current_streak ?? 0}d
               </span>
-              <span className="font-mono text-[10px] text-[var(--sl-muted)] tabular-nums uppercase">
-                BEST: {summary?.best_streak ?? 0}D // ❄️{" "}
+              <span className="text-[11px] text-[var(--sl-muted)] tabular-nums">
+                Best: {summary?.best_streak ?? 0}d • ❄️{" "}
                 {summary?.streak_freezes_available ?? 1}
               </span>
             </div>
 
             {hasModule("day_score") ? (
-              <div className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-1">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                  AVG DAY SCORE
+              <div className="rounded-[16px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                  Avg Day Score
                 </span>
-                <span className="font-mono text-[20px] font-bold tabular-nums">
+                <span className="text-[20px] font-bold tabular-nums">
                   {summary?.avg_day_score !== null &&
                   summary?.avg_day_score !== undefined
-                    ? `${summary.avg_day_score}/10`
+                    ? `${summary.avg_day_score} / 10`
                     : "—"}
                 </span>
-                <span className="font-mono text-[10px] text-[var(--sl-muted)] tabular-nums uppercase">
-                  {summary?.total_pages ?? 0} TOTAL PAGES
+                <span className="text-[11px] text-[var(--sl-muted)] tabular-nums">
+                  {summary?.total_pages ?? 0} total pages
                 </span>
               </div>
             ) : (
-              <div className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-1">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                  LIFE BOOK
+              <div className="rounded-[16px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                  Life Book
                 </span>
-                <span className="font-mono text-[20px] font-bold tabular-nums">
-                  {summary?.total_pages ?? 0} PAGES
+                <span className="text-[20px] font-bold tabular-nums">
+                  {summary?.total_pages ?? 0} pages
                 </span>
-                <span className="font-mono text-[10px] text-[var(--sl-muted)] uppercase">
-                  WRITTEN PRIVATELY
+                <span className="text-[11px] text-[var(--sl-muted)]">
+                  Written privately
                 </span>
               </div>
             )}
 
             {hasModule("habits") ? (
-              <div className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-1">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                  HABIT DISCIPLINE
+              <div className="rounded-[16px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                  Habit Discipline
                 </span>
-                <span className="font-mono text-[20px] font-bold tabular-nums">
+                <span className="text-[20px] font-bold tabular-nums">
                   {summary?.overall_habit_rate_percent ?? 0}%
                 </span>
-                <span className="font-mono text-[10px] text-[var(--sl-muted)] uppercase">
-                  LAST {range} DAYS
+                <span className="text-[11px] text-[var(--sl-muted)]">
+                  Last {range} days
                 </span>
               </div>
             ) : (
-              <div className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-1">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                  CALM &amp; RADIANT
+              <div className="rounded-[16px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                  Calm &amp; Radiant
                 </span>
-                <span className="font-mono text-[20px] font-bold tabular-nums">
+                <span className="text-[20px] font-bold tabular-nums">
                   {summary?.calm_days_percent ?? 0}%
                 </span>
-                <span className="font-mono text-[10px] text-[var(--sl-muted)] uppercase">
-                  LOGGED DAYS
+                <span className="text-[11px] text-[var(--sl-muted)]">
+                  Logged days
                 </span>
               </div>
             )}
 
             {hasModule("sleep") ? (
-              <div className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-1">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                  AVG SLEEP
+              <div className="rounded-[16px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                  Avg Sleep
                 </span>
-                <span className="font-mono text-[20px] font-bold tabular-nums">
+                <span className="text-[20px] font-bold tabular-nums">
                   {summary?.avg_sleep_hours !== null &&
                   summary?.avg_sleep_hours !== undefined
-                    ? `${summary.avg_sleep_hours}H`
+                    ? `${summary.avg_sleep_hours}h`
                     : "—"}
                 </span>
-                <span className="font-mono text-[10px] text-[var(--sl-muted)] uppercase">
-                  TARGET: 7.5H
+                <span className="text-[11px] text-[var(--sl-muted)]">
+                  Target: 7.5h
                 </span>
               </div>
             ) : (
-              <div className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-4 flex flex-col gap-1">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                  CALM DAYS
+              <div className="rounded-[16px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                  Calm Days
                 </span>
-                <span className="font-mono text-[20px] font-bold tabular-nums">
+                <span className="text-[20px] font-bold tabular-nums">
                   {summary?.calm_days_percent ?? 0}%
                 </span>
-                <span className="font-mono text-[10px] text-[var(--sl-muted)] uppercase">
-                  LAST {range} DAYS
+                <span className="text-[11px] text-[var(--sl-muted)]">
+                  Last {range} days
                 </span>
               </div>
             )}

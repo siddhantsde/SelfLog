@@ -77,7 +77,7 @@ function formatScreenTime(min: number | null | undefined): string {
   if (min === null || min === undefined) return "—";
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return h > 0 ? `${h}H ${m}M` : `${m}M`;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
 function getGreeting(): string {
@@ -174,17 +174,23 @@ export default function HomePage() {
   return (
     <AppShell
       activeTab="home"
-      title="SELFLOG"
+      title="HOME"
       bandVariant="home"
-      mobileHeaderExtra={
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--sl-ink)] opacity-80">
-            {todayLabel}
-          </span>
-          <span className="bg-[var(--sl-sage)] ink-border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider">
-            STREAK // {data?.current_streak ?? 0} DAYS
-          </span>
-        </div>
+      headerLeftExtra={
+        <span className="text-[12px] font-medium text-[var(--sl-ink)] opacity-75">
+          {todayLabel}
+        </span>
+      }
+      headerRight={
+        session?.user ? (
+          <Link
+            href="/journal"
+            className="inline-flex items-center gap-2 rounded-full border-[1.25px] border-[#1F1D1B] bg-[#1F1D1B] text-[#FFFFFF] px-5 py-2 text-[13px] font-semibold hover:opacity-90"
+          >
+            <span>Open Journal</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        ) : null
       }
     >
       <AchievementToast
@@ -193,11 +199,11 @@ export default function HomePage() {
       />
 
       {!sessionPending && !session?.user ? (
-        <section className="ink-border ink-shadow bg-[var(--sl-card)] p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
-          <div className="w-12 h-12 ink-border bg-[var(--sl-ochre)] text-[var(--sl-ink)] flex items-center justify-center">
+        <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
+          <div className="w-12 h-12 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#F7C59F] text-[#1F1D1B] flex items-center justify-center">
             <Lock className="w-5 h-5" />
           </div>
-          <h2 className="font-serif text-[28px] leading-[34px]">
+          <h2 className="font-display text-[28px] leading-[34px]">
             Welcome to Selflog
           </h2>
           <p className="text-[14px] leading-[21px] text-[var(--sl-muted)]">
@@ -207,17 +213,17 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => openAuthModal()}
-            className="mt-1 ink-border ink-shadow-sm bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-6 py-2.5 font-mono text-[12px] font-semibold uppercase tracking-wider ink-press"
+            className="mt-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-6 py-2.5 text-[13px] font-semibold hover:opacity-90"
           >
-            SIGN IN TO CONTINUE
+            Sign In to Continue
           </button>
         </section>
       ) : isLoading ? (
         <div className="flex flex-col gap-6 animate-pulse">
-          <div className="h-24 ink-border bg-[var(--sl-card)]" />
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 h-56 ink-border bg-[var(--sl-card)]" />
-            <div className="lg:col-span-5 h-56 ink-border bg-[var(--sl-card)]" />
+          <div className="h-36 rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
+          <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6">
+            <div className="h-56 rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
+            <div className="h-56 rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
           </div>
         </div>
       ) : (
@@ -225,285 +231,291 @@ export default function HomePage() {
           variants={staggerContainerVariants}
           initial="hidden"
           animate="visible"
-          className="flex flex-col gap-7"
+          className="flex flex-col gap-6"
         >
-          {/* 1. Top Editorial Greeting + Streak & Freeze Badges */}
+          {/* 1. Top Welcome + Streak Pill + Freeze Shield */}
           <motion.section
             variants={staggerItemVariants}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-[1.5px] border-[var(--sl-border-subtle)] pb-5"
+            className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4"
           >
             <div className="flex flex-col gap-1">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--sl-muted)]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
                 {todayLabel}
               </span>
-              <h2 className="font-display text-[30px] md:text-[36px] font-bold tracking-tight leading-[36px] md:leading-[42px]">
+              <h2 className="font-display text-[32px] md:text-[38px] leading-[38px] md:leading-[44px]">
                 {greeting}
-                {firstName ? `, ${firstName}` : ""}
+                {firstName ? `, ${firstName}` : ""}.
               </h2>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="ink-border ink-shadow-sm bg-[var(--sl-sage)] text-[var(--sl-ink)] px-3.5 py-2 flex items-center gap-2">
-                <Flame className="w-4 h-4 text-[var(--sl-ink)]" />
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider tabular-nums">
-                  STREAK // {data?.current_streak ?? 0} DAYS
+              <div className="rounded-full border-[1.25px] border-[#1F1D1B] bg-[#FBE29D] text-[#1F1D1B] px-4 py-2 flex items-center gap-2">
+                <Flame className="w-4 h-4 text-[#E88D67]" />
+                <span className="text-[13px] font-bold tabular-nums">
+                  {data?.current_streak ?? 0} day streak
                 </span>
               </div>
 
-              <div className="ink-border ink-shadow-sm bg-[var(--sl-card)] text-[var(--sl-ink)] px-3 py-2 flex items-center gap-1.5">
+              <div className="rounded-full border-[1.25px] border-[#1F1D1B] bg-[#C5E3D3] text-[#1F1D1B] px-3.5 py-2 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5" />
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider tabular-nums">
-                  ❄️ {data?.streak_freezes_available ?? 1} FREEZE
+                <span className="text-[12px] font-semibold tabular-nums">
+                  ❄️ {data?.streak_freezes_available ?? 1} freeze left
                 </span>
               </div>
             </div>
           </motion.section>
 
-          {/* Main 60 / 40 Workspace Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-            {/* Left 60% Column */}
-            <div className="lg:col-span-7 flex flex-col gap-6">
-              {/* Split-Cell Speak Your Day CTA */}
-              <motion.div variants={staggerItemVariants} className="flex flex-col gap-2">
-                <Link
-                  href="/journal?record=1"
-                  className="w-full h-[54px] ink-border ink-shadow bg-[var(--sl-card)] flex items-center justify-between ink-press"
-                >
-                  <span className="px-4 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--sl-ink)]">
-                    SPEAK YOUR DAY (30S AUTO-FILL)
-                  </span>
-                  <span className="w-[54px] h-full border-l-[1.5px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] flex items-center justify-center shrink-0">
-                    <Mic className="w-4 h-4" />
-                  </span>
-                </Link>
-                <div className="flex items-center justify-between px-0.5">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--sl-muted)]">
-                    VOICE-TO-VITALS &amp; JOURNAL ENGINE
-                  </span>
-                  <Link
-                    href="/journal"
-                    className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-ink)] hover:underline"
-                  >
-                    <span>WRITE MANUALLY</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              </motion.div>
+          {/* 2. Hero Action Banner Card */}
+          <motion.section
+            variants={staggerItemVariants}
+            className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div className="flex flex-col gap-1">
+              <h3 className="font-display text-[24px] leading-[30px]">
+                Ready to log today in 30 seconds?
+              </h3>
+              <p className="text-[13px] text-[var(--sl-muted)]">
+                Speak naturally about your sleep, mood, habits &amp; day—Selflog
+                fills everything automatically.
+              </p>
+            </div>
 
-              {/* Today's Entry Card */}
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href="/journal?record=1"
+                className="inline-flex items-center gap-2 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2.5 text-[13px] font-semibold hover:opacity-90 transition-opacity"
+              >
+                <Mic className="w-4 h-4" />
+                <span>Speak Your Day (30s Auto-Fill)</span>
+              </Link>
+              <Link
+                href="/journal"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--sl-muted)] hover:text-[var(--sl-ink)]"
+              >
+                <span>Write Manually</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </motion.section>
+
+          {/* Main 2-Column Pulse */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6 items-start">
+            {/* 3. Today's Habits Quick Card (0ms Optimistic Check-Off) */}
+            <motion.section
+              variants={staggerItemVariants}
+              className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-[15px] font-semibold">
+                    Today&apos;s Habits
+                  </h3>
+                  <span className="text-[12px] text-[var(--sl-muted)] tabular-nums">
+                    {habitsDone} / {habitsTotal} done
+                  </span>
+                </div>
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
+                  type="button"
+                  onClick={() => setIsAddHabitOpen(true)}
+                  className="inline-flex items-center gap-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-1.5 text-[12px] font-semibold hover:opacity-85"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Habit</span>
+                </motion.button>
+              </div>
+
+              {habitsTotal > 0 && (
+                <div className="w-full h-3 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-0.5">
+                  <div
+                    style={{
+                      width: `${Math.max(habitsPercent, habitsDone > 0 ? 8 : 0)}%`,
+                    }}
+                    className="h-full rounded-full bg-[#C5E3D3] border border-[#1F1D1B] transition-all duration-300"
+                  />
+                </div>
+              )}
+
+              {habitsTotal === 0 ? (
+                <div className="rounded-[14px] border border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] p-4 text-center flex flex-col items-center gap-2">
+                  <p className="text-[13px] text-[var(--sl-muted)]">
+                    No habits scheduled yet. Add your first daily discipline
+                    habit.
+                  </p>
+                </div>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {data?.habits.map((habit) => {
+                    const done = habit.is_completed === 1;
+                    return (
+                      <li key={habit.id}>
+                        <motion.button
+                          whileTap={{ scale: 0.98 }}
+                          type="button"
+                          onClick={() => handleToggleHabit(habit.id)}
+                          aria-pressed={done}
+                          className="w-full rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left transition-opacity"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <motion.span
+                              animate={done ? { scale: [1, 1.15, 1] } : { scale: 1 }}
+                              transition={{ duration: 0.2, ease: SILKY_EASE }}
+                              className={`w-5 h-5 rounded-full border-[1.25px] flex items-center justify-center shrink-0 transition-colors ${
+                                done
+                                  ? resolvedTheme === "night"
+                                    ? "bg-[#E89976] border-[#E89976] text-[#141312]"
+                                    : "bg-[#1F1D1B] border-[#1F1D1B] text-[#FFFFFF]"
+                                  : "bg-[var(--sl-card)] border-[var(--sl-border)] text-transparent"
+                              }`}
+                            >
+                              <Check className="w-3 h-3" strokeWidth={2.5} />
+                            </motion.span>
+                            <span className="text-[16px] leading-none">
+                              {habit.emoji}
+                            </span>
+                            <span
+                              className={`text-[13px] font-medium truncate ${
+                                done
+                                  ? "line-through text-[var(--sl-muted)]"
+                                  : "text-[var(--sl-ink)]"
+                              }`}
+                            >
+                              {habit.name}
+                            </span>
+                          </div>
+                          <span
+                            style={{ backgroundColor: habit.color_tint }}
+                            className="w-2.5 h-2.5 rounded-full border border-[#1F1D1B] shrink-0"
+                          />
+                        </motion.button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </motion.section>
+
+            {/* 4. Vitals Snapshot + 5. Next Milestone */}
+            <div className="flex flex-col gap-5">
               <motion.section
                 variants={staggerItemVariants}
-                className="ink-border ink-shadow bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-3"
+                className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-4"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                    TODAY&apos;S ENTRY //{" "}
-                    {data?.entry?.chapter_title ? "LOGGED" : "DRAFT"}
-                  </span>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[15px] font-semibold">
+                    Today&apos;s Vitals Pulse
+                  </h3>
+                  <Link
+                    href="/journal"
+                    className="text-[12px] font-semibold text-[var(--sl-muted)] hover:text-[var(--sl-ink)]"
+                  >
+                    Edit →
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {enabledModules.includes("mood") && (
+                    <Link
+                      href="/journal"
+                      className="rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-3 flex flex-col gap-1 hover:opacity-85"
+                    >
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                        Mood
+                      </span>
+                      <span className="text-[14px] font-semibold">
+                        {data?.entry?.mood
+                          ? MOOD_EMOJI[data.entry.mood] || data.entry.mood
+                          : "—"}
+                      </span>
+                    </Link>
+                  )}
+
                   {enabledModules.includes("day_score") && (
-                    <span className="ink-border bg-[var(--sl-ochre)] text-[var(--sl-ink)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tabular-nums">
-                      SCORE {data?.entry?.day_score ?? "—"}/10
-                    </span>
+                    <Link
+                      href="/journal"
+                      className="rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-3 flex flex-col gap-1 hover:opacity-85"
+                    >
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                        Day Score
+                      </span>
+                      <span className="text-[14px] font-semibold tabular-nums">
+                        {data?.entry?.day_score
+                          ? `${data.entry.day_score} / 10`
+                          : "—"}
+                      </span>
+                    </Link>
+                  )}
+
+                  {enabledModules.includes("sleep") && (
+                    <Link
+                      href="/journal"
+                      className="rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-3 flex flex-col gap-1 hover:opacity-85"
+                    >
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                        Sleep
+                      </span>
+                      <span className="text-[14px] font-semibold tabular-nums">
+                        {data?.entry?.sleep_hours !== null &&
+                        data?.entry?.sleep_hours !== undefined
+                          ? `${data.entry.sleep_hours}h`
+                          : "—"}
+                      </span>
+                    </Link>
+                  )}
+
+                  {enabledModules.includes("screen_time") && (
+                    <Link
+                      href="/journal"
+                      className="rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-3 flex flex-col gap-1 hover:opacity-85"
+                    >
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                        Screen Time
+                      </span>
+                      <span className="text-[14px] font-semibold tabular-nums">
+                        {formatScreenTime(data?.entry?.screen_time_min)}
+                      </span>
+                    </Link>
                   )}
                 </div>
 
-                <h3 className="font-serif text-[26px] leading-[32px] text-[var(--sl-ink)]">
-                  {data?.entry?.chapter_title || "Your evening page is open."}
-                </h3>
-
-                <div className="flex items-center justify-between pt-2 border-t-[1px] border-[var(--sl-border-subtle)]">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--sl-muted)]">
-                    {data?.entry?.mood
-                      ? `MOOD: ${MOOD_EMOJI[data.entry.mood] || data.entry.mood}`
-                      : "MOOD: NOT SET"}
-                  </span>
+                {enabledModules.includes("selfie") && data?.entry?.selfie_url && (
                   <Link
                     href="/journal"
-                    className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-ink)] hover:underline"
-                  >
-                    <span>OPEN JOURNAL</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </motion.section>
-
-              {/* Daily Selfie Strip */}
-              {enabledModules.includes("selfie") && data?.entry?.selfie_url && (
-                <motion.div variants={staggerItemVariants}>
-                  <Link
-                    href="/journal"
-                    className="ink-border ink-shadow-sm bg-[var(--sl-card)] p-3 flex items-center gap-3.5 ink-press"
+                    className="rounded-[14px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-2.5 flex items-center gap-3 hover:opacity-85"
                   >
                     <img
                       src={data.entry.selfie_url}
                       alt="Today's selfie"
-                      className="w-14 h-14 ink-border object-cover shrink-0"
+                      className="w-11 h-11 rounded-[10px] border border-[var(--sl-border)] object-cover shrink-0"
                     />
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
-                        DAILY SELFIE SNAPPED
+                    <div className="flex flex-col">
+                      <span className="text-[12px] font-semibold">
+                        Daily Selfie Snapped
                       </span>
-                      <span className="font-mono text-[10px] text-[var(--sl-muted)] uppercase">
-                        STORED PRIVATELY IN R2 // VIEW IN JOURNAL
+                      <span className="text-[11px] text-[var(--sl-muted)]">
+                        Saved privately to R2
                       </span>
                     </div>
                   </Link>
-                </motion.div>
-              )}
-            </div>
-
-            {/* Right 40% Column */}
-            <div className="lg:col-span-5 flex flex-col gap-6">
-              {/* Split-Cell Daily Habits */}
-              <motion.section
-                variants={staggerItemVariants}
-                className="flex flex-col gap-2.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--sl-muted)]">
-                    DAILY HABITS
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] font-semibold tabular-nums text-[var(--sl-muted)]">
-                      {habitsDone} / {habitsTotal} DONE
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setIsAddHabitOpen(true)}
-                      className="ink-border ink-shadow-sm bg-[var(--sl-card)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1 ink-press"
-                    >
-                      <Plus className="w-3 h-3" />
-                      <span>ADD</span>
-                    </button>
-                  </div>
-                </div>
-
-                {habitsTotal === 0 ? (
-                  <div className="ink-border bg-[var(--sl-card)] p-4 text-center">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--sl-muted)]">
-                      No habits scheduled yet. Tap + ADD above.
-                    </p>
-                  </div>
-                ) : (
-                  <ul className="flex flex-col gap-2">
-                    {data?.habits.map((habit) => {
-                      const done = habit.is_completed === 1;
-                      return (
-                        <li key={habit.id}>
-                          <button
-                            type="button"
-                            onClick={() => handleToggleHabit(habit.id)}
-                            aria-pressed={done}
-                            className="w-full h-[44px] ink-border ink-shadow-sm bg-[var(--sl-card)] flex items-center justify-between text-left ink-press"
-                          >
-                            <div className="flex items-center gap-2.5 px-3.5 min-w-0">
-                              <span className="text-[15px] leading-none shrink-0">
-                                {habit.emoji}
-                              </span>
-                              <span
-                                className={`font-mono text-[11px] font-semibold uppercase tracking-wide truncate ${
-                                  done
-                                    ? "line-through text-[var(--sl-muted)]"
-                                    : "text-[var(--sl-ink)]"
-                                }`}
-                              >
-                                {habit.name}
-                              </span>
-                            </div>
-                            <span
-                              className={`w-11 h-full border-l-[1.5px] border-[var(--sl-border)] flex items-center justify-center shrink-0 transition-colors ${
-                                done
-                                  ? "bg-[var(--sl-sage)] text-[var(--sl-ink)]"
-                                  : "bg-[var(--sl-card)] text-transparent"
-                              }`}
-                            >
-                              <Check className="w-4 h-4" strokeWidth={2.5} />
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
                 )}
               </motion.section>
 
-              {/* 3-Column Today's Vitals Box */}
-              <motion.section
-                variants={staggerItemVariants}
-                className="flex flex-col gap-2.5"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--sl-muted)]">
-                    TODAY&apos;S VITALS
-                  </span>
-                  <Link
-                    href="/journal"
-                    className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)] hover:text-[var(--sl-ink)]"
-                  >
-                    EDIT →
-                  </Link>
-                </div>
-
-                <div className="grid grid-cols-3 ink-border ink-shadow-sm bg-[var(--sl-card)]">
-                  <Link
-                    href="/journal"
-                    className="p-3.5 border-r-[1.5px] border-[var(--sl-border)] flex flex-col gap-1 hover:bg-[var(--sl-sheet)]"
-                  >
-                    <span className="font-mono text-[18px] font-semibold tabular-nums leading-none">
-                      {enabledModules.includes("day_score") &&
-                      data?.entry?.day_score
-                        ? data.entry.day_score
-                        : "—"}
-                    </span>
-                    <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--sl-muted)]">
-                      / SCORE
-                    </span>
-                  </Link>
-
-                  <Link
-                    href="/journal"
-                    className="p-3.5 border-r-[1.5px] border-[var(--sl-border)] flex flex-col gap-1 hover:bg-[var(--sl-sheet)]"
-                  >
-                    <span className="font-mono text-[18px] font-semibold tabular-nums leading-none">
-                      {enabledModules.includes("sleep") &&
-                      data?.entry?.sleep_hours !== null &&
-                      data?.entry?.sleep_hours !== undefined
-                        ? `${data.entry.sleep_hours}H`
-                        : "—"}
-                    </span>
-                    <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--sl-muted)]">
-                      / SLEEP
-                    </span>
-                  </Link>
-
-                  <Link
-                    href="/journal"
-                    className="p-3.5 flex flex-col gap-1 hover:bg-[var(--sl-sheet)]"
-                  >
-                    <span className="font-mono text-[16px] font-semibold tabular-nums leading-none">
-                      {enabledModules.includes("screen_time")
-                        ? formatScreenTime(data?.entry?.screen_time_min)
-                        : "—"}
-                    </span>
-                    <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--sl-muted)]">
-                      / SCREEN
-                    </span>
-                  </Link>
-                </div>
-              </motion.section>
-
-              {/* Next Achievement Milestone */}
+              {/* 5. Next Achievement Milestone Pill */}
               {data?.next_milestone && (
                 <motion.section
                   variants={staggerItemVariants}
-                  className="ink-border ink-shadow-sm bg-[var(--sl-slate)] text-[var(--sl-ink)] p-4 flex flex-col gap-2"
+                  className={`rounded-[20px] border-[1.25px] p-5 flex flex-col gap-2.5 ${
+                    resolvedTheme === "night"
+                      ? "bg-[#25212C] border-[#34302C] text-[#F3EFE9]"
+                      : "bg-[#DDD4EE] border-[#1F1D1B] text-[#1F1D1B]"
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider opacity-80 flex items-center gap-1.5">
                       <Trophy className="w-3.5 h-3.5" />
-                      NEXT MILESTONE
+                      Next Milestone
                     </span>
-                    <span className="font-mono text-[11px] font-semibold tabular-nums">
+                    <span className="text-[12px] font-bold tabular-nums">
                       {data.next_milestone.current} / {data.next_milestone.target}
                     </span>
                   </div>

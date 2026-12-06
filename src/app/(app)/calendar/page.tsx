@@ -214,13 +214,13 @@ export default function CalendarPage() {
     <div
       role="tablist"
       aria-label="Calendar view"
-      className="w-full md:w-auto grid grid-cols-3 bg-[var(--sl-card)] ink-border ink-shadow-sm"
+      className="inline-grid grid-cols-3 rounded-full bg-[var(--sl-card)] border-[1.25px] border-[var(--sl-border)] p-1 gap-1"
     >
       {(
         [
-          { id: "calendar", label: "CALENDAR" },
-          { id: "diary", label: "DIARY" },
-          { id: "selfies", label: "SELFIES" },
+          { id: "calendar", label: "Calendar" },
+          { id: "diary", label: "Diary" },
+          { id: "selfies", label: "Selfies" },
         ] as const
       ).map((tab) => {
         const active = view === tab.id;
@@ -231,13 +231,24 @@ export default function CalendarPage() {
             aria-selected={active}
             type="button"
             onClick={() => setView(tab.id)}
-            className={`px-4 py-2 border-r-[1.5px] border-[var(--sl-border)] last:border-r-0 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase transition-colors ${
+            className={`relative rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
               active
-                ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)]"
-                : "text-[var(--sl-ink)] hover:bg-[var(--sl-sheet)]"
+                ? resolvedTheme === "night"
+                  ? "text-[#141312]"
+                  : "text-[#FFFFFF]"
+                : "text-[var(--sl-ink)]"
             }`}
           >
-            {tab.label}
+            {active && (
+              <motion.span
+                layoutId="calendarSubTab"
+                className={`absolute inset-0 rounded-full ${
+                  resolvedTheme === "night" ? "bg-[#E89976]" : "bg-[#1F1D1B]"
+                }`}
+                transition={{ duration: 0.22, ease: SILKY_EASE }}
+              />
+            )}
+            <span className="relative z-10">{tab.label}</span>
           </button>
         );
       })}
@@ -245,23 +256,23 @@ export default function CalendarPage() {
   );
 
   const monthSelector = (
-    <div className="flex items-center justify-between md:justify-center gap-3">
+    <div className="flex items-center justify-between md:justify-center gap-4 px-1">
       <button
         type="button"
         onClick={() => setMonthKey((m) => shiftMonthKey(m, -1))}
         aria-label="Previous month"
-        className="w-8 h-8 bg-[var(--sl-card)] ink-border ink-shadow-sm flex items-center justify-center ink-press"
+        className="w-8 h-8 rounded-full bg-[var(--sl-card)] border-[1.25px] border-[var(--sl-border)] flex items-center justify-center hover:opacity-80 transition-opacity"
       >
         <ChevronLeft className="w-4 h-4" />
       </button>
-      <span className="bg-[var(--sl-card)] ink-border ink-shadow-sm px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider min-w-[140px] text-center">
+      <span className="font-display text-[22px] leading-[28px] min-w-[150px] text-center">
         {formatMonthTitle(monthKey)}
       </span>
       <button
         type="button"
         onClick={() => setMonthKey((m) => shiftMonthKey(m, 1))}
         aria-label="Next month"
-        className="w-8 h-8 bg-[var(--sl-card)] ink-border ink-shadow-sm flex items-center justify-center ink-press"
+        className="w-8 h-8 rounded-full bg-[var(--sl-card)] border-[1.25px] border-[var(--sl-border)] flex items-center justify-center hover:opacity-80 transition-opacity"
       >
         <ChevronRight className="w-4 h-4" />
       </button>
@@ -269,8 +280,8 @@ export default function CalendarPage() {
   );
 
   const pagesBadge = session?.user ? (
-    <span className="ink-border bg-[var(--sl-card)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tabular-nums">
-      {totalPages} {totalPages === 1 ? "PAGE" : "PAGES"}
+    <span className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-3 py-0.5 text-[11px] font-semibold tabular-nums">
+      {totalPages} {totalPages === 1 ? "page" : "pages"} in your Life Book
     </span>
   ) : null;
 
@@ -283,18 +294,19 @@ export default function CalendarPage() {
       headerCenter={view === "calendar" ? monthSelector : undefined}
       headerRight={viewToggle}
       mobileHeaderExtra={
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 items-center">
+          {pagesBadge}
           {viewToggle}
           {view === "calendar" && <div className="w-full">{monthSelector}</div>}
         </div>
       }
     >
       {!sessionPending && !session?.user ? (
-        <section className="ink-border ink-shadow bg-[var(--sl-card)] p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
-          <div className="w-12 h-12 ink-border bg-[var(--sl-rose)] text-[var(--sl-ink)] flex items-center justify-center">
+        <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
+          <div className="w-12 h-12 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#C5E3D3] text-[#1F1D1B] flex items-center justify-center">
             <Lock className="w-5 h-5" />
           </div>
-          <h2 className="font-serif text-[28px] leading-[34px]">
+          <h2 className="font-display text-[28px] leading-[34px]">
             Your private Life Book
           </h2>
           <p className="text-[14px] leading-[21px] text-[var(--sl-muted)]">
@@ -304,16 +316,16 @@ export default function CalendarPage() {
           <button
             type="button"
             onClick={() => openAuthModal()}
-            className="mt-1 ink-border ink-shadow-sm bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-6 py-2.5 font-mono text-[12px] font-semibold uppercase tracking-wider ink-press"
+            className="mt-1 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-6 py-2.5 text-[13px] font-semibold hover:opacity-90"
           >
-            SIGN IN TO OPEN CALENDAR
+            Sign In to Open Calendar
           </button>
         </section>
       ) : view === "calendar" ? (
         isCalendarLoading ? (
           <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 items-start animate-pulse">
-            <div className="h-[360px] ink-border bg-[var(--sl-card)]" />
-            <div className="h-[260px] ink-border bg-[var(--sl-card)]" />
+            <div className="h-[360px] rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
+            <div className="h-[260px] rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 items-start">
@@ -344,8 +356,8 @@ export default function CalendarPage() {
         )
       ) : view === "diary" ? (
         <div className="flex flex-col gap-6">
-          <section className="ink-border ink-shadow bg-[var(--sl-card)] p-4 md:p-5 flex flex-col gap-3.5">
-            <div className="ink-border bg-[var(--sl-sheet)] px-3.5 py-2 flex items-center gap-2.5">
+          <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 md:p-5 flex flex-col gap-3.5">
+            <div className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-4 py-2 flex items-center gap-2.5">
               <Search className="w-4 h-4 text-[var(--sl-muted)] shrink-0" />
               <input
                 type="search"
@@ -360,13 +372,15 @@ export default function CalendarPage() {
               <button
                 type="button"
                 onClick={() => setMoodFilter("all")}
-                className={`ink-border px-3 py-1 font-mono text-[10px] font-semibold uppercase transition-colors ${
+                className={`rounded-full border-[1.25px] px-3 py-1 text-[11px] font-semibold transition-colors ${
                   moodFilter === "all"
-                    ? "bg-[var(--sl-cta)] text-[var(--sl-cta-text)]"
-                    : "bg-[var(--sl-sheet)] text-[var(--sl-muted)]"
+                    ? resolvedTheme === "night"
+                      ? "bg-[#E89976] text-[#141312] border-[#E89976]"
+                      : "bg-[#1F1D1B] text-[#FFFFFF] border-[#1F1D1B]"
+                    : "border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] text-[var(--sl-muted)]"
                 }`}
               >
-                ALL MOODS
+                All Moods
               </button>
               {Object.entries(MOOD_STYLES).map(([id, info]) => {
                 const active = moodFilter === id;
@@ -377,13 +391,13 @@ export default function CalendarPage() {
                     onClick={() => setMoodFilter(active ? "all" : id)}
                     style={
                       active
-                        ? { backgroundColor: info.bg, color: "#121212" }
+                        ? { backgroundColor: info.bg, color: "#1F1D1B" }
                         : undefined
                     }
-                    className={`ink-border px-3 py-1 font-mono text-[10px] font-semibold uppercase transition-colors ${
+                    className={`rounded-full border-[1.25px] px-3 py-1 text-[11px] font-semibold transition-colors ${
                       active
-                        ? "ink-shadow-sm"
-                        : "bg-[var(--sl-sheet)] text-[var(--sl-muted)]"
+                        ? "border-[#1F1D1B]"
+                        : "border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] text-[var(--sl-muted)]"
                     }`}
                   >
                     {info.emoji} {info.label}
@@ -395,13 +409,13 @@ export default function CalendarPage() {
 
           {isFeedLoading && feedEntries.length === 0 ? (
             <div className="flex flex-col gap-5 animate-pulse">
-              <div className="h-48 ink-border bg-[var(--sl-card)]" />
-              <div className="h-48 ink-border bg-[var(--sl-card)]" />
+              <div className="h-48 rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
+              <div className="h-48 rounded-[20px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]" />
             </div>
           ) : feedEntries.length === 0 ? (
-            <section className="ink-border ink-shadow bg-[var(--sl-card)] p-8 text-center flex flex-col items-center gap-3">
+            <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-8 text-center flex flex-col items-center gap-3">
               <BookOpen className="w-6 h-6 text-[var(--sl-muted)]" />
-              <h3 className="font-serif text-[24px] leading-[30px]">
+              <h3 className="font-display text-[24px] leading-[30px]">
                 No matching pages found
               </h3>
               <p className="text-[13px] text-[var(--sl-muted)] max-w-md">
@@ -416,16 +430,16 @@ export default function CalendarPage() {
                     setMoodFilter("all");
                     setSearchQuery("");
                   }}
-                  className="ink-border ink-shadow-sm bg-[var(--sl-sheet)] px-4 py-2 font-mono text-[11px] font-semibold uppercase"
+                  className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] px-4 py-2 text-[12px] font-semibold"
                 >
-                  CLEAR FILTERS
+                  Clear Filters
                 </button>
               ) : (
                 <Link
                   href="/journal"
-                  className="inline-flex items-center gap-1.5 ink-border ink-shadow-sm bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2 font-mono text-[11px] font-semibold uppercase"
+                  className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2 text-[12px] font-semibold"
                 >
-                  <span>WRITE TODAY&apos;S PAGE</span>
+                  <span>Write Today&apos;s Page</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               )}
@@ -449,9 +463,9 @@ export default function CalendarPage() {
                     type="button"
                     onClick={() => loadDiaryFeed(feedEntries.length, true)}
                     disabled={isFeedLoading}
-                    className="ink-border ink-shadow-sm bg-[var(--sl-card)] px-6 py-2.5 font-mono text-[11px] font-semibold uppercase ink-press disabled:opacity-50"
+                    className="rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] px-6 py-2.5 text-[13px] font-semibold hover:opacity-85 disabled:opacity-50"
                   >
-                    {isFeedLoading ? "LOADING..." : "LOAD EARLIER PAGES"}
+                    {isFeedLoading ? "Loading..." : "Load Earlier Pages"}
                   </button>
                 </div>
               )}
@@ -463,24 +477,26 @@ export default function CalendarPage() {
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-serif text-[28px] leading-[34px]">
+              <h2 className="font-display text-[28px] leading-[34px]">
                 Daily Selfie Vault
               </h2>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--sl-muted)]">
+              <p className="text-[13px] text-[var(--sl-muted)]">
                 {selfies.length}{" "}
-                {selfies.length === 1 ? "PORTRAIT" : "PORTRAITS"} SAVED PRIVATELY
+                {selfies.length === 1 ? "portrait" : "portraits"} saved
+                privately
               </p>
             </div>
 
             {selfies.length >= 2 && (
-              <button
+              <motion.button
+                whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={() => setIsTimelapseOpen(true)}
-                className="inline-flex items-center gap-2 ink-border ink-shadow-sm bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider ink-press"
+                className="inline-flex items-center gap-2 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2.5 text-[13px] font-semibold hover:opacity-90"
               >
                 <Play className="w-4 h-4 fill-current" />
-                <span>PLAY TIMELAPSE</span>
-              </button>
+                <span>Play Timelapse</span>
+              </motion.button>
             )}
           </div>
 
@@ -489,16 +505,16 @@ export default function CalendarPage() {
               {Array.from({ length: 5 }).map((_, i) => (
                 <div
                   key={i}
-                  className="aspect-[4/5] ink-border bg-[var(--sl-card)]"
+                  className="aspect-[4/5] rounded-[16px] border-[1.25px] border-[var(--sl-border-subtle)] bg-[var(--sl-card)]"
                 />
               ))}
             </div>
           ) : selfies.length === 0 ? (
-            <section className="ink-border ink-shadow bg-[var(--sl-card)] p-8 text-center flex flex-col items-center gap-3">
-              <div className="w-12 h-12 ink-border bg-[var(--sl-ochre)] text-[var(--sl-ink)] flex items-center justify-center">
+            <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-8 text-center flex flex-col items-center gap-3">
+              <div className="w-12 h-12 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[#F7C59F] text-[#1F1D1B] flex items-center justify-center">
                 <Camera className="w-5 h-5" />
               </div>
-              <h3 className="font-serif text-[24px] leading-[30px]">
+              <h3 className="font-display text-[24px] leading-[30px]">
                 Your Daily Selfie Vault is waiting
               </h3>
               <p className="text-[13px] text-[var(--sl-muted)] max-w-md">
@@ -507,9 +523,9 @@ export default function CalendarPage() {
               </p>
               <Link
                 href="/journal"
-                className="inline-flex items-center gap-1.5 ink-border ink-shadow-sm bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2 font-mono text-[11px] font-semibold uppercase"
+                className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-cta)] text-[var(--sl-cta-text)] px-5 py-2 text-[12px] font-semibold"
               >
-                <span>SNAP TODAY&apos;S SELFIE</span>
+                <span>Snap Today&apos;s Selfie</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </section>
@@ -527,18 +543,18 @@ export default function CalendarPage() {
                         caption: formatDisplayDate(s.entry_date),
                       })
                     }
-                    className="group relative aspect-[4/5] ink-border ink-shadow-sm overflow-hidden bg-[var(--sl-card)] text-left"
+                    className="group relative aspect-[4/5] rounded-[16px] border-[1.25px] border-[var(--sl-border)] overflow-hidden bg-[var(--sl-card)] text-left"
                   >
                     <img
                       src={s.selfie_url}
                       alt={s.entry_date}
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-black/75 p-2 flex items-end justify-between gap-1">
-                      <span className="font-mono text-[10px] font-semibold text-white tabular-nums">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-2 flex items-end justify-between gap-1">
+                      <span className="text-[10px] font-semibold text-white tabular-nums">
                         {s.entry_date.slice(5)}
                       </span>
-                      <span className="font-mono text-[10px] text-white">
+                      <span className="text-[11px] text-white">
                         {moodInfo?.emoji || ""}
                         {s.day_score ? ` ${s.day_score}` : ""}
                       </span>
@@ -559,7 +575,7 @@ export default function CalendarPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setMobileSheetOpen(false)}
-            className="lg:hidden fixed inset-0 z-50 flex items-end bg-black/50"
+            className="lg:hidden fixed inset-0 z-50 flex items-end bg-black/45 backdrop-blur-xs"
             role="dialog"
             aria-modal="true"
             aria-label="Day page reader"
@@ -570,17 +586,17 @@ export default function CalendarPage() {
               exit={{ y: "100%" }}
               transition={{ duration: 0.24, ease: SILKY_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-h-[85vh] overflow-y-auto border-t-[1.5px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-5 pb-8 flex flex-col gap-3"
+              className="w-full max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] p-5 pb-8 flex flex-col gap-3"
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
-                  PAGE READER
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)]">
+                  Page Reader
                 </span>
                 <button
                   type="button"
                   onClick={() => setMobileSheetOpen(false)}
                   aria-label="Close page reader"
-                  className="w-8 h-8 ink-border bg-[var(--sl-card)] flex items-center justify-center"
+                  className="w-8 h-8 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] flex items-center justify-center"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -612,28 +628,28 @@ export default function CalendarPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLightboxPhoto(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl ink-border ink-shadow bg-[var(--sl-card)] p-4 flex flex-col gap-3"
+              className="w-full max-w-2xl rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-4 flex flex-col gap-3"
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
+                <span className="text-[13px] font-semibold">
                   {lightboxPhoto.caption}
                 </span>
                 <button
                   type="button"
                   onClick={() => setLightboxPhoto(null)}
                   aria-label="Close photo"
-                  className="w-8 h-8 ink-border bg-[var(--sl-sheet)] flex items-center justify-center"
+                  className="w-8 h-8 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="ink-border overflow-hidden bg-[var(--sl-sheet)] max-h-[70vh] flex items-center justify-center">
+              <div className="rounded-[12px] border-[1.25px] border-[var(--sl-border)] overflow-hidden bg-[var(--sl-sheet)] max-h-[70vh] flex items-center justify-center">
                 <img
                   src={lightboxPhoto.url}
                   alt={lightboxPhoto.caption}

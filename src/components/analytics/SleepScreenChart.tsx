@@ -48,53 +48,53 @@ export function SleepScreenChart({
       : "—";
 
   return (
-    <section className="ink-border ink-shadow bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-4">
+    <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em]">
+          <h2 className="text-[15px] font-semibold">
             {showSleep && showScreen
-              ? "SLEEP VS. SCREEN TIME"
+              ? "Sleep vs. Screen Time"
               : showSleep
-              ? "SLEEP HOURS"
-              : "SCREEN TIME"}
+              ? "Sleep Hours"
+              : "Screen Time"}
           </h2>
-          <span className="font-mono text-[10px] text-[var(--sl-muted)] tabular-nums uppercase">
+          <span className="text-[12px] text-[var(--sl-muted)] tabular-nums">
             {active
               ? `${active.date}${
-                  active.sleep_hours !== null ? ` // SLEEP ${active.sleep_hours}H` : ""
+                  active.sleep_hours !== null ? ` • Sleep ${active.sleep_hours}h` : ""
                 }${
                   active.screen_time_min !== null
-                    ? ` // SCREEN ${(active.screen_time_min / 60).toFixed(1)}H`
+                    ? ` • Screen ${(active.screen_time_min / 60).toFixed(1)}h`
                     : ""
                 }`
               : `${
                   showSleep
-                    ? `AVG SLEEP: ${avgSleepHours ?? "—"}H`
+                    ? `Avg Sleep: ${avgSleepHours ?? "—"}h`
                     : ""
-                }${showSleep && showScreen ? "  //  " : ""}${
-                  showScreen ? `AVG SCREEN: ${avgScreenLabel}` : ""
+                }${showSleep && showScreen ? "  •  " : ""}${
+                  showScreen ? `Avg Screen: ${avgScreenLabel}` : ""
                 }`}
           </span>
         </div>
 
-        <div className="flex items-center gap-3 font-mono text-[10px] font-semibold uppercase">
+        <div className="flex items-center gap-3 text-[11px] font-semibold">
           {showSleep && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 bg-[#BDD6C2] border border-[#121212]" />
-              SLEEP
+              <span className="w-2.5 h-2.5 rounded-full bg-[#C5E3D3] border border-[#1F1D1B]" />
+              Sleep
             </span>
           )}
           {showScreen && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 bg-[#F2C94C] border border-[#121212]" />
-              SCREEN
+              <span className="w-2.5 h-2.5 rounded-full bg-[#F7C59F] border border-[#1F1D1B]" />
+              Screen
             </span>
           )}
         </div>
       </div>
 
       {!hasAnyData ? (
-        <div className="h-[130px] ink-border bg-[var(--sl-sheet)] flex items-center justify-center font-mono text-[11px] uppercase text-[var(--sl-muted)]">
+        <div className="h-[130px] rounded-[14px] border border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] flex items-center justify-center text-[13px] text-[var(--sl-muted)]">
           Log your sleep or screen time in Journal to compare your balance.
         </div>
       ) : (
@@ -143,10 +143,10 @@ export function SleepScreenChart({
                     y={height - padY - sleepBarH}
                     width={barW}
                     height={sleepBarH}
-                    rx={0}
-                    fill="#BDD6C2"
-                    stroke="#121212"
-                    strokeWidth="1.25"
+                    rx={3}
+                    fill="#C5E3D3"
+                    stroke="#1F1D1B"
+                    strokeWidth="1"
                   />
                 )}
                 {showScreen && screenBarH > 0 && (
@@ -155,10 +155,10 @@ export function SleepScreenChart({
                     y={height - padY - screenBarH}
                     width={barW}
                     height={screenBarH}
-                    rx={0}
-                    fill="#F2C94C"
-                    stroke="#121212"
-                    strokeWidth="1.25"
+                    rx={3}
+                    fill="#F7C59F"
+                    stroke="#1F1D1B"
+                    strokeWidth="1"
                   />
                 )}
               </g>

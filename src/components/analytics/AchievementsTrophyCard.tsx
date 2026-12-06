@@ -14,7 +14,7 @@ export interface AchievementBadgeItem {
   unlocked_at: number | null;
 }
 
-const UNLOCKED_TINTS = ["#F2C94C", "#BDD6C2", "#C9DCE8"];
+const UNLOCKED_TINTS = ["#FBE29D", "#C5E3D3", "#F7C59F"];
 
 export function AchievementsTrophyCard({
   achievements,
@@ -24,16 +24,16 @@ export function AchievementsTrophyCard({
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
   return (
-    <section className="ink-border ink-shadow bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-4">
+    <section className="rounded-[20px] border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-card)] p-5 md:p-6 flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-[var(--sl-ink)]" />
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em]">
-            MILESTONES &amp; ACHIEVEMENTS
+          <Trophy className="w-4 h-4 text-[#E88D67]" />
+          <h2 className="text-[15px] font-semibold">
+            Milestones &amp; Achievements
           </h2>
         </div>
-        <span className="font-mono text-[11px] font-semibold text-[var(--sl-muted)] tabular-nums uppercase">
-          {unlockedCount} / {achievements.length} UNLOCKED
+        <span className="text-[12px] font-semibold text-[var(--sl-muted)] tabular-nums">
+          {unlockedCount} / {achievements.length} unlocked
         </span>
       </div>
 
@@ -50,19 +50,19 @@ export function AchievementsTrophyCard({
               key={badge.key}
               style={
                 badge.unlocked
-                  ? { backgroundColor: tint, color: "#121212" }
+                  ? { backgroundColor: tint, color: "#1F1D1B" }
                   : undefined
               }
-              className={`ink-border p-3.5 flex flex-col justify-between gap-2 transition-opacity ${
+              className={`rounded-[16px] border-[1.25px] p-3.5 flex flex-col justify-between gap-2 transition-opacity ${
                 badge.unlocked
-                  ? "ink-shadow-sm"
-                  : "bg-[var(--sl-sheet)] opacity-70"
+                  ? "border-[#1F1D1B]"
+                  : "border-[var(--sl-border-subtle)] bg-[var(--sl-sheet)] opacity-70"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="text-[20px] leading-none">{badge.emoji}</span>
                 {badge.unlocked && badge.unlocked_at && (
-                  <span className="font-mono text-[9px] font-semibold uppercase opacity-80 tabular-nums">
+                  <span className="text-[10px] font-semibold opacity-75 tabular-nums">
                     {new Date(badge.unlocked_at).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -72,7 +72,7 @@ export function AchievementsTrophyCard({
               </div>
 
               <div className="flex flex-col gap-0.5">
-                <span className="font-mono text-[11px] font-semibold uppercase leading-tight">
+                <span className="text-[12px] font-bold leading-tight">
                   {badge.title}
                 </span>
                 <span className="text-[11px] opacity-80 leading-snug">
@@ -82,13 +82,13 @@ export function AchievementsTrophyCard({
 
               {!badge.unlocked && (
                 <div className="pt-1 flex flex-col gap-1">
-                  <div className="w-full h-2 bg-[var(--sl-card)] ink-border overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[var(--sl-card)] border border-[var(--sl-border-subtle)] overflow-hidden">
                     <div
                       style={{ width: `${pct}%` }}
-                      className="h-full bg-[var(--sl-ochre)]"
+                      className="h-full bg-[#E88D67]"
                     />
                   </div>
-                  <span className="font-mono text-[10px] font-semibold text-[var(--sl-muted)] tabular-nums">
+                  <span className="text-[10px] font-semibold text-[var(--sl-muted)] tabular-nums">
                     {badge.current_progress} / {badge.target}
                   </span>
                 </div>
