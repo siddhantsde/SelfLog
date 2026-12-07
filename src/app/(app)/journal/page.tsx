@@ -28,12 +28,14 @@ import {
   PhysicalDiaryBook,
   DiarySectionsData,
 } from "@/components/journal/PhysicalDiaryBook";
+import { VoiceDayHeroCard } from "@/components/journal/VoiceDayHeroCard";
 import {
   DailyMediaRow,
   PhotoMemoryItem,
 } from "@/components/journal/DailyMediaRow";
 import { UnifiedDailyCheckInCard } from "@/components/journal/UnifiedDailyCheckInCard";
 import { parseJournalModules } from "@/lib/journal-modules";
+import { HabitIcon } from "@/lib/habit-icons";
 import { AddHabitModal } from "@/components/habits/AddHabitModal";
 import {
   AchievementToast,
@@ -84,16 +86,18 @@ const FIELD_LABELS: Record<string, string> = {
   day_score: "Day Score",
   sleep: "Sleep",
   screen_time: "Screen Time",
-  energy: "Energy Level",
   emotions: "Emotions",
   habits: "Habits",
   story: "Story",
+  grateful: "Grateful For",
+  win: "Today's Win",
+  memories_today: "Memories from Today",
 };
 
 const DEFAULT_DIARY_SECTIONS: DiarySectionsData = {
   grateful: ["", "", ""],
   win: "",
-  letting_go: "",
+  memories_today: "",
   font_style: "handwriting",
 };
 
@@ -125,7 +129,7 @@ function getWeekMonthYearLabel(
   const eMonth = endDt.toLocaleDateString("en-US", { month: "short" });
   return sy === ey
     ? `${sMonth} – ${eMonth} ${ey}`
-    : `${sMonth} ${sy} – ${eMonth} ${ey}`;
+    : `${sMonth} – ${eMonth} ${ey}`;
 }
 
 export default function JournalPage() {
@@ -165,7 +169,6 @@ export default function JournalPage() {
   const [dayScore, setDayScore] = useState<number | null>(null);
   const [sleepHours, setSleepHours] = useState<number | null>(null);
   const [screenTimeMin, setScreenTimeMin] = useState<number | null>(null);
-  const [energyLevel, setEnergyLevel] = useState<string | null>(null);
   const [emotions, setEmotions] = useState<string[]>([]);
   const [selfieUrl, setSelfieUrl] = useState<string | null>(null);
   const [photos, setPhotos] = useState<PhotoMemoryItem[]>([]);
@@ -188,6 +191,7 @@ export default function JournalPage() {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isCleaningUp, setIsCleaningUp] = useState(false);
   const [isAddHabitOpen, setIsAddHabitOpen] = useState(false);
+  const [weekDirection, setWeekDirection] = useState<1 | -1>(1);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isHydratingRef = useRef(false);
@@ -249,14 +253,13 @@ export default function JournalPage() {
     setDiarySections({
       grateful: gratefulArr,
       win: ds?.win ?? "",
-      letting_go: ds?.letting_go ?? "",
+      memories_today: ds?.memories_today ?? "",
       font_style: ds?.font_style ?? getSavedDiaryFont(),
     });
     setMood(e?.mood ?? null);
     setDayScore(e?.day_score ?? null);
     setSleepHours(e?.sleep_hours ?? null);
     setScreenTimeMin(e?.screen_time_min ?? null);
-    setEnergyLevel(e?.energy_level ?? null);
     setEmotions(Array.isArray(e?.emotions) ? e.emotions : []);
     setSelfieUrl(e?.selfie_url ?? null);
     setPhotos(e?.photos ?? []);
@@ -328,12 +331,12 @@ export default function JournalPage() {
       overrides?: Partial<{
         chapter_title: string;
         raw_content: string;
+        cleaned_content: string | null;
         diary_sections: DiarySectionsData;
         mood: string | null;
         day_score: number | null;
         sleep_hours: number | null;
         screen_time_min: number | null;
-        energy_level: string | null;
         emotions: string[];
       }>
     ) => {
@@ -343,6 +346,10 @@ export default function JournalPage() {
         entry_date: selectedDate,
         chapter_title: overrides?.chapter_title ?? chapterTitle,
         raw_content: overrides?.raw_content ?? rawContent,
+        cleaned_content:
+          overrides?.cleaned_content !== undefined
+            ? overrides.cleaned_content
+            : cleanedContent,
         diary_sections: overrides?.diary_sections ?? diarySections,
         mood: overrides?.mood !== undefined ? overrides.mood : mood,
         day_score:
@@ -355,10 +362,6 @@ export default function JournalPage() {
           overrides?.screen_time_min !== undefined
             ? overrides.screen_time_min
             : screenTimeMin,
-        energy_level:
-          overrides?.energy_level !== undefined
-            ? overrides.energy_level
-            : energyLevel,
         emotions:
           overrides?.emotions !== undefined ? overrides.emotions : emotions,
       };
@@ -391,12 +394,12 @@ export default function JournalPage() {
       selectedDate,
       chapterTitle,
       rawContent,
+      cleanedContent,
       diarySections,
       mood,
       dayScore,
       sleepHours,
       screenTimeMin,
-      energyLevel,
       emotions,
       showBadges,
       showError,
@@ -409,6 +412,7 @@ export default function JournalPage() {
       overrides?: Partial<{
         chapter_title: string;
         raw_content: string;
+        cleaned_content: string | null;
         diary_sections: DiarySectionsData;
       }>
     ) => {
@@ -737,63 +741,81 @@ export default function JournalPage() {
 
   const weekStrip = (
     <div className="flex items-center gap-1.5 sm:gap-2">
-      <button
+      <motion.button
+        whileTap={{ scale: 0.92 }}
         type="button"
-        onClick={() => handleSelectDate(addDaysToDateKey(selectedDate, -7))}
+        onClick={() => {
+          setWeekDirection(-1);
+          handleSelectDate(addDaysToDateKey(selectedDate, -7));
+        }}
         aria-label="Previous week"
         className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:opacity-80 shrink-0"
       >
         <ChevronLeft className="w-4 h-4" />
-      </button>
+      </motion.button>
 
-      <nav
-        aria-label="Week calendar"
-        className="grid grid-cols-7 gap-1 sm:gap-1.5 flex-1 sm:flex-initial"
-      >
-        {weekDays.map((day) => {
-          const isSelected = day.dateKey === selectedDate;
-          const hasEntry = savedDates.includes(day.dateKey);
-          return (
-            <button
-              key={day.dateKey}
-              type="button"
-              onClick={() => handleSelectDate(day.dateKey)}
-              aria-pressed={isSelected}
-              className={`sm:w-[54px] rounded-[10px] zine-border zine-shadow-sm py-1.5 px-1 flex flex-col items-center gap-0.5 transition-colors ${
-                isSelected
-                  ? "bg-sage text-on-sage"
-                  : "bg-card-surface text-ink hover:bg-paper-bg"
-              }`}
-            >
-              <span
-                className={`text-[10px] font-bold uppercase tracking-[0.04em] ${
-                  isSelected ? "text-on-sage" : "text-muted-ink"
-                }`}
-              >
-                {day.weekday.slice(0, 3)}
-              </span>
-              <span className="font-headline text-[18px] leading-[22px] font-bold tabular-nums">
-                {day.dayNum}
-              </span>
-              <span
-                aria-hidden="true"
-                className={`w-1.5 h-1.5 rounded-full ${
-                  hasEntry ? "bg-ink" : "bg-transparent"
-                }`}
-              />
-            </button>
-          );
-        })}
-      </nav>
+      <div className="relative overflow-hidden flex-1 sm:flex-initial">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.nav
+            key={weekDays[0]?.dateKey ?? "week"}
+            initial={{ opacity: 0, x: weekDirection * 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -weekDirection * 24 }}
+            transition={{ duration: 0.2, ease: SILKY_EASE }}
+            aria-label="Week calendar"
+            className="grid grid-cols-7 gap-1 sm:gap-1.5"
+          >
+            {weekDays.map((day) => {
+              const isSelected = day.dateKey === selectedDate;
+              const hasEntry = savedDates.includes(day.dateKey);
+              return (
+                <motion.button
+                  key={day.dateKey}
+                  whileTap={{ scale: 0.95 }}
+                  type="button"
+                  onClick={() => handleSelectDate(day.dateKey)}
+                  aria-pressed={isSelected}
+                  className={`sm:w-[54px] rounded-[10px] zine-border zine-shadow-sm py-1.5 px-1 flex flex-col items-center gap-0.5 transition-colors ${
+                    isSelected
+                      ? "bg-sage text-on-sage"
+                      : "bg-card-surface text-ink hover:bg-paper-bg"
+                  }`}
+                >
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-[0.04em] ${
+                      isSelected ? "text-on-sage" : "text-muted-ink"
+                    }`}
+                  >
+                    {day.weekday.slice(0, 3)}
+                  </span>
+                  <span className="font-headline text-[18px] leading-[22px] font-bold tabular-nums">
+                    {day.dayNum}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                      hasEntry ? "bg-ink" : "bg-transparent"
+                    }`}
+                  />
+                </motion.button>
+              );
+            })}
+          </motion.nav>
+        </AnimatePresence>
+      </div>
 
-      <button
+      <motion.button
+        whileTap={{ scale: 0.92 }}
         type="button"
-        onClick={() => handleSelectDate(addDaysToDateKey(selectedDate, 7))}
+        onClick={() => {
+          setWeekDirection(1);
+          handleSelectDate(addDaysToDateKey(selectedDate, 7));
+        }}
         aria-label="Next week"
         className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:opacity-80 shrink-0"
       >
         <ChevronRight className="w-4 h-4" />
-      </button>
+      </motion.button>
     </div>
   );
 
@@ -831,24 +853,24 @@ export default function JournalPage() {
       {/* Top Control Strip: Week + Month Header Row + 7-Day Date Cards */}
       {session?.user && !showSetupPicker && (
         <div className="flex flex-col gap-3 mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-card-surface zine-dashed px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink tabular-nums">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="rounded-full bg-card-surface zine-dashed px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink tabular-nums whitespace-nowrap">
                 Week {weekNumber}
               </span>
               {selectedDate !== todayKey && (
                 <button
                   type="button"
                   onClick={() => handleSelectDate(todayKey)}
-                  className="rounded-full zine-border zine-shadow-sm bg-marigold text-on-marigold px-3 py-1 text-[11px] font-bold hover:opacity-90"
+                  className="rounded-full zine-border zine-shadow-sm bg-marigold text-on-marigold px-3 py-1 text-[11px] font-bold hover:opacity-90 whitespace-nowrap"
                 >
                   Today
                 </button>
               )}
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <span className="font-headline text-[18px] sm:text-[20px] font-bold text-ink tabular-nums">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="font-headline text-[15px] sm:text-[20px] font-bold text-ink tabular-nums whitespace-nowrap truncate">
                 {weekMonthYear}
               </span>
               {cloudSettings.journal_setup_done === 1 && (
@@ -960,89 +982,72 @@ export default function JournalPage() {
           <div className="h-64 rounded-[14px] zine-border bg-card-surface" />
         </div>
       ) : (
-        <motion.div
-          key={selectedDate}
-          initial={{ opacity: 0.75 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.18, ease: SILKY_EASE }}
-          className="grid grid-cols-1 lg:grid-cols-[62fr_38fr] gap-5 md:gap-7 items-start"
-        >
-          {/* LEFT COLUMN (62% — Living Physical Diary Book) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[58fr_42fr] lg:grid-rows-[auto_1fr] gap-5 md:gap-7 items-start">
+          {/* LEFT COLUMN (58% — Eye-Catching Voice Card ABOVE Living Physical Spiral Diary) */}
           {(hasModule("voice") || hasModule("story")) && (
-            <div className={ringIfHighlighted("story")}>
-              <PhysicalDiaryBook
-                selectedDate={selectedDate}
-                displayDate={displayDate}
-                showVoice={hasModule("voice")}
-                showStory={hasModule("story")}
-                chapterTitle={chapterTitle}
-                rawContent={rawContent}
-                cleanedContent={cleanedContent}
-                contentViewMode={contentViewMode}
-                diarySections={diarySections}
-                saveState={saveState}
-                audioUrl={audioUrl}
-                audioDurationSec={audioDurationSec}
-                isUploadingAudio={isUploadingAudio}
-                isCleaningUp={isCleaningUp}
-                recordPromptActive={recordPromptActive}
-                inspirationPrompt={inspirationPrompt}
-                onDismissPrompt={() => setInspirationPrompt(null)}
-                onChangeChapterTitle={(val) => {
-                  setChapterTitle(val);
-                  scheduleAutoSave({ chapter_title: val });
-                }}
-                onChangeRawContent={(val) => {
-                  setRawContent(val);
-                  scheduleAutoSave({ raw_content: val });
-                }}
-                onChangeContentViewMode={setContentViewMode}
-                onChangeDiarySections={(next) => {
-                  setDiarySections(next);
-                  scheduleAutoSave({ diary_sections: next });
-                }}
-                onVoiceCaptured={handleVoiceDayCaptured}
-                onVoiceError={showError}
-                onDeleteAudio={handleDeleteAudio}
-                onCleanUp={handleCleanUp}
-              />
+            <div className="lg:col-start-1 flex flex-col gap-5">
+              {hasModule("voice") && (
+                <VoiceDayHeroCard
+                  audioUrl={audioUrl}
+                  audioDurationSec={audioDurationSec}
+                  isUploadingAudio={isUploadingAudio}
+                  recordPromptActive={recordPromptActive}
+                  onVoiceCaptured={handleVoiceDayCaptured}
+                  onVoiceError={showError}
+                  onDeleteAudio={handleDeleteAudio}
+                />
+              )}
+
+              {hasModule("story") && (
+                <div className={ringIfHighlighted("story")}>
+                  <PhysicalDiaryBook
+                    selectedDate={selectedDate}
+                    displayDate={displayDate}
+                    chapterTitle={chapterTitle}
+                    rawContent={rawContent}
+                    cleanedContent={cleanedContent}
+                    contentViewMode={contentViewMode}
+                    diarySections={diarySections}
+                    saveState={saveState}
+                    isCleaningUp={isCleaningUp}
+                    inspirationPrompt={inspirationPrompt}
+                    onDismissPrompt={() => setInspirationPrompt(null)}
+                    onChangeChapterTitle={(val) => {
+                      setChapterTitle(val);
+                      scheduleAutoSave({ chapter_title: val });
+                    }}
+                    onChangeRawContent={(val) => {
+                      setRawContent(val);
+                      scheduleAutoSave({ raw_content: val });
+                    }}
+                    onChangeCleanedContent={(val) => {
+                      setCleanedContent(val);
+                      scheduleAutoSave({ cleaned_content: val });
+                    }}
+                    onChangeContentViewMode={setContentViewMode}
+                    onChangeDiarySections={(next) => {
+                      setDiarySections(next);
+                      scheduleAutoSave({ diary_sections: next });
+                    }}
+                    onCleanUp={handleCleanUp}
+                  />
+                </div>
+              )}
             </div>
           )}
 
-          {/* LEFT/BOTTOM MEDIA: SIDE-BY-SIDE DAILY SELFIE & DAY PHOTOS COLLAGE */}
-          {(hasModule("selfie") || hasModule("photos")) && (
-            <div className="lg:col-start-1">
-              <DailyMediaRow
-                showSelfie={hasModule("selfie")}
-                showPhotos={hasModule("photos")}
-                displayDate={displayDate}
-                selfieUrl={selfieUrl}
-                photos={photos}
-                isUploadingSelfie={isUploadingSelfie}
-                isUploadingPhoto={isUploadingPhoto}
-                onUploadSelfie={handleUploadSelfieFile}
-                onDeleteSelfie={handleDeleteSelfie}
-                onUploadPhotos={handleUploadPhotosFiles}
-                onDeletePhoto={handleDeletePhoto}
-                onUpdatePhotoCaption={handleUpdatePhotoCaption}
-              />
-            </div>
-          )}
-
-          {/* RIGHT COLUMN (38% — Unified Daily Check-In + Today's Habits) */}
+          {/* RIGHT COLUMN (42% — Unified Check-In STRICTLY ABOVE Selfie + Photos) */}
           <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2 flex flex-col gap-5">
             <UnifiedDailyCheckInCard
               showMood={hasModule("mood")}
               showDayScore={hasModule("day_score")}
               showSleep={hasModule("sleep")}
               showScreenTime={hasModule("screen_time")}
-              showEnergy={hasModule("energy")}
               showEmotions={hasModule("emotions")}
               mood={mood}
               dayScore={dayScore}
               sleepHours={sleepHours}
               screenTimeMin={screenTimeMin}
-              energyLevel={energyLevel}
               emotions={emotions}
               highlightedFields={highlightedFields}
               onChangeMood={(next) => {
@@ -1061,10 +1066,6 @@ export default function JournalPage() {
                 setScreenTimeMin(next);
                 persistJournal({ screen_time_min: next });
               }}
-              onChangeEnergy={(next) => {
-                setEnergyLevel(next);
-                persistJournal({ energy_level: next });
-              }}
               onToggleEmotion={(emotionId) => {
                 const next = emotions.includes(emotionId)
                   ? emotions.filter((id) => id !== emotionId)
@@ -1074,86 +1075,137 @@ export default function JournalPage() {
               }}
             />
 
-            {/* Split-Column: Today's Habits (Mint Left Rail) */}
-            {hasModule("habits") && (
-              <article
-                className={`w-full rounded-[14px] bg-card-surface zine-border zine-shadow overflow-hidden grid grid-cols-[64px_1fr] ${ringIfHighlighted(
-                  "habits"
-                )}`}
-              >
-                <div className="bg-rail-mint border-r-[1.5px] border-outline flex flex-col items-center justify-center gap-1 py-3 px-2">
-                  <div className="w-8 h-8 rounded-full bg-card-surface zine-border flex items-center justify-center">
-                    <Check className="w-[18px] h-[18px] text-ink" />
-                  </div>
-                  <span className="text-[12px] font-bold text-ink tabular-nums">
-                    {habitsDoneCount} / {habitsList.length}
-                  </span>
-                </div>
-
-                <div className="p-3.5 flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
-                      Today&apos;s Habits
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setIsAddHabitOpen(true)}
-                      className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold hover:bg-rail-mint"
-                    >
-                      <Plus className="w-3 h-3" />
-                      Add
-                    </button>
-                  </div>
-
-                  {habitsList.length === 0 ? (
-                    <p className="text-[12px] text-muted-ink">
-                      No habits yet — add one to track your daily routine
-                    </p>
-                  ) : (
-                    <div className="flex flex-col gap-1.5">
-                      {habitsList.map((h) => {
-                        const done = h.is_completed === 1;
-                        return (
-                          <motion.button
-                            whileTap={{ scale: 0.985 }}
-                            key={h.id}
-                            type="button"
-                            onClick={() => handleToggleHabit(h.id)}
-                            className="w-full flex items-center justify-between gap-2 py-0.5 text-left"
-                          >
-                            <span className="flex items-center gap-2 min-w-0">
-                              <span className="text-[14px] shrink-0">
-                                {h.emoji}
-                              </span>
-                              <span
-                                className={`text-[13px] truncate ${
-                                  done
-                                    ? "font-semibold text-ink"
-                                    : "font-medium text-muted-ink"
-                                }`}
-                              >
-                                {h.name}
-                              </span>
-                            </span>
-                            <span
-                              className={`w-5 h-5 rounded-[6px] zine-border flex items-center justify-center shrink-0 transition-colors ${
-                                done
-                                  ? "bg-sage text-on-sage"
-                                  : "bg-card-surface text-transparent"
-                              }`}
-                            >
-                              <Check className="w-3 h-3" strokeWidth={2.5} />
-                            </span>
-                          </motion.button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </article>
+            {(hasModule("selfie") || hasModule("photos")) && (
+              <DailyMediaRow
+                showSelfie={hasModule("selfie")}
+                showPhotos={hasModule("photos")}
+                displayDate={displayDate}
+                selfieUrl={selfieUrl}
+                photos={photos}
+                isUploadingSelfie={isUploadingSelfie}
+                isUploadingPhoto={isUploadingPhoto}
+                onUploadSelfie={handleUploadSelfieFile}
+                onDeleteSelfie={handleDeleteSelfie}
+                onUploadPhotos={handleUploadPhotosFiles}
+                onDeletePhoto={handleDeletePhoto}
+                onUpdatePhotoCaption={handleUpdatePhotoCaption}
+              />
             )}
           </div>
-        </motion.div>
+
+          {/* LEFT/BOTTOM: Optimized Today's Habits Card (smoothly shifts below Diary on PC, below Photos on Mobile) */}
+          {hasModule("habits") && (
+            <motion.article
+              layout="position"
+              transition={{ duration: 0.24, ease: SILKY_EASE }}
+              className={`lg:col-start-1 w-full rounded-[14px] bg-card-surface zine-border zine-shadow overflow-hidden grid grid-cols-[64px_1fr] ${ringIfHighlighted(
+                "habits"
+              )}`}
+            >
+              <div className="bg-rail-mint border-r-[1.5px] border-outline flex flex-col items-center justify-center gap-1 py-3 px-2">
+                <div className="w-8 h-8 rounded-full bg-card-surface zine-border flex items-center justify-center">
+                  <Check className="w-[18px] h-[18px] text-ink" />
+                </div>
+                <span className="text-[12px] font-bold text-ink tabular-nums">
+                  {habitsDoneCount} / {habitsList.length}
+                </span>
+              </div>
+
+              <div className="p-3.5 sm:p-4 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
+                    Today&apos;s Habits
+                  </span>
+                  <motion.button
+                    whileTap={{ scale: 0.94 }}
+                    type="button"
+                    onClick={() => setIsAddHabitOpen(true)}
+                    className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold hover:bg-rail-mint transition-colors"
+                  >
+                    <Plus className="w-3 h-3" />
+                    Add
+                  </motion.button>
+                </div>
+
+                {habitsList.length > 0 && (
+                  <div className="w-full h-1.5 rounded-full bg-paper-bg border border-[#232721]/20 overflow-hidden">
+                    <motion.div
+                      animate={{
+                        width: `${Math.round(
+                          (habitsDoneCount / habitsList.length) * 100
+                        )}%`,
+                      }}
+                      transition={{ duration: 0.25, ease: SILKY_EASE }}
+                      className="h-full bg-sage rounded-full"
+                    />
+                  </div>
+                )}
+
+                {habitsList.length === 0 ? (
+                  <p className="text-[12px] text-muted-ink">
+                    No habits yet — add one to track your daily routine
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-1.5">
+                    {habitsList.map((h) => {
+                      const done = h.is_completed === 1;
+                      return (
+                        <motion.button
+                          whileHover={{ x: 2 }}
+                          whileTap={{ scale: 0.985 }}
+                          key={h.id}
+                          type="button"
+                          onClick={() => handleToggleHabit(h.id)}
+                          className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded-[10px] text-left transition-colors ${
+                            done
+                              ? "bg-rail-mint/55"
+                              : "hover:bg-paper-bg/80"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              style={{
+                                backgroundColor: h.color_tint || "#E6EFE4",
+                              }}
+                              className="w-7 h-7 rounded-[8px] border border-[#232721]/25 flex items-center justify-center shrink-0"
+                            >
+                              <HabitIcon
+                                value={h.emoji}
+                                className="w-3.5 h-3.5"
+                              />
+                            </span>
+                            <span
+                              className={`text-[13px] truncate transition-all ${
+                                done
+                                  ? "font-semibold text-ink line-through decoration-ink/40"
+                                  : "font-medium text-ink"
+                              }`}
+                            >
+                              {h.name}
+                            </span>
+                          </span>
+                          <motion.span
+                            animate={
+                              done ? { scale: [1, 1.2, 1] } : { scale: 1 }
+                            }
+                            transition={{ duration: 0.18, ease: SILKY_EASE }}
+                            className={`w-5 h-5 rounded-[6px] zine-border flex items-center justify-center shrink-0 transition-colors ${
+                              done
+                                ? "bg-sage text-on-sage"
+                                : "bg-card-surface text-transparent"
+                            }`}
+                          >
+                            <Check className="w-3 h-3" strokeWidth={2.5} />
+                          </motion.span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </motion.article>
+          )}
+        </div>
       )}
 
       <AddHabitModal

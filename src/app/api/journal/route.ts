@@ -40,7 +40,7 @@ function parseDiarySections(raw: string | null | undefined) {
   const empty = {
     grateful: ["", "", ""],
     win: "",
-    letting_go: "",
+    memories_today: "",
     font_style: "handwriting" as "handwriting" | "book" | "clean",
   };
   if (!raw) return empty;
@@ -54,10 +54,16 @@ function parseDiarySections(raw: string | null | undefined) {
       parsed.font_style === "book" || parsed.font_style === "clean"
         ? parsed.font_style
         : "handwriting";
+    const memoriesToday =
+      typeof parsed.memories_today === "string"
+        ? parsed.memories_today
+        : typeof parsed.letting_go === "string"
+        ? parsed.letting_go
+        : "";
     return {
       grateful: g,
       win: typeof parsed.win === "string" ? parsed.win : "",
-      letting_go: typeof parsed.letting_go === "string" ? parsed.letting_go : "",
+      memories_today: memoriesToday,
       font_style: font,
     };
   } catch {
@@ -247,6 +253,7 @@ export async function PUT(request: Request) {
       entry_date?: string;
       chapter_title?: string | null;
       raw_content?: string | null;
+      cleaned_content?: string | null;
       highlight_line?: string | null;
       mood?: string | null;
       activity_tags_json?: string | null;
@@ -259,6 +266,7 @@ export async function PUT(request: Request) {
       diary_sections?: {
         grateful?: string[];
         win?: string;
+        memories_today?: string;
         letting_go?: string;
         font_style?: "handwriting" | "book" | "clean";
       };
@@ -351,6 +359,11 @@ export async function PUT(request: Request) {
         ? sanitizeDiaryHtml(body.raw_content)
         : undefined;
 
+    const sanitizedCleaned =
+      body.cleaned_content !== undefined
+        ? sanitizeDiaryHtml(body.cleaned_content)
+        : undefined;
+
     if (cur) {
       await db
         .update(journalEntries)
@@ -361,6 +374,10 @@ export async function PUT(request: Request) {
               : cur.chapterTitle,
           rawContent:
             sanitizedRaw !== undefined ? sanitizedRaw : cur.rawContent,
+          cleanedContent:
+            sanitizedCleaned !== undefined
+              ? sanitizedCleaned
+              : cur.cleanedContent,
           highlightLine:
             body.highlight_line !== undefined
               ? body.highlight_line
@@ -392,6 +409,7 @@ export async function PUT(request: Request) {
         entryDate,
         chapterTitle: body.chapter_title ?? null,
         rawContent: sanitizedRaw ?? null,
+        cleanedContent: sanitizedCleaned ?? null,
         highlightLine: body.highlight_line ?? null,
         mood: body.mood ?? null,
         activityTagsJson: body.activity_tags_json ?? "[]",

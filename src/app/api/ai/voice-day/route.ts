@@ -215,11 +215,6 @@ export async function POST(request: Request) {
       filledFields.push("screen_time");
     }
 
-    const nextEnergy = existing?.energyLevel || extracted.energy_level;
-    if (!existing?.energyLevel && extracted.energy_level) {
-      filledFields.push("energy");
-    }
-
     let existingEmotions: string[] = [];
     try {
       const p = existing?.emotionsJson ? JSON.parse(existing.emotionsJson) : [];
@@ -236,6 +231,7 @@ export async function POST(request: Request) {
     let curSections: {
       grateful?: string[];
       win?: string;
+      memories_today?: string;
       letting_go?: string;
       font_style?: string;
     } = {};
@@ -246,22 +242,49 @@ export async function POST(request: Request) {
     } catch {}
 
     const curGrateful = Array.isArray(curSections.grateful)
-      ? curSections.grateful
+      ? [0, 1, 2].map((i) =>
+          typeof curSections.grateful?.[i] === "string"
+            ? (curSections.grateful[i] as string)
+            : ""
+        )
       : ["", "", ""];
-    const hasExistingGrateful = curGrateful.some((g) => g && g.trim().length > 0);
-    const nextGrateful =
-      !hasExistingGrateful && extracted.diary_grateful.length > 0
-        ? [0, 1, 2].map((i) => extracted.diary_grateful[i] || "")
-        : curGrateful;
+    const nextGrateful = [...curGrateful];
+    let gratefulAdded = false;
+    for (const item of extracted.diary_grateful) {
+      const cleanItem = item.trim();
+      if (!cleanItem) continue;
+      if (nextGrateful.some((g) => g.toLowerCase() === cleanItem.toLowerCase())) {
+        continue;
+      }
+      const emptyIdx = nextGrateful.findIndex((g) => !g.trim());
+      if (emptyIdx !== -1) {
+        nextGrateful[emptyIdx] = cleanItem;
+        gratefulAdded = true;
+      }
+    }
+    if (gratefulAdded) filledFields.push("grateful");
+
     const nextWin =
       curSections.win && curSections.win.trim()
         ? curSections.win
         : extracted.diary_win || "";
+    if (!curSections.win?.trim() && extracted.diary_win) {
+      filledFields.push("win");
+    }
+
+    const curMemories = curSections.memories_today || curSections.letting_go || "";
+    const nextMemories =
+      curMemories.trim().length > 0
+        ? curMemories
+        : extracted.diary_memories || "";
+    if (!curMemories.trim() && extracted.diary_memories) {
+      filledFields.push("memories_today");
+    }
 
     const nextDiarySectionsJson = JSON.stringify({
       grateful: nextGrateful,
       win: nextWin,
-      letting_go: curSections.letting_go || "",
+      memories_today: nextMemories,
       font_style: curSections.font_style || "handwriting",
     });
 
@@ -274,7 +297,6 @@ export async function POST(request: Request) {
         dayScore: nextScore,
         sleepHours: nextSleep,
         screenTimeMin: nextScreen,
-        energyLevel: nextEnergy,
         emotionsJson: JSON.stringify(nextEmotions),
         diarySectionsJson: nextDiarySectionsJson,
         updatedAt: Date.now(),

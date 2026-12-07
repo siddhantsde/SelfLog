@@ -433,21 +433,14 @@ export interface VoiceDayResult {
   day_score: number | null;
   sleep_hours: number | null;
   screen_time_min: number | null;
-  energy_level: "drained" | "low" | "steady" | "high" | "charged" | null;
   emotions: string[];
   diary_win: string | null;
   diary_grateful: string[];
+  diary_memories: string | null;
   completed_habit_names: string[];
   story_summary: string | null;
 }
 
-const VALID_ENERGY_LEVELS = new Set([
-  "drained",
-  "low",
-  "steady",
-  "high",
-  "charged",
-]);
 const VALID_EMOTIONS = new Set([
   "happy",
   "calm",
@@ -503,10 +496,10 @@ Return ONLY valid JSON with this exact shape:
   "day_score": integer 1 to 10 if user rated their day, else null,
   "sleep_hours": number (e.g., 7.5) if user mentioned sleep hours, else null,
   "screen_time_min": integer total minutes (e.g., 195 for 3h 15m) if user mentioned screen time, else null,
-  "energy_level": "one of drained | low | steady | high | charged, or null if not implied",
   "emotions": ["zero or more from: happy, calm, grateful, excited, focused, proud, tired, anxious, stressed, annoyed, sad, lonely"],
-  "diary_win": "short 1-line win if the user mentioned something they're proud of or got done, else null",
-  "diary_grateful": ["up to 3 short gratitude items if mentioned, else []"],
+  "diary_win": "short 1-line win if the user mentioned anything they accomplished, finished, handled well, or felt proud of, else null",
+  "diary_grateful": ["up to 3 short gratitude items if the user mentioned anything they appreciated, enjoyed, or felt thankful for, else []"],
+  "diary_memories": "short 1-line memory, funny moment, conversation, or small detail from today worth remembering if mentioned, else null",
   "completed_habit_names": ["exact strings from the user's active habits list that they mentioned completing"],
   "story_summary": "clean, warm first-person diary paragraph preserving their own voice and details"
 }
@@ -552,10 +545,6 @@ Rules:
     day_score: dayScore,
     sleep_hours: sleepHours,
     screen_time_min: screenTimeMin,
-    energy_level:
-      parsed.energy_level && VALID_ENERGY_LEVELS.has(parsed.energy_level)
-        ? parsed.energy_level
-        : null,
     emotions: Array.isArray(parsed.emotions)
       ? parsed.emotions.filter((e) => typeof e === "string" && VALID_EMOTIONS.has(e))
       : [],
@@ -565,6 +554,7 @@ Rules:
           .filter((g): g is string => typeof g === "string" && g.trim().length > 0)
           .slice(0, 3)
       : [],
+    diary_memories: parsed.diary_memories?.trim() || null,
     completed_habit_names: Array.isArray(parsed.completed_habit_names)
       ? parsed.completed_habit_names.filter((n) => typeof n === "string")
       : [],

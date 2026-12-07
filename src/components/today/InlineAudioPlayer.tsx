@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Play, Pause, Trash2 } from "lucide-react";
 import { formatDurationSec } from "@/lib/audio-recorder";
 import { useAppContext } from "@/components/providers/AppProviders";
+import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 interface InlineAudioPlayerProps {
   audioUrl: string;
@@ -23,6 +25,7 @@ export function InlineAudioPlayer({
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [totalDuration, setTotalDuration] = useState(durationSec || 0);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   useEffect(() => {
     setIsPlaying(false);
@@ -119,14 +122,76 @@ export function InlineAudioPlayer({
       {!isClosed && (
         <button
           type="button"
-          onClick={onDelete}
+          onClick={() => setConfirmDeleteOpen(true)}
           aria-label="Delete voice note"
           title="Delete voice note"
-          className="w-7 h-7 rounded-full flex items-center justify-center text-muted-ink hover:text-ink shrink-0"
+          className="w-7 h-7 rounded-full flex items-center justify-center text-muted-ink hover:text-[#D94A4A] shrink-0 transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
       )}
+
+      <AnimatePresence>
+        {confirmDeleteOpen && (
+          <motion.div
+            key="delete-voice-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-voice-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: SILKY_EASE }}
+            className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+            onClick={() => setConfirmDeleteOpen(false)}
+          >
+            <motion.div
+              key="delete-voice-dialog"
+              initial={{ opacity: 0, scale: 0.94, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 8 }}
+              transition={{ duration: 0.2, ease: SILKY_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-[16px] bg-card-surface zine-border zine-shadow p-5 flex flex-col gap-3.5"
+            >
+              <div className="flex flex-col gap-1">
+                <h3
+                  id="delete-voice-title"
+                  className="font-headline text-[18px] font-bold text-ink"
+                >
+                  Delete voice recording?
+                </h3>
+                <p className="text-[13px] leading-snug text-muted-ink">
+                  Are you sure you want to remove this voice note? This cannot
+                  be undone.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
+                  type="button"
+                  onClick={() => setConfirmDeleteOpen(false)}
+                  className="rounded-full bg-paper-bg zine-border px-4 py-1.5 text-[12px] font-bold text-ink hover:bg-rail-butter/60 transition-colors"
+                >
+                  Keep Recording
+                </motion.button>
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
+                  type="button"
+                  onClick={() => {
+                    setConfirmDeleteOpen(false);
+                    onDelete();
+                  }}
+                  className="rounded-full bg-[#D94A4A] text-white border-[1.5px] border-[#232721] zine-shadow-sm px-4 py-1.5 text-[12px] font-bold hover:opacity-90 transition-opacity"
+                >
+                  Delete
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Plus } from "lucide-react";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
+import { HABIT_ICON_OPTIONS } from "@/lib/habit-icons";
 
-const EMOJI_OPTIONS = ["🏃", "📚", "🧘", "💧", "💪", "🥗", "✍️", "📵", "🛏️", "✨"];
 const TINT_OPTIONS = ["#C5E3D3", "#FBE29D", "#F7C59F", "#DDD4EE", "#F5C6C2"];
 const DAY_PILLS = [
   { num: 1, label: "M" },
@@ -29,7 +29,7 @@ export function AddHabitModal({
   onCreated,
 }: AddHabitModalProps) {
   const [name, setName] = useState("");
-  const [emoji, setEmoji] = useState("🏃");
+  const [emoji, setEmoji] = useState("footprints");
   const [colorTint, setColorTint] = useState("#C5E3D3");
   const [frequencyType, setFrequencyType] = useState<
     "daily" | "weekdays" | "custom"
@@ -148,21 +148,33 @@ export function AddHabitModal({
                 <span className="text-[12px] font-bold text-muted-ink">
                   Icon
                 </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {EMOJI_OPTIONS.map((em) => (
-                    <button
-                      key={em}
-                      type="button"
-                      onClick={() => setEmoji(em)}
-                      className={`w-9 h-9 rounded-full zine-border text-[16px] flex items-center justify-center transition-transform ${
-                        emoji === em
-                          ? "bg-marigold scale-105 zine-shadow-sm"
-                          : "bg-paper-bg opacity-80 hover:opacity-100"
-                      }`}
-                    >
-                      {em}
-                    </button>
-                  ))}
+                <div className="grid grid-cols-6 gap-2">
+                  {HABIT_ICON_OPTIONS.map((item) => {
+                    const Icon = item.Icon;
+                    const active = emoji === item.id;
+                    return (
+                      <motion.button
+                        key={item.id}
+                        whileHover={{ scale: 1.06 }}
+                        whileTap={{ scale: 0.94 }}
+                        type="button"
+                        title={item.label}
+                        aria-label={item.label}
+                        aria-pressed={active}
+                        onClick={() => setEmoji(item.id)}
+                        className={`h-10 rounded-[10px] zine-border flex items-center justify-center transition-colors ${
+                          active
+                            ? "bg-marigold zine-shadow-sm"
+                            : "bg-paper-bg opacity-85 hover:opacity-100"
+                        }`}
+                      >
+                        <Icon
+                          className="w-4 h-4"
+                          style={{ color: item.color }}
+                        />
+                      </motion.button>
+                    );
+                  })}
                 </div>
               </div>
 

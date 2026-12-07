@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Camera,
   Images,
@@ -9,19 +9,20 @@ import {
   Star,
   Moon,
   Smartphone,
-  Zap,
   Heart,
   Mic,
   PenLine,
   CheckSquare,
   Check,
   ArrowRight,
+  Plus,
 } from "lucide-react";
 import {
   ALL_MODULE_KEYS,
   JOURNAL_MODULES,
   JournalModuleKey,
 } from "@/lib/journal-modules";
+import { HABIT_ICON_OPTIONS, HabitIcon } from "@/lib/habit-icons";
 import { useAppContext } from "@/components/providers/AppProviders";
 import {
   SILKY_EASE,
@@ -43,12 +44,26 @@ const MODULE_STYLE: Record<
   day_score: { Icon: Star, badgeBg: "#E2F5EE", iconColor: "#1E9B71" },
   sleep: { Icon: Moon, badgeBg: "#E6ECFE", iconColor: "#4A6CF7" },
   screen_time: { Icon: Smartphone, badgeBg: "#F1E8FC", iconColor: "#8E54D1" },
-  energy: { Icon: Zap, badgeBg: "#FEF3D6", iconColor: "#D97706" },
   emotions: { Icon: Heart, badgeBg: "#FCE8EE", iconColor: "#D94D7A" },
   voice: { Icon: Mic, badgeBg: "#E3F2E8", iconColor: "#2D533E" },
   story: { Icon: PenLine, badgeBg: "#F5ECE3", iconColor: "#8C5E3C" },
   habits: { Icon: CheckSquare, badgeBg: "#E4F6EC", iconColor: "#2B9A66" },
 };
+
+interface StarterHabitItem {
+  name: string;
+  emoji: string;
+  color_tint: string;
+}
+
+const STARTER_HABITS: StarterHabitItem[] = [
+  { name: "Morning Walk", emoji: "footprints", color_tint: "#C5E3D3" },
+  { name: "Drink Water", emoji: "droplets", color_tint: "#E4EDF4" },
+  { name: "Read 20 Pages", emoji: "book-open", color_tint: "#FBE29D" },
+  { name: "Workout", emoji: "dumbbell", color_tint: "#F7C59F" },
+  { name: "Meditate", emoji: "brain", color_tint: "#DDD4EE" },
+  { name: "Screen-Free Before Bed", emoji: "smartphone", color_tint: "#F5C6C2" },
+];
 
 interface JournalModuleCustomizerProps {
   initialSelected: JournalModuleKey[];
@@ -67,16 +82,107 @@ export function JournalModuleCustomizer({
   );
   const [isSaving, setIsSaving] = useState(false);
 
+  // Habits setup state (shown smoothly when "habits" is selected)
+  const [existingHabitNames, setExistingHabitNames] = useState<Set<string>>(
+    new Set()
+  );
+  const [pickedHabits, setPickedHabits] = useState<StarterHabitItem[]>([
+    STARTER_HABITS[0],
+    STARTER_HABITS[1],
+  ]);
+  const [showCustomHabitForm, setShowCustomHabitForm] = useState(false);
+  const [customHabitName, setCustomHabitName] = useState("");
+  const [customHabitIcon, setCustomHabitIcon] = useState("footprints");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/habits")
+      .then((res) =>
+        res.ok
+          ? (res.json() as Promise<{ habits?: Array<{ name: string }> }>)
+          : null
+      )
+      .then((data) => {
+        if (!active || !data?.habits) return;
+        const names = new Set(
+          data.habits.map((h) => h.name.trim().toLowerCase())
+        );
+        setExistingHabitNames(names);
+        if (names.size > 0) {
+          // User already has habits — don't pre-check duplicate starters
+          setPickedHabits([]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const toggleModule = (key: JournalModuleKey) => {
     setSelected((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
     );
   };
 
+  const toggleStarterHabit = (item: StarterHabitItem) => {
+    setPickedHabits((prev) => {
+      const exists = prev.some(
+        (h) => h.name.toLowerCase() === item.name.toLowerCase()
+      );
+      if (exists) {
+        return prev.filter(
+          (h) => h.name.toLowerCase() !== item.name.toLowerCase()
+        );
+      }
+      return [...prev, item];
+    });
+  };
+
+  const handleAddCustomHabitToPicker = () => {
+    const trimmed = customHabitName.trim();
+    if (!trimmed) return;
+    if (
+      !pickedHabits.some((h) => h.name.toLowerCase() === trimmed.toLowerCase())
+    ) {
+      setPickedHabits((prev) => [
+        ...prev,
+        {
+          name: trimmed,
+          emoji: customHabitIcon,
+          color_tint: "#C5E3D3",
+        },
+      ]);
+    }
+    setCustomHabitName("");
+    setShowCustomHabitForm(false);
+  };
+
   const handleSave = async () => {
     if (selected.length === 0 || isSaving) return;
     setIsSaving(true);
     try {
+      if (selected.includes("habits") && pickedHabits.length > 0) {
+        const toCreate = pickedHabits.filter(
+          (h) => !existingHabitNames.has(h.name.trim().toLowerCase())
+        );
+        await Promise.all(
+          toCreate.map((h) =>
+            fetch("/api/habits", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: h.name,
+                emoji: h.emoji,
+                color_tint: h.color_tint,
+                frequency_type: "daily",
+                custom_days_json: "[1,2,3,4,5,6,7]",
+              }),
+            }).catch(() => null)
+          )
+        );
+      }
+
       await updateCloudSettings({
         journal_modules_json: JSON.stringify(selected),
         journal_setup_done: 1,
@@ -86,6 +192,19 @@ export function JournalModuleCustomizer({
       setIsSaving(false);
     }
   };
+
+  const habitsEnabled = selected.includes("habits");
+
+  // Merge starter habits + any custom ones added in this session
+  const allDisplayedHabits: StarterHabitItem[] = [
+    ...STARTER_HABITS,
+    ...pickedHabits.filter(
+      (p) =>
+        !STARTER_HABITS.some(
+          (s) => s.name.toLowerCase() === p.name.toLowerCase()
+        )
+    ),
+  ];
 
   return (
     <motion.section
@@ -104,7 +223,7 @@ export function JournalModuleCustomizer({
           </span>
         </div>
         <h2 className="font-headline text-[26px] md:text-[32px] leading-[32px] md:leading-[38px] font-bold tracking-[-0.02em]">
-          What do you want to track today?
+          What do you want to journal?
         </h2>
         <p className="text-[14px] leading-[21px] text-muted-ink">
           Choose only what you like. You can change this anytime.
@@ -172,6 +291,137 @@ export function JournalModuleCustomizer({
           );
         })}
       </motion.div>
+
+      {/* Inline Daily Habits Picker (Revealed smoothly when "Daily Habits" is checked) */}
+      <AnimatePresence initial={false}>
+        {habitsEnabled && (
+          <motion.div
+            key="inline-habits-picker"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: SILKY_EASE }}
+            className="overflow-hidden"
+          >
+            <div className="rounded-[12px] bg-paper-bg zine-border p-4 flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-[13px] font-bold text-ink">
+                    Which daily habits do you want to track?
+                  </h3>
+                  <p className="text-[11.5px] text-muted-ink">
+                    Pick a few to start with, or add your own.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowCustomHabitForm((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-full bg-marigold text-on-marigold zine-border px-3 py-1 text-[11px] font-bold hover:opacity-90"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add New Habit</span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {allDisplayedHabits.map((h) => {
+                  const alreadyExists = existingHabitNames.has(
+                    h.name.trim().toLowerCase()
+                  );
+                  const isPicked =
+                    alreadyExists ||
+                    pickedHabits.some(
+                      (p) => p.name.toLowerCase() === h.name.toLowerCase()
+                    );
+                  return (
+                    <motion.button
+                      key={h.name}
+                      whileTap={{ scale: 0.96 }}
+                      type="button"
+                      disabled={alreadyExists}
+                      onClick={() => toggleStarterHabit(h)}
+                      aria-pressed={isPicked}
+                      className={`inline-flex items-center gap-2 rounded-full zine-border px-3 py-1.5 text-[12px] font-bold transition-colors ${
+                        isPicked
+                          ? "bg-rail-mint text-ink zine-shadow-sm"
+                          : "bg-card-surface text-muted-ink hover:text-ink"
+                      } ${alreadyExists ? "opacity-70 cursor-default" : ""}`}
+                    >
+                      <HabitIcon value={h.emoji} className="w-3.5 h-3.5" />
+                      <span>{h.name}</span>
+                      {isPicked && (
+                        <Check className="w-3 h-3 text-[#2D533E] dark:text-[#A8C98E]" />
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
+
+              <AnimatePresence initial={false}>
+                {showCustomHabitForm && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2, ease: SILKY_EASE }}
+                    className="overflow-hidden"
+                  >
+                    <div className="pt-2 border-t border-paper-grid flex flex-col gap-2.5">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={customHabitName}
+                          onChange={(e) => setCustomHabitName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              handleAddCustomHabitToPicker();
+                            }
+                          }}
+                          placeholder="e.g., Stretch 10 mins, Cold Shower"
+                          className="flex-1 rounded-[10px] zine-border bg-card-surface px-3 py-1.5 text-[13px] text-ink focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddCustomHabitToPicker}
+                          disabled={!customHabitName.trim()}
+                          className="rounded-full bg-forest text-on-forest zine-border px-3.5 py-1.5 text-[12px] font-bold disabled:opacity-50"
+                        >
+                          Add
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {HABIT_ICON_OPTIONS.map((item) => {
+                          const Icon = item.Icon;
+                          const active = customHabitIcon === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              title={item.label}
+                              onClick={() => setCustomHabitIcon(item.id)}
+                              className={`w-8 h-8 rounded-[8px] zine-border flex items-center justify-center transition-colors ${
+                                active
+                                  ? "bg-marigold zine-shadow-sm"
+                                  : "bg-card-surface opacity-80 hover:opacity-100"
+                              }`}
+                            >
+                              <Icon
+                                className="w-3.5 h-3.5"
+                                style={{ color: item.color }}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {selected.length === 0 && (
         <p className="text-[12px] font-bold text-[#B85038]">

@@ -224,83 +224,7 @@ function getScoreText(score: number): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. Energy Level Icons & Options                                    */
-/* ------------------------------------------------------------------ */
-
-export type EnergyId = "drained" | "low" | "steady" | "high" | "charged";
-
-function EnergySvg({ id }: { id: EnergyId }) {
-  const fillMap: Record<EnergyId, { color: string; bars: number }> = {
-    drained: { color: "#E05A5A", bars: 0 },
-    low: { color: "#F08C3A", bars: 1 },
-    steady: { color: "#4B9CD3", bars: 2 },
-    high: { color: "#3CA370", bars: 3 },
-    charged: { color: "#EAB308", bars: 4 },
-  };
-  const cfg = fillMap[id];
-  if (id === "charged") {
-    return (
-      <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
-        <path
-          d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"
-          fill={cfg.color}
-          stroke="#232721"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 26 18" className="w-6 h-4" aria-hidden="true">
-      <rect
-        x="1.5"
-        y="2.5"
-        width="20"
-        height="13"
-        rx="3"
-        fill="#FFFDF9"
-        stroke="#232721"
-        strokeWidth="1.6"
-      />
-      <rect x="22" y="6.5" width="2.5" height="5" rx="1" fill="#232721" />
-      {cfg.bars === 0 ? (
-        <line
-          x1="6"
-          y1="12"
-          x2="17"
-          y2="6"
-          stroke={cfg.color}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      ) : (
-        Array.from({ length: cfg.bars }).map((_, i) => (
-          <rect
-            key={i}
-            x={4 + i * 5}
-            y="5"
-            width="3.6"
-            height="8"
-            rx="1"
-            fill={cfg.color}
-          />
-        ))
-      )}
-    </svg>
-  );
-}
-
-const ENERGY_OPTIONS: Array<{ id: EnergyId; label: string; tint: string }> = [
-  { id: "drained", label: "Drained", tint: "#FDE2E2" },
-  { id: "low", label: "Low", tint: "#FFEAD5" },
-  { id: "steady", label: "Steady", tint: "#E0F0FA" },
-  { id: "high", label: "High", tint: "#DFF5E8" },
-  { id: "charged", label: "Full Charge", tint: "#FEF5CC" },
-];
-
-/* ------------------------------------------------------------------ */
-/* 4. Emotions (12 everyday feelings, custom colorful icons)          */
+/* 3. Emotions (12 everyday feelings, custom colorful icons)          */
 /* ------------------------------------------------------------------ */
 
 const EMOTION_OPTIONS: Array<{
@@ -333,20 +257,17 @@ interface UnifiedDailyCheckInCardProps {
   showDayScore: boolean;
   showSleep: boolean;
   showScreenTime: boolean;
-  showEnergy: boolean;
   showEmotions: boolean;
   mood: string | null;
   dayScore: number | null;
   sleepHours: number | null;
   screenTimeMin: number | null;
-  energyLevel: string | null;
   emotions: string[];
   highlightedFields: Set<string>;
   onChangeMood: (next: string | null) => void;
   onChangeDayScore: (next: number | null) => void;
   onCommitSleep: (next: number) => void;
   onCommitScreenTime: (next: number) => void;
-  onChangeEnergy: (next: string | null) => void;
   onToggleEmotion: (emotionId: string) => void;
 }
 
@@ -361,20 +282,17 @@ export function UnifiedDailyCheckInCard({
   showDayScore,
   showSleep,
   showScreenTime,
-  showEnergy,
   showEmotions,
   mood,
   dayScore,
   sleepHours,
   screenTimeMin,
-  energyLevel,
   emotions,
   highlightedFields,
   onChangeMood,
   onChangeDayScore,
   onCommitSleep,
   onCommitScreenTime,
-  onChangeEnergy,
   onToggleEmotion,
 }: UnifiedDailyCheckInCardProps) {
   const [draftSleep, setDraftSleep] = useState<number>(sleepHours ?? 7.5);
@@ -396,7 +314,6 @@ export function UnifiedDailyCheckInCard({
     showDayScore ||
     showSleep ||
     showScreenTime ||
-    showEnergy ||
     showEmotions;
 
   if (!anyVisible) return null;
@@ -723,53 +640,7 @@ export function UnifiedDailyCheckInCard({
         </div>
       )}
 
-      {/* 5. ENERGY LEVEL */}
-      {showEnergy && (
-        <div className={`py-5 first:pt-0 last:pb-0 flex flex-col gap-3.5 ${ringClass("energy")}`}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span
-                style={{ backgroundColor: "#FEF3D6" }}
-                className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
-              >
-                <Zap className="w-4 h-4 text-[#F59E0B]" />
-              </span>
-              <h2 className="text-[14px] font-bold text-ink">Energy Level</h2>
-            </div>
-
-            <span className="rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold text-ink">
-              {ENERGY_OPTIONS.find((e) => e.id === energyLevel)?.label ??
-                "Tap one"}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            {ENERGY_OPTIONS.map((opt) => {
-              const active = energyLevel === opt.id;
-              return (
-                <motion.button
-                  key={opt.id}
-                  whileTap={{ scale: 0.95 }}
-                  type="button"
-                  onClick={() => onChangeEnergy(active ? null : opt.id)}
-                  aria-pressed={active}
-                  style={active ? { backgroundColor: opt.tint } : undefined}
-                  className={`rounded-[12px] zine-border px-3 py-2.5 flex items-center justify-center gap-2 transition-colors ${
-                    active
-                      ? "zine-shadow-sm text-[#232721]"
-                      : "bg-paper-bg/75 text-ink hover:bg-paper-bg"
-                  }`}
-                >
-                  <EnergySvg id={opt.id} />
-                  <span className="text-[12px] font-bold">{opt.label}</span>
-                </motion.button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 6. EMOTIONS (Multi-Select) */}
+      {/* 5. EMOTIONS (Multi-Select) */}
       {showEmotions && (
         <div className={`py-5 first:pt-0 last:pb-0 flex flex-col gap-3.5 ${ringClass("emotions")}`}>
           <div className="flex items-center justify-between gap-2">
