@@ -15,6 +15,7 @@ import {
   Pause,
   Check,
   ArrowRight,
+  PenLine,
 } from "lucide-react";
 import { BookEntryItem } from "./types";
 import {
@@ -31,7 +32,8 @@ import { useAmbientAudio } from "@/components/providers/AmbientAudioProvider";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 interface PhysicalDiaryReaderPageProps {
-  entry: BookEntryItem;
+  selectedDate: string;
+  entry: BookEntryItem | null;
   onToggleFavorite: (dateKey: string) => void;
   onOpenPhoto: (url: string, caption: string) => void;
 }
@@ -71,6 +73,7 @@ const FONT_CLASS_MAP = {
 };
 
 export function PhysicalDiaryReaderPage({
+  selectedDate,
   entry,
   onToggleFavorite,
   onOpenPhoto,
@@ -80,13 +83,13 @@ export function PhysicalDiaryReaderPage({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(entry.audio_duration_sec ?? 0);
+  const [duration, setDuration] = useState(entry?.audio_duration_sec ?? 0);
 
   useEffect(() => {
     setIsPlaying(false);
     setCurrentTime(0);
-    setDuration(entry.audio_duration_sec ?? 0);
-  }, [entry.entry_date, entry.audio_url, entry.audio_duration_sec]);
+    setDuration(entry?.audio_duration_sec ?? 0);
+  }, [selectedDate, entry?.audio_url, entry?.audio_duration_sec]);
 
   const togglePlay = async () => {
     const el = audioRef.current;
@@ -105,54 +108,51 @@ export function PhysicalDiaryReaderPage({
     }
   };
 
-  const fullDate = formatFullDiaryDate(entry.entry_date);
-  const isFav = entry.is_favorite === 1;
-  const canonMood = normalizeBookMood(entry.mood);
+  const fullDate = formatFullDiaryDate(selectedDate);
+  const isFav = entry?.is_favorite === 1;
+  const canonMood = normalizeBookMood(entry?.mood);
   const moodMeta = canonMood ? BOOK_MOOD_META[canonMood] : null;
   const scoreSpec =
-    entry.day_score && BOOK_SCORE_SPECTRUM[entry.day_score]
+    entry?.day_score && BOOK_SCORE_SPECTRUM[entry.day_score]
       ? BOOK_SCORE_SPECTRUM[entry.day_score]
       : null;
-  const energyMeta = entry.energy_level
+  const energyMeta = entry?.energy_level
     ? ENERGY_LABELS[entry.energy_level]
     : null;
 
-  const fontStyle = entry.diary_sections?.font_style ?? "handwriting";
+  const fontStyle = entry?.diary_sections?.font_style ?? "handwriting";
   const fontClass = FONT_CLASS_MAP[fontStyle] ?? FONT_CLASS_MAP.handwriting;
 
-  const diaryBody = (entry.cleaned_content || entry.raw_content || "").trim();
-  const gratefulItems = (entry.diary_sections?.grateful ?? []).filter(
+  const diaryBody = (entry?.cleaned_content || entry?.raw_content || "").trim();
+  const gratefulItems = (entry?.diary_sections?.grateful ?? []).filter(
     (g) => g && g.trim().length > 0
   );
-  const winText = entry.diary_sections?.win?.trim() || "";
-  const memoriesText = entry.diary_sections?.memories_today?.trim() || "";
+  const winText = entry?.diary_sections?.win?.trim() || "";
+  const memoriesText = entry?.diary_sections?.memories_today?.trim() || "";
 
   const scrapbookPhotos: Array<{
     url: string;
     caption: string;
     tilt: string;
   }> = [];
-  if (entry.selfie_url) {
+  if (entry?.selfie_url) {
     scrapbookPhotos.push({
       url: entry.selfie_url,
-      caption: `${entry.entry_date.slice(5)} · Selfie`,
+      caption: `${selectedDate.slice(5)} · Selfie`,
       tilt: "-rotate-[1.5deg]",
     });
   }
-  (entry.photos ?? []).forEach((p, idx) => {
+  (entry?.photos ?? []).forEach((p, idx) => {
     scrapbookPhotos.push({
       url: p.url,
-      caption: p.caption || `${entry.entry_date.slice(5)} · Photo`,
+      caption: p.caption || `${selectedDate.slice(5)} · Photo`,
       tilt: idx % 2 === 0 ? "rotate-[1.5deg]" : "-rotate-[1deg]",
     });
   });
 
   return (
-    <motion.article
-      id={`diary-page-${entry.entry_date}`}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: SILKY_EASE }}
+    <article
+      id={`diary-page-${selectedDate}`}
       className="relative w-full"
     >
       {/* Hardcover Linen Rim + Stacked Pages Frame */}
@@ -179,8 +179,8 @@ export function PhysicalDiaryReaderPage({
           </svg>
         </div>
 
-        {/* Inner Cream Stationery Page Sheet */}
-        <div className="diary-page-sheet rounded-[12px] border-[1.5px] border-[#232721] dark:border-[#3A352E] relative overflow-visible">
+        {/* Inner Cream Stationery Page Sheet (Constant Size for Consistent Spiral) */}
+        <div className="diary-page-sheet rounded-[12px] border-[1.5px] border-[#232721] dark:border-[#3A352E] relative overflow-visible min-h-[480px] sm:min-h-[540px] flex flex-col">
           {/* Cotton Paper Grain Texture Overlay */}
           <div
             aria-hidden="true"
@@ -324,10 +324,47 @@ export function PhysicalDiaryReaderPage({
             ))}
           </div>
 
-          {/* Inner Page Content (Always Open — NO Collapse button) */}
-          <div className="relative z-10 pl-[34px] md:pl-[56px] pr-4 md:pr-7 pt-6 md:pt-5 pb-6 flex flex-col gap-4">
-            {/* 1. Diary Page Header & Hand-Graded Stamp Corner */}
-            <header className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)]">
+          {/* Inner Page Content (Always Open — Constant Height) */}
+          <div className="relative z-10 flex-1 pl-[34px] md:pl-[56px] pr-4 md:pr-7 pt-6 md:pt-5 pb-6 flex flex-col gap-4">
+            {!entry ? (
+              <>
+                <header className="flex items-center justify-between gap-3 pb-3 border-b border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)]">
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-[8px] zine-border bg-rail-butter flex items-center justify-center shrink-0">
+                      <Sun className="w-3.5 h-3.5 text-[#D99B16]" />
+                    </span>
+                    <span className="text-[11.5px] font-bold uppercase tracking-wider text-muted-ink">
+                      {fullDate}
+                    </span>
+                  </div>
+                </header>
+
+                <div className="diary-ruled-surface flex-1 min-h-[320px] flex flex-col items-center justify-center text-center gap-3.5 px-4">
+                  <div className="w-12 h-12 rounded-full bg-rail-mint zine-border flex items-center justify-center">
+                    <PenLine className="w-5 h-5 text-[#2D533E] dark:text-[#A8C98E]" />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <h2 className="font-headline text-[21px] font-bold text-ink">
+                      Blank Page for {fullDate}
+                    </h2>
+                    <p className="font-handwriting text-[17px] text-muted-ink max-w-sm">
+                      Nothing was written on this day yet — open Journal to add
+                      your thoughts, mood, or photos.
+                    </p>
+                  </div>
+                  <Link
+                    href={`/journal?date=${encodeURIComponent(selectedDate)}`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm px-5 py-2 text-[12.5px] font-bold hover:opacity-95"
+                  >
+                    <span>Write for This Day</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* 1. Diary Page Header & Hand-Graded Stamp Corner */}
+                <header className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)]">
               <div className="flex flex-col gap-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="w-7 h-7 rounded-[8px] zine-border bg-rail-butter flex items-center justify-center shrink-0">
@@ -669,9 +706,11 @@ export function PhysicalDiaryReaderPage({
                 )}
               </div>
             )}
+              </>
+            )}
           </div>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }

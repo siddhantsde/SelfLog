@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
 import Highlight from "@tiptap/extension-highlight";
 import Placeholder from "@tiptap/extension-placeholder";
 import {
@@ -130,6 +129,12 @@ export function PhysicalDiaryBook({
 }: PhysicalDiaryBookProps) {
   const [isCollapsed, setIsCollapsed] = useState(true);
 
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 768) {
+      setIsCollapsed(false);
+    }
+  }, []);
+
   const isTidiedMode =
     contentViewMode === "cleaned" && cleanedContent !== null;
   const activeContent = isTidiedMode ? cleanedContent : rawContent;
@@ -151,7 +156,6 @@ export function PhysicalDiaryBook({
     shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit,
-      Underline,
       Highlight.configure({ multicolor: false }),
       Placeholder.configure({
         placeholder:

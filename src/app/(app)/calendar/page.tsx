@@ -11,7 +11,6 @@ import {
   ArrowRight,
   Camera,
   Play,
-  Star,
   Images,
   ChevronLeft,
   ChevronRight,
@@ -20,9 +19,12 @@ import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
 import {
+  addDaysToDateKey,
   formatDisplayDate,
+  getIsoWeekNumber,
   getLocalMonthKey,
   getLocalTodayKey,
+  getWeekDatesForDateKey,
   shiftMonthKey,
 } from "@/lib/date-utils";
 import { BookEntryItem, SelfieVaultItem } from "@/components/book/types";
@@ -35,12 +37,7 @@ import { PhysicalDiaryReaderPage } from "@/components/book/PhysicalDiaryReaderPa
 import { SelfieTimelapseModal } from "@/components/book/SelfieTimelapseModal";
 import { BucketListTab } from "@/components/book/BucketListTab";
 import { VoiceBoxTab } from "@/components/book/VoiceBoxTab";
-import {
-  BOOK_MOOD_META,
-  CanonicalMoodId,
-  MoodFaceSvg,
-  normalizeBookMood,
-} from "@/components/book/MoodFaceSvg";
+import { MoodFaceSvg, normalizeBookMood } from "@/components/book/MoodFaceSvg";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 type MemoriesTabId = "calendar" | "diary" | "selfies" | "bucket" | "voices";
@@ -48,18 +45,30 @@ type MemoriesTabId = "calendar" | "diary" | "selfies" | "bucket" | "voices";
 const MEMORY_TABS: Array<{ id: MemoriesTabId; label: string }> = [
   { id: "calendar", label: "Calendar" },
   { id: "diary", label: "Diary" },
-  { id: "selfies", label: "Selfies" },
+  { id: "selfies", label: "Photos" },
   { id: "bucket", label: "Bucket List" },
   { id: "voices", label: "Voice Box" },
 ];
 
-const MOOD_FILTERS: Array<{ id: CanonicalMoodId; label: string }> = [
-  { id: "great", label: "Great" },
-  { id: "good", label: "Good" },
-  { id: "okay", label: "Okay" },
-  { id: "low", label: "Low" },
-  { id: "tough", label: "Tough" },
-];
+function getWeekMonthYearLabel(
+  startDateKey: string,
+  endDateKey: string
+): string {
+  const [sy, sm, sd] = startDateKey.split("-").map(Number);
+  const [ey, em, ed] = endDateKey.split("-").map(Number);
+  const startDt = new Date(sy, (sm || 1) - 1, sd || 1);
+  const endDt = new Date(ey, (em || 1) - 1, ed || 1);
+
+  if (sm === em && sy === ey) {
+    return startDt.toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    });
+  }
+  const sMonth = startDt.toLocaleDateString("en-US", { month: "short" });
+  const eMonth = endDt.toLocaleDateString("en-US", { month: "short" });
+  return `${sMonth} – ${eMonth} ${ey}`;
+}
 
 export default function MemoriesPage() {
   const { openAuthModal, toggleBlur } = useAppContext();
@@ -73,6 +82,10 @@ export default function MemoriesPage() {
   const [selectedDate, setSelectedDate] = useState("2026-12-07");
   const [isDateInit, setIsDateInit] = useState(false);
 
+  // Diary 7-day timeline animation directions
+  const [diaryWeekDirection, setDiaryWeekDirection] = useState<1 | -1>(1);
+  const [diaryDayDirection, setDiaryDayDirection] = useState<1 | -1>(1);
+
   // Month cache for zero-glitch month switching
   const monthCacheRef = useRef<
     Map<string, { total: number; entries: BookEntryItem[] }>
@@ -83,16 +96,9 @@ export default function MemoriesPage() {
   const [isCalendarLoading, setIsCalendarLoading] = useState(true);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
-  // Diary state
-  const [feedEntries, setFeedEntries] = useState<BookEntryItem[]>([]);
-  const [feedTotal, setFeedTotal] = useState(0);
-  const [isFeedLoading, setIsFeedLoading] = useState(false);
-  const [hasMoreFeed, setHasMoreFeed] = useState(false);
-  const [moodFilter, setMoodFilter] = useState<string>("all");
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  // Search (Calendar view)
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [activeDiaryIdx, setActiveDiaryIdx] = useState(0);
 
   // Selfies & Photos Vault state
   const [vaultMode, setVaultMode] = useState<"selfies" | "photos">("selfies");
@@ -175,37 +181,6 @@ export default function MemoriesPage() {
     }
   }, []);
 
-  const loadDiary = useCallback(
-    async (reset = true, offsetVal = 0) => {
-      setIsFeedLoading(true);
-      try {
-        const params = new URLSearchParams({
-          limit: "25",
-          offset: String(offsetVal),
-        });
-        if (moodFilter !== "all") params.set("mood", moodFilter);
-        if (favoritesOnly) params.set("favorites", "1");
-        if (debouncedQuery.trim()) params.set("q", debouncedQuery.trim());
-
-        const res = await fetch(`/api/book/entries?${params.toString()}`);
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          entries?: BookEntryItem[];
-          total?: number;
-          hasMore?: boolean;
-        };
-        const nextList = data.entries ?? [];
-        setFeedEntries((prev) => (reset ? nextList : [...prev, ...nextList]));
-        if (reset) setActiveDiaryIdx(0);
-        setFeedTotal(data.total ?? nextList.length);
-        setHasMoreFeed(Boolean(data.hasMore));
-      } finally {
-        setIsFeedLoading(false);
-      }
-    },
-    [moodFilter, favoritesOnly, debouncedQuery]
-  );
-
   const loadSelfiesAndPhotos = useCallback(async () => {
     setIsSelfiesLoading(true);
     try {
@@ -253,11 +228,6 @@ export default function MemoriesPage() {
   }, [isDateInit, sessionPending, session?.user, monthKey, loadCalendar]);
 
   useEffect(() => {
-    if (!session?.user || view !== "diary") return;
-    loadDiary(true, 0);
-  }, [session?.user, view, loadDiary]);
-
-  useEffect(() => {
     if (!session?.user || view !== "selfies") return;
     loadSelfiesAndPhotos();
   }, [session?.user, view, loadSelfiesAndPhotos]);
@@ -268,13 +238,10 @@ export default function MemoriesPage() {
         e.entry_date === dateKey ? { ...e, is_favorite: nextFav } : e
       );
 
-    const curEntry =
-      calendarEntries.find((e) => e.entry_date === dateKey) ||
-      feedEntries.find((e) => e.entry_date === dateKey);
+    const curEntry = calendarEntries.find((e) => e.entry_date === dateKey);
     const nextFav = curEntry?.is_favorite === 1 ? 0 : 1;
 
     setCalendarEntries((prev) => updateEntryFav(prev, nextFav));
-    setFeedEntries((prev) => updateEntryFav(prev, nextFav));
     const targetM = dateKey.slice(0, 7);
     const cached = monthCacheRef.current.get(targetM);
     if (cached) {
@@ -321,6 +288,16 @@ export default function MemoriesPage() {
     }
   };
 
+  const handleSelectDiaryDate = (dateKey: string) => {
+    setDiaryDayDirection(dateKey >= selectedDate ? 1 : -1);
+    const nextMonth = dateKey.slice(0, 7);
+    if (nextMonth !== monthKey) {
+      setMonthDirection(nextMonth > monthKey ? 1 : -1);
+      setMonthKey(nextMonth);
+    }
+    setSelectedDate(dateKey);
+  };
+
   const handlePrevMonth = () => {
     setMonthDirection(-1);
     setMonthKey((m) => shiftMonthKey(m, -1));
@@ -337,17 +314,32 @@ export default function MemoriesPage() {
       setMonthDirection(tMonth > monthKey ? 1 : -1);
       setMonthKey(tMonth);
     }
+    setDiaryDayDirection(todayKey >= selectedDate ? 1 : -1);
     setSelectedDate(todayKey);
   };
 
-  const jumpToDiaryPage = (idx: number) => {
-    if (idx < 0 || idx >= feedEntries.length) return;
-    setActiveDiaryIdx(idx);
-    const target = document.getElementById(
-      `diary-page-${feedEntries[idx].entry_date}`
-    );
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  // Diary 7-day timeline computed values
+  const diaryWeekDays = useMemo(
+    () => getWeekDatesForDateKey(selectedDate),
+    [selectedDate]
+  );
+  const diaryWeekNumber = useMemo(
+    () => getIsoWeekNumber(selectedDate),
+    [selectedDate]
+  );
+  const diaryWeekMonthYear = useMemo(
+    () =>
+      getWeekMonthYearLabel(
+        diaryWeekDays[0]?.dateKey ?? selectedDate,
+        diaryWeekDays[6]?.dateKey ?? selectedDate
+      ),
+    [diaryWeekDays, selectedDate]
+  );
+
+  const savedDateSet = useMemo(
+    () => new Set(calendarEntries.map((e) => e.entry_date)),
+    [calendarEntries]
+  );
 
   return (
     <AppShell activeTab="calendar" title="MEMORIES" bandVariant="calendar">
@@ -380,7 +372,7 @@ export default function MemoriesPage() {
             Your Memories Archive
           </h2>
           <p className="text-[14px] text-muted-ink">
-            Sign in to browse your calendar, open diary pages, selfies, bucket
+            Sign in to browse your calendar, open diary pages, photos, bucket
             list, and voice memories.
           </p>
           <button
@@ -426,8 +418,8 @@ export default function MemoriesPage() {
               })}
             </nav>
 
-            {/* Clean Search Input */}
-            {(view === "calendar" || view === "diary") && (
+            {/* Clean Search Input (Calendar view) */}
+            {view === "calendar" && (
               <div className="relative w-full sm:w-[240px]">
                 <Search className="w-3.5 h-3.5 text-muted-ink absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -478,172 +470,131 @@ export default function MemoriesPage() {
             </div>
           )}
 
-          {/* 2. DIARY TAB — Real Always-Open Physical Spiral Diary */}
+          {/* 2. DIARY TAB — 7-Day Timeline + Single Constant-Size Always-Open Physical Diary */}
           {view === "diary" && (
             <div className="flex flex-col gap-5 max-w-4xl mx-auto w-full">
-              {/* Compact Zine Filter & Page-Jump Bar */}
+              {/* 7-Day Timeline Strip */}
               <div className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMoodFilter("all");
-                        setFavoritesOnly(false);
-                      }}
-                      className={`rounded-full zine-border px-3 py-1 text-[11.5px] font-bold transition-colors ${
-                        moodFilter === "all" && !favoritesOnly
-                          ? "bg-marigold text-on-marigold"
-                          : "bg-card-surface text-muted-ink hover:text-ink"
-                      }`}
-                    >
-                      All
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setFavoritesOnly((f) => !f)}
-                      className={`inline-flex items-center gap-1 rounded-full zine-border px-3 py-1 text-[11.5px] font-bold transition-colors ${
-                        favoritesOnly
-                          ? "bg-[#F4CE65] text-[#232721]"
-                          : "bg-card-surface text-muted-ink hover:text-ink"
-                      }`}
-                    >
-                      <Star
-                        className={`w-3 h-3 ${favoritesOnly ? "fill-current" : ""}`}
-                      />
-                      <span>Favorites</span>
-                    </button>
-
-                    {MOOD_FILTERS.map((m) => {
-                      const active = moodFilter === m.id;
-                      const meta = BOOK_MOOD_META[m.id];
-                      return (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => setMoodFilter(active ? "all" : m.id)}
-                          style={
-                            active ? { backgroundColor: meta.bg } : undefined
-                          }
-                          className={`inline-flex items-center gap-1.5 rounded-full zine-border px-3 py-1 text-[11.5px] font-bold transition-colors ${
-                            active
-                              ? "text-[#232721]"
-                              : "bg-card-surface text-muted-ink hover:text-ink"
-                          }`}
-                        >
-                          <MoodFaceSvg mood={m.id} className="w-3.5 h-3.5" />
-                          <span>{m.label}</span>
-                        </button>
-                      );
-                    })}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="rounded-full bg-card-surface zine-dashed px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink tabular-nums whitespace-nowrap">
+                      Week {diaryWeekNumber}
+                    </span>
+                    {selectedDate !== todayKey && (
+                      <button
+                        type="button"
+                        onClick={handleJumpToday}
+                        className="rounded-full zine-border zine-shadow-sm bg-marigold text-on-marigold px-3 py-1 text-[11px] font-bold hover:opacity-90 whitespace-nowrap"
+                      >
+                        Today
+                      </button>
+                    )}
                   </div>
 
-                  <span className="text-[12px] font-bold text-muted-ink tabular-nums">
-                    Showing {feedEntries.length}
-                    {feedTotal > feedEntries.length ? ` of ${feedTotal}` : ""}{" "}
-                    {feedEntries.length === 1 ? "diary page" : "diary pages"}
+                  <span className="font-headline text-[15px] sm:text-[20px] font-bold text-ink tabular-nums whitespace-nowrap truncate">
+                    {diaryWeekMonthYear}
                   </span>
                 </div>
 
-                {/* Page-Flip / Quick Jump Bar when multiple pages exist */}
-                {feedEntries.length > 1 && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-card-surface zine-border px-3 py-2">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        disabled={activeDiaryIdx >= feedEntries.length - 1}
-                        onClick={() => jumpToDiaryPage(activeDiaryIdx + 1)}
-                        className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-1 text-[11px] font-bold text-ink disabled:opacity-40 hover:bg-rail-butter/60"
-                      >
-                        <ChevronLeft className="w-3 h-3" />
-                        <span>Older Page</span>
-                      </button>
+                <div className="w-full flex items-center gap-1.5 sm:gap-2.5">
+                  <motion.button
+                    whileTap={{ scale: 0.92 }}
+                    type="button"
+                    onClick={() => {
+                      setDiaryWeekDirection(-1);
+                      handleSelectDiaryDate(addDaysToDateKey(selectedDate, -7));
+                    }}
+                    aria-label="Previous week"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:bg-rail-butter/60 transition-colors shrink-0"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </motion.button>
 
-                      <span className="px-2 text-[12px] font-bold text-ink tabular-nums">
-                        {formatDisplayDate(
-                          feedEntries[activeDiaryIdx]?.entry_date ??
-                            feedEntries[0].entry_date
-                        )}
-                      </span>
-
-                      <button
-                        type="button"
-                        disabled={activeDiaryIdx <= 0}
-                        onClick={() => jumpToDiaryPage(activeDiaryIdx - 1)}
-                        className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-1 text-[11px] font-bold text-ink disabled:opacity-40 hover:bg-rail-butter/60"
-                      >
-                        <span>Newer Page</span>
-                        <ChevronRight className="w-3 h-3" />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-                      {feedEntries.slice(0, 6).map((ent, idx) => (
-                        <button
-                          key={ent.entry_date}
-                          type="button"
-                          onClick={() => jumpToDiaryPage(idx)}
-                          className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-bold tabular-nums whitespace-nowrap transition-colors ${
-                            activeDiaryIdx === idx
-                              ? "bg-sage text-on-sage border border-[#232721]"
-                              : "bg-paper-bg text-muted-ink hover:text-ink border border-paper-grid"
-                          }`}
-                        >
-                          {ent.entry_date.slice(5)}
-                        </button>
-                      ))}
-                    </div>
+                  <div className="flex-1 min-w-0 overflow-hidden p-1 -m-1">
+                    <motion.nav
+                      key={diaryWeekDays[0]?.dateKey ?? "diary-week"}
+                      initial={{ opacity: 0.35, x: diaryWeekDirection * 22 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.2, ease: SILKY_EASE }}
+                      aria-label="Diary 7-day timeline"
+                      className="grid grid-cols-7 gap-1.5 sm:gap-2.5 w-full"
+                    >
+                      {diaryWeekDays.map((day) => {
+                        const isSelected = day.dateKey === selectedDate;
+                        const hasEntry = savedDateSet.has(day.dateKey);
+                        return (
+                          <motion.button
+                            key={day.dateKey}
+                            whileTap={{ scale: 0.96 }}
+                            type="button"
+                            onClick={() => handleSelectDiaryDate(day.dateKey)}
+                            aria-pressed={isSelected}
+                            className={`w-full rounded-[10px] zine-border zine-shadow-sm py-1.5 sm:py-2 px-1 flex flex-col items-center gap-0.5 transition-colors ${
+                              isSelected
+                                ? "bg-sage text-on-sage"
+                                : "bg-card-surface text-ink hover:bg-paper-bg"
+                            }`}
+                          >
+                            <span
+                              className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.04em] ${
+                                isSelected ? "text-on-sage" : "text-muted-ink"
+                              }`}
+                            >
+                              {day.weekday.slice(0, 3)}
+                            </span>
+                            <span className="font-headline text-[17px] sm:text-[20px] leading-[22px] sm:leading-[24px] font-bold tabular-nums">
+                              {day.dayNum}
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                                hasEntry ? "bg-ink" : "bg-transparent"
+                              }`}
+                            />
+                          </motion.button>
+                        );
+                      })}
+                    </motion.nav>
                   </div>
-                )}
+
+                  <motion.button
+                    whileTap={{ scale: 0.92 }}
+                    type="button"
+                    onClick={() => {
+                      setDiaryWeekDirection(1);
+                      handleSelectDiaryDate(addDaysToDateKey(selectedDate, 7));
+                    }}
+                    aria-label="Next week"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:bg-rail-butter/60 transition-colors shrink-0"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </motion.button>
+                </div>
               </div>
 
-              {isFeedLoading && feedEntries.length === 0 ? (
-                <div className="flex flex-col gap-6">
-                  <div className="h-72 rounded-[18px] zine-border bg-card-surface animate-pulse" />
-                  <div className="h-72 rounded-[18px] zine-border bg-card-surface animate-pulse" />
-                </div>
-              ) : feedEntries.length === 0 ? (
-                <div className="rounded-[16px] bg-card-surface zine-border zine-shadow p-8 text-center flex flex-col items-center gap-2">
-                  <BookOpen className="w-6 h-6 text-muted-ink" />
-                  <p className="font-headline text-[18px] font-bold text-ink">
-                    No diary pages match this filter
-                  </p>
-                  <p className="text-[13px] text-muted-ink">
-                    Try clearing your search or choosing &ldquo;All&rdquo;.
-                  </p>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-8">
-                  {feedEntries.map((ent) => (
-                    <PhysicalDiaryReaderPage
-                      key={ent.entry_date}
-                      entry={ent}
-                      onToggleFavorite={handleToggleFavorite}
-                      onOpenPhoto={(url, caption) =>
-                        setLightboxPhoto({ url, caption })
-                      }
-                    />
-                  ))}
-                </div>
-              )}
-
-              {hasMoreFeed && (
-                <div className="flex justify-center pt-2">
-                  <button
-                    type="button"
-                    disabled={isFeedLoading}
-                    onClick={() => loadDiary(false, feedEntries.length)}
-                    className="rounded-full bg-card-surface zine-border zine-shadow-sm px-5 py-2 text-[12px] font-bold text-ink hover:bg-rail-butter"
-                  >
-                    {isFeedLoading ? "Loading..." : "Load Older Pages"}
-                  </button>
-                </div>
-              )}
+              {/* Single Constant-Size Physical Diary Page with Smooth Date Transitions */}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={selectedDate}
+                  initial={{ opacity: 0, x: diaryDayDirection * 14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -diaryDayDirection * 14 }}
+                  transition={{ duration: 0.2, ease: SILKY_EASE }}
+                >
+                  <PhysicalDiaryReaderPage
+                    selectedDate={selectedDate}
+                    entry={selectedEntry}
+                    onToggleFavorite={handleToggleFavorite}
+                    onOpenPhoto={(url, caption) =>
+                      setLightboxPhoto({ url, caption })
+                    }
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
           )}
 
-          {/* 3. SELFIES & PHOTOS VAULT TAB */}
+          {/* 3. PHOTOS TAB (Daily Selfies + All Day Photos) */}
           {view === "selfies" && (
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
