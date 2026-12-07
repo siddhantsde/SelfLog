@@ -124,6 +124,7 @@ export const journalEntries = sqliteTable(
     selfieR2Key: text("selfie_r2_key"),
     photoKeysJson: text("photo_keys_json").default("[]"),
     silentPaper: integer("silent_paper").notNull().default(0),
+    isFavorite: integer("is_favorite").notNull().default(0),
     isClosed: integer("is_closed").notNull().default(0),
     closedAt: integer("closed_at"),
     createdAt: integer("created_at").notNull(),
@@ -243,6 +244,27 @@ export const userAchievements = sqliteTable(
   ]
 );
 
+export const bucketListItems = sqliteTable(
+  "bucket_list_items",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    category: text("category").notNull().default("experience"),
+    emoji: text("emoji").notNull().default("✨"),
+    isCompleted: integer("is_completed").notNull().default(0),
+    completedDate: text("completed_date"),
+    note: text("note"),
+    photoR2Key: text("photo_r2_key"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [index("idx_bucket_user").on(table.userId)]
+);
+
 export const schema = {
   user,
   session,
@@ -256,4 +278,5 @@ export const schema = {
   habits,
   habitLogs,
   userAchievements,
+  bucketListItems,
 };

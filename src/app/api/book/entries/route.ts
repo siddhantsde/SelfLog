@@ -3,50 +3,22 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { habitLogs, habits, journalEntries } from "@/db/schema";
 import { requireUserSession } from "@/lib/server-session";
+import { isNonEmptyEntryRow } from "@/lib/achievements";
 import {
-  isHabitScheduledForDate,
-  isNonEmptyEntryRow,
-} from "@/lib/achievements";
+  parseDiarySections,
+  parseTags,
+  serializeBookEntry,
+  stripHtmlToPlain,
+} from "@/lib/book-entry-serializer";
 
-function parseTags(json: string | null): string[] {
-  if (!json) return [];
-  try {
-    const parsed = JSON.parse(json);
-    return Array.isArray(parsed)
-      ? parsed.filter((t) => typeof t === "string")
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-function parsePhotos(
-  json: string | null | undefined,
-  legacyKey: string | null
-): Array<{ key: string; url: string; caption: string }> {
-  const list: Array<{ key: string; url: string; caption: string }> = [];
-  if (json) {
-    try {
-      const parsed = JSON.parse(json);
-      if (Array.isArray(parsed)) {
-        for (const item of parsed) {
-          if (item && typeof item.key === "string" && item.key) {
-            list.push({
-              key: item.key,
-              url: `/api/media/${item.key}`,
-              caption: typeof item.caption === "string" ? item.caption : "",
-            });
-          }
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }
-  if (list.length === 0 && legacyKey) {
-    list.push({ key: legacyKey, url: `/api/media/${legacyKey}`, caption: "" });
-  }
-  return list;
+function matchesMoodFilter(entryMood: string | null, filter: string): boolean {
+  const m = (entryMood || "").toLowerCase();
+  if (!filter || filter === "all") return true;
+  if (filter === "great") return m === "great" || m === "radiant";
+  if (filter === "good") return m === "good" || m === "calm";
+  if (filter === "low") return m === "low" || m === "heavy";
+  if (filter === "tough") return m === "tough" || m === "stressed";
+  return m === filter;
 }
 
 export async function GET(request: Request) {
@@ -59,8 +31,12 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const moodFilter = (searchParams.get("mood") || "").trim().toLowerCase();
     const tagFilter = (searchParams.get("tag") || "").trim();
+    const favoritesOnly = searchParams.get("favorites") === "1";
     const q = (searchParams.get("q") || "").trim().toLowerCase();
-    const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") || 30)));
+    const limit = Math.min(
+      100,
+      Math.max(1, Number(searchParams.get("limit") || 30))
+    );
     const offset = Math.max(0, Number(searchParams.get("offset") || 0));
 
     const db = await getDb();
@@ -86,9 +62,8 @@ export async function GET(request: Request) {
     });
 
     const filtered = nonEmpty.filter((r) => {
-      if (moodFilter && moodFilter !== "all") {
-        if ((r.mood || "").toLowerCase() !== moodFilter) return false;
-      }
+      if (favoritesOnly && r.isFavorite !== 1) return false;
+      if (!matchesMoodFilter(r.mood, moodFilter)) return false;
       if (tagFilter) {
         const tags = parseTags(r.activityTagsJson);
         if (!tags.some((t) => t.toLowerCase() === tagFilter.toLowerCase())) {
@@ -96,11 +71,15 @@ export async function GET(request: Request) {
         }
       }
       if (q) {
+        const ds = parseDiarySections(r.diarySectionsJson);
         const haystack = [
           r.chapterTitle || "",
-          r.rawContent || "",
-          r.cleanedContent || "",
+          stripHtmlToPlain(r.rawContent),
+          stripHtmlToPlain(r.cleanedContent),
           r.highlightLine || "",
+          ds.win,
+          ds.memories_today,
+          ...ds.grateful,
         ]
           .join(" ")
           .toLowerCase();
@@ -134,42 +113,15 @@ export async function GET(request: Request) {
       }
     }
 
-    const entries = pageRows.map((r) => {
-      const photos = parsePhotos(r.photoKeysJson, r.photoR2Key);
-      const completedIds = completedHabitIdsByDate.get(r.entryDate) ?? new Set();
-      const scheduled = userHabits.filter((h) =>
-        isHabitScheduledForDate(h, r.entryDate)
-      );
-      const completedHabitNames = Array.from(completedIds)
-        .map((id) => habitMap.get(id))
-        .filter(Boolean)
-        .map((h) => `${h!.emoji} ${h!.name}`);
-
-      return {
-        id: r.id,
-        entry_date: r.entryDate,
-        chapter_title: r.chapterTitle,
-        raw_content: r.rawContent,
-        cleaned_content: r.cleanedContent,
-        highlight_line: r.highlightLine,
-        mood: r.mood,
-        day_score: r.dayScore,
-        sleep_hours: r.sleepHours,
-        screen_time_min: r.screenTimeMin,
-        activity_tags: parseTags(r.activityTagsJson),
-        selfie_url: r.selfieR2Key ? `/api/media/${r.selfieR2Key}` : null,
-        photo_url: photos[0]?.url ?? null,
-        photos,
-        audio_url: r.audioR2Key ? `/api/media/${r.audioR2Key}` : null,
-        has_audio: Boolean(r.audioR2Key),
-        audio_duration_sec: r.audioDurationSec,
-        silent_paper: r.silentPaper,
-        is_closed: r.isClosed,
-        habits_completed_count: completedIds.size,
-        habits_total_count: scheduled.length,
-        completed_habit_names: completedHabitNames,
-      };
-    });
+    const entries = pageRows.map((r) =>
+      serializeBookEntry({
+        dateKey: r.entryDate,
+        row: r,
+        userHabits,
+        habitMap,
+        completedIds: completedHabitIdsByDate.get(r.entryDate) ?? new Set(),
+      })
+    );
 
     return NextResponse.json({
       entries,

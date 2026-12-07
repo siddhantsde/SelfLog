@@ -51,16 +51,26 @@ export async function GET() {
 
     const row = rows[0];
     let modulesJson = row?.journalModulesJson ?? DEFAULT_MODULES_JSON;
-    if (
-      row &&
-      modulesJson ===
-        '["mood","day_score","sleep","screen_time","selfie","voice","story","photos","habits"]'
-    ) {
-      modulesJson = DEFAULT_MODULES_JSON;
-      await db
-        .update(userSettings)
-        .set({ journalModulesJson: modulesJson, updatedAt: Date.now() })
-        .where(eq(userSettings.userId, session.user.id));
+    if (row) {
+      try {
+        const parsed = JSON.parse(modulesJson);
+        if (
+          Array.isArray(parsed) &&
+          !parsed.includes("energy") &&
+          (modulesJson ===
+            '["mood","day_score","sleep","screen_time","selfie","voice","story","photos","habits"]' ||
+            parsed.length >= 9)
+        ) {
+          const upgraded = Array.from(new Set([...parsed, "energy", "emotions"]));
+          modulesJson = JSON.stringify(upgraded);
+          await db
+            .update(userSettings)
+            .set({ journalModulesJson: modulesJson, updatedAt: Date.now() })
+            .where(eq(userSettings.userId, session.user.id));
+        }
+      } catch {
+        modulesJson = DEFAULT_MODULES_JSON;
+      }
     }
 
     return NextResponse.json({

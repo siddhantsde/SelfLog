@@ -214,8 +214,8 @@ export function DailyMediaRow({
                 >
                   <Images className="w-4 h-4 text-[#EA7C30]" />
                 </span>
-                <span className="text-[12px] sm:text-[13px] font-bold text-ink truncate tabular-nums">
-                  Day Photos · {photos.length}/4
+                <span className="text-[12px] sm:text-[13px] font-bold text-ink whitespace-nowrap tabular-nums">
+                  Photos ({photos.length}/4)
                 </span>
               </div>
 
@@ -223,7 +223,7 @@ export function DailyMediaRow({
                 <button
                   type="button"
                   onClick={() => photosInputRef.current?.click()}
-                  className="inline-flex items-center gap-1 rounded-full bg-marigold text-on-marigold zine-border px-2.5 py-0.5 text-[11px] font-bold hover:opacity-90 shrink-0"
+                  className="inline-flex items-center gap-1 rounded-full bg-marigold text-on-marigold zine-border px-2.5 py-0.5 text-xs font-bold hover:opacity-90 shrink-0 whitespace-nowrap"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Add</span>

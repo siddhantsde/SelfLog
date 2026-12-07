@@ -353,3 +353,75 @@ html.dark .diary-tiptap .ProseMirror {
   pointer-events: none;
   height: 0;
 }
+
+.diary-read-prose p {
+  margin-bottom: 0.5rem;
+}
+.diary-read-prose p:last-child {
+  margin-bottom: 0;
+}
+.diary-read-prose ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.diary-read-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.diary-read-prose blockquote {
+  border-left: 3px solid var(--zine-sage);
+  padding-left: 0.75rem;
+  font-style: italic;
+  color: var(--zine-muted-ink);
+  margin-bottom: 0.5rem;
+}
+.diary-read-prose mark {
+  background-color: rgba(244, 206, 101, 0.6);
+  color: inherit;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.diary-read-ruled {
+  --diary-line: 32px;
+  line-height: 32px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+.diary-read-ruled p,
+.diary-read-ruled ul,
+.diary-read-ruled ol,
+.diary-read-ruled li,
+.diary-read-ruled blockquote {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: 32px !important;
+}
+.diary-read-ruled ul {
+  list-style-type: disc;
+  padding-left: 22px;
+}
+.diary-read-ruled ol {
+  list-style-type: decimal;
+  padding-left: 22px;
+}
+.diary-read-ruled li > p {
+  margin: 0 !important;
+  line-height: 32px !important;
+}
+.diary-read-ruled blockquote {
+  border-left: 3px solid var(--zine-sage);
+  padding-left: 14px;
+  font-style: italic;
+  color: var(--zine-muted-ink);
+}
+.diary-read-ruled mark {
+  background-color: rgba(244, 206, 101, 0.6);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 3px;
+}

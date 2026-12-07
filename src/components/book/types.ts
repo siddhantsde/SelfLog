@@ -4,6 +4,18 @@ export interface PhotoMemoryItem {
   caption: string;
 }
 
+export interface DiarySectionsPayload {
+  grateful: string[];
+  win: string;
+  memories_today: string;
+  font_style?: "handwriting" | "book" | "clean";
+}
+
+export interface CompletedHabitBadge {
+  name: string;
+  emoji: string;
+}
+
 export interface BookEntryItem {
   id: string;
   entry_date: string;
@@ -12,6 +24,9 @@ export interface BookEntryItem {
   day_score: number | null;
   sleep_hours: number | null;
   screen_time_min: number | null;
+  energy_level: string | null;
+  emotions: string[];
+  diary_sections: DiarySectionsPayload;
   highlight_line: string | null;
   selfie_url: string | null;
   photo_url: string | null;
@@ -19,6 +34,7 @@ export interface BookEntryItem {
   audio_url: string | null;
   has_audio: boolean;
   audio_duration_sec: number | null;
+  is_favorite: number;
   is_closed: number;
   silent_paper: number;
   preview?: string;
@@ -28,6 +44,7 @@ export interface BookEntryItem {
   habits_completed_count: number;
   habits_total_count: number;
   completed_habit_names: string[];
+  habits_completed: CompletedHabitBadge[];
 }
 
 export interface OnThisDayMemory {
@@ -50,13 +67,46 @@ export interface SelfieVaultItem {
   sleep_hours: number | null;
 }
 
+export interface BucketListItem {
+  id: string;
+  title: string;
+  category: "travel" | "goal" | "experience" | "skill" | "personal";
+  emoji: string;
+  is_completed: number;
+  completed_date: string | null;
+  note: string | null;
+  photo_url: string | null;
+  sort_order: number;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface VoiceBoxItem {
+  id: string;
+  entry_date: string;
+  chapter_title: string | null;
+  mood: string | null;
+  day_score: number | null;
+  audio_url: string;
+  audio_duration_sec: number;
+  transcript_preview: string;
+  raw_content: string | null;
+  cleaned_content: string | null;
+  selfie_url: string | null;
+  is_favorite: number;
+}
+
 export const MOOD_STYLES: Record<
   string,
   { label: string; emoji: string; bg: string; dot: string }
 > = {
-  radiant: { label: "Radiant", emoji: "😄", bg: "#FBE29D", dot: "#FBE29D" },
-  calm: { label: "Calm", emoji: "😌", bg: "#C5E3D3", dot: "#C5E3D3" },
-  okay: { label: "Okay", emoji: "🙂", bg: "#DDD4EE", dot: "#DDD4EE" },
-  heavy: { label: "Heavy", emoji: "😔", bg: "#E5E0D8", dot: "#E5E0D8" },
-  stressed: { label: "Stressed", emoji: "😣", bg: "#F5C6C2", dot: "#F5C6C2" },
+  great: { label: "Great", emoji: "😄", bg: "#FEF3C7", dot: "#F5B82E" },
+  good: { label: "Good", emoji: "😊", bg: "#DCF5E0", dot: "#43A06F" },
+  okay: { label: "Okay", emoji: "🙂", bg: "#E0EEFC", dot: "#5496D8" },
+  low: { label: "Low", emoji: "😔", bg: "#ECE5FC", dot: "#8E7CC3" },
+  tough: { label: "Tough", emoji: "😣", bg: "#FCE2E2", dot: "#E0635A" },
+  radiant: { label: "Great", emoji: "😄", bg: "#FEF3C7", dot: "#F5B82E" },
+  calm: { label: "Good", emoji: "😌", bg: "#DCF5E0", dot: "#43A06F" },
+  heavy: { label: "Low", emoji: "😔", bg: "#ECE5FC", dot: "#8E7CC3" },
+  stressed: { label: "Tough", emoji: "😣", bg: "#FCE2E2", dot: "#E0635A" },
 };

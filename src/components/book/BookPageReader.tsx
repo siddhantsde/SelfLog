@@ -1,254 +1,440 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, PenLine, BookOpen, Maximize2 } from "lucide-react";
-import { BookEntryItem, MOOD_STYLES } from "@/components/book/types";
+import { motion } from "framer-motion";
+import {
+  Star,
+  Moon,
+  Smartphone,
+  Zap,
+  Heart,
+  Bookmark,
+  Play,
+  Pause,
+  ArrowRight,
+  PenLine,
+  Check,
+} from "lucide-react";
+import { BookEntryItem } from "./types";
+import {
+  BOOK_MOOD_META,
+  BOOK_SCORE_SPECTRUM,
+  EMOTION_LABELS,
+  ENERGY_LABELS,
+  MoodFaceSvg,
+  normalizeBookMood,
+} from "./MoodFaceSvg";
 import { formatDisplayDate } from "@/lib/date-utils";
-import { InlineAudioPlayer } from "@/components/today/InlineAudioPlayer";
+import { formatDurationSec } from "@/lib/audio-recorder";
+import { HabitIcon } from "@/lib/habit-icons";
+import { useAmbientAudio } from "@/components/providers/AmbientAudioProvider";
+import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 interface BookPageReaderProps {
-  dateKey: string;
+  selectedDate: string;
   entry: BookEntryItem | null;
-  onExpandPhoto?: (url: string, caption: string) => void;
+  onToggleFavorite: (dateKey: string) => void;
+  onOpenPhoto: (url: string, caption: string) => void;
 }
 
-function formatScreenTime(min: number): string {
+function formatScreenMin(min: number): string {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-export function BookPageReader({
-  dateKey,
-  entry,
-  onExpandPhoto,
-}: BookPageReaderProps) {
-  const [textMode, setTextMode] = useState<"cleaned" | "raw">("cleaned");
+function sanitizeRenderHtml(raw: string): string {
+  return raw
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "")
+    .replace(/on\w+="[^"]*"/gi, "");
+}
 
-  const displayDate = formatDisplayDate(dateKey);
+function isHtmlLike(str: string): boolean {
+  return /<[a-z][\s\S]*>/i.test(str);
+}
+
+export function BookPageReader({
+  selectedDate,
+  entry,
+  onToggleFavorite,
+  onOpenPhoto,
+}: BookPageReaderProps) {
+  const { pauseAudio } = useAmbientAudio();
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+
+  useEffect(() => {
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(entry?.audio_duration_sec ?? 0);
+  }, [selectedDate, entry?.audio_url, entry?.audio_duration_sec]);
+
+  const togglePlay = async () => {
+    const el = audioRef.current;
+    if (!el) return;
+    if (isPlaying) {
+      el.pause();
+      setIsPlaying(false);
+    } else {
+      pauseAudio();
+      try {
+        await el.play();
+        setIsPlaying(true);
+      } catch {
+        setIsPlaying(false);
+      }
+    }
+  };
+
+  const displayDate = formatDisplayDate(selectedDate);
+  const isFav = entry?.is_favorite === 1;
 
   if (!entry) {
     return (
-      <section className="relative rounded-[14px] zine-border zine-shadow bg-card-surface p-6 pt-7 flex flex-col items-center text-center gap-3 mt-2">
+      <div className="relative rounded-[16px] bg-card-surface zine-border zine-shadow p-6 sm:p-7 flex flex-col items-center text-center gap-4">
+        {/* Washi Tape */}
         <div
-          className="washi-tape w-20 h-4 mx-auto -mt-10 mb-0 -rotate-[1deg]"
           aria-hidden="true"
+          className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-24 h-5 rounded-[3px] bg-washi-bg border border-[#232721]/20 -rotate-1 pointer-events-none"
         />
-        <div className="w-10 h-10 rounded-full zine-border bg-rail-mint text-ink flex items-center justify-center">
-          <BookOpen className="w-4 h-4" />
+
+        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink pt-1">
+          {displayDate}
+        </span>
+
+        <div className="w-12 h-12 rounded-full bg-rail-mint zine-border flex items-center justify-center">
+          <PenLine className="w-5 h-5 text-[#2D533E] dark:text-[#A8C98E]" />
         </div>
+
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
-            {displayDate}
-          </span>
-          <h3 className="font-headline text-[21px] leading-[26px] font-bold">
-            Nothing written on this day yet
+          <h3 className="font-headline text-[20px] font-bold text-ink">
+            Nothing saved for this day yet
           </h3>
-          <p className="text-[13px] text-muted-ink">
-            Your Field Notebook stays calm and guilt-free—add a memory anytime.
+          <p className="text-[13px] text-muted-ink max-w-xs">
+            Want to capture a thought, mood, or photo from {displayDate}?
           </p>
         </div>
+
         <Link
-          href={`/journal?date=${dateKey}`}
-          className="mt-1 inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-4 py-2 text-[12px] font-bold hover:opacity-95"
+          href={`/journal?date=${encodeURIComponent(selectedDate)}`}
+          className="inline-flex items-center gap-2 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm px-5 py-2.5 text-[13px] font-bold hover:opacity-95"
         >
-          <span>Write a memory for this day</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <span>Write for This Day</span>
+          <ArrowRight className="w-4 h-4" />
         </Link>
-      </section>
+      </div>
     );
   }
 
-  const moodInfo = entry.mood ? MOOD_STYLES[entry.mood] : null;
-  const hasBothVersions = Boolean(
-    entry.cleaned_content?.trim() && entry.raw_content?.trim()
-  );
-  const bodyText =
-    hasBothVersions && textMode === "raw"
-      ? entry.raw_content
-      : entry.cleaned_content || entry.raw_content;
+  const canonMood = normalizeBookMood(entry.mood);
+  const moodMeta = canonMood ? BOOK_MOOD_META[canonMood] : null;
+  const scoreSpec =
+    entry.day_score && BOOK_SCORE_SPECTRUM[entry.day_score]
+      ? BOOK_SCORE_SPECTRUM[entry.day_score]
+      : null;
+  const energyMeta = entry.energy_level
+    ? ENERGY_LABELS[entry.energy_level]
+    : null;
 
-  const hasVitals =
-    entry.day_score !== null ||
-    entry.sleep_hours !== null ||
-    entry.screen_time_min !== null;
+  const diaryBody = (entry.cleaned_content || entry.raw_content || "").trim();
+  const gratefulItems = (entry.diary_sections?.grateful ?? []).filter(
+    (g) => g && g.trim().length > 0
+  );
+  const winText = entry.diary_sections?.win?.trim() || "";
+  const memoriesText = entry.diary_sections?.memories_today?.trim() || "";
+
+  const allPhotos: Array<{ url: string; caption: string }> = [];
+  if (entry.selfie_url) {
+    allPhotos.push({ url: entry.selfie_url, caption: `Selfie · ${displayDate}` });
+  }
+  for (const p of entry.photos ?? []) {
+    allPhotos.push({ url: p.url, caption: p.caption || displayDate });
+  }
 
   return (
-    <article className="relative w-full rounded-[14px] bg-card-surface zine-border zine-shadow p-6 pt-7 flex flex-col gap-4 mt-2">
-      {/* Translucent Yellow Washi Tape Strip at Top Center */}
+    <motion.article
+      key={selectedDate}
+      initial={{ opacity: 0.5, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: SILKY_EASE }}
+      className="relative rounded-[16px] bg-card-surface zine-border zine-shadow p-5 sm:p-6 flex flex-col gap-4"
+    >
+      {/* Translucent Yellow Washi Tape */}
       <div
-        className="washi-tape w-24 h-4 mx-auto -mt-10 mb-0 -rotate-[1deg]"
         aria-hidden="true"
+        className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-24 h-5 rounded-[3px] bg-washi-bg border border-[#232721]/20 -rotate-1 pointer-events-none"
       />
 
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink tabular-nums">
+      {/* Header Row: Date + Favorite Star */}
+      <div className="flex items-start justify-between gap-2 pt-1">
+        <div className="flex flex-col gap-1 min-w-0">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
             {displayDate}
           </span>
-          <h3 className="font-headline text-[22px] leading-[28px] font-bold text-ink">
-            {entry.chapter_title || displayDate}
-          </h3>
+          {entry.chapter_title && (
+            <h2 className="font-headline text-[22px] sm:text-[24px] leading-tight font-bold text-ink">
+              {entry.chapter_title}
+            </h2>
+          )}
         </div>
-        {moodInfo && (
-          <span className="rounded-full bg-sage text-on-sage zine-border px-2.5 py-0.5 text-[11px] font-bold">
-            {moodInfo.emoji} {moodInfo.label}
-          </span>
-        )}
+
+        <motion.button
+          whileTap={{ scale: 0.85 }}
+          animate={isFav ? { scale: [1, 1.2, 1] } : { scale: 1 }}
+          transition={{ duration: 0.2, ease: SILKY_EASE }}
+          type="button"
+          onClick={() => onToggleFavorite(selectedDate)}
+          aria-pressed={isFav}
+          aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
+          className={`w-9 h-9 rounded-full zine-border flex items-center justify-center shrink-0 transition-colors ${
+            isFav
+              ? "bg-[#F4CE65] text-[#232721] zine-shadow-sm"
+              : "bg-paper-bg text-muted-ink hover:text-ink"
+          }`}
+        >
+          <Star className={`w-4 h-4 ${isFav ? "fill-current" : ""}`} />
+        </motion.button>
       </div>
 
-      {/* Compact Vital Pills */}
-      {hasVitals && (
-        <div className="flex flex-wrap gap-1.5">
-          {entry.day_score !== null && entry.day_score !== undefined && (
-            <span className="rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold text-ink tabular-nums">
-              {entry.day_score} Score
-            </span>
-          )}
-          {entry.sleep_hours !== null && entry.sleep_hours !== undefined && (
-            <span className="rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold text-ink tabular-nums">
-              {entry.sleep_hours}h Sleep
-            </span>
-          )}
-          {entry.screen_time_min !== null &&
-            entry.screen_time_min !== undefined && (
-              <span className="rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold text-ink tabular-nums">
-                {formatScreenTime(entry.screen_time_min)} Screen
-              </span>
-            )}
-        </div>
-      )}
-
-      {/* Tilted Daily Selfie Polaroid + Photo Strip */}
-      {(entry.selfie_url || entry.photos.length > 0) && (
-        <div className="flex items-center gap-3 pt-1">
-          {entry.selfie_url && (
-            <button
-              type="button"
-              onClick={() =>
-                onExpandPhoto?.(
-                  entry.selfie_url!,
-                  `Daily Selfie · ${displayDate}`
-                )
-              }
-              className="w-24 shrink-0 bg-card-surface zine-border p-1 pb-2 rounded-[6px] -rotate-[2deg] zine-shadow-sm hover:rotate-0 transition-transform"
-              aria-label="View daily selfie"
-            >
-              <img
-                src={entry.selfie_url}
-                alt={`Daily selfie ${displayDate}`}
-                className="w-full aspect-square object-cover rounded-[4px]"
-              />
-              <span className="block font-handwritten text-[14px] leading-tight font-semibold text-handwritten-ink text-center mt-1">
-                Selfie
-              </span>
-            </button>
-          )}
-          {entry.photos.length > 0 && (
-            <div className="grid grid-cols-2 gap-2 flex-1">
-              {entry.photos.map((p) => (
-                <button
-                  key={p.key}
-                  type="button"
-                  onClick={() =>
-                    onExpandPhoto?.(p.url, p.caption || displayDate)
-                  }
-                  className="relative group bg-card-surface zine-border p-1 rounded-[6px] overflow-hidden"
-                  aria-label={p.caption || "View photo memory"}
-                >
-                  <img
-                    src={p.url}
-                    alt={p.caption || displayDate}
-                    className="w-full aspect-square object-cover rounded-[4px]"
-                  />
-                  <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/55 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <Maximize2 className="w-3 h-3" />
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {hasBothVersions && (
-        <div className="flex items-center">
-          <div className="inline-grid grid-cols-2 rounded-full zine-border bg-paper-bg p-0.5 gap-0.5">
-            <button
-              type="button"
-              onClick={() => setTextMode("cleaned")}
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                textMode === "cleaned"
-                  ? "bg-marigold text-on-marigold zine-border"
-                  : "text-muted-ink"
-              }`}
-            >
-              Cleaned
-            </button>
-            <button
-              type="button"
-              onClick={() => setTextMode("raw")}
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                textMode === "raw"
-                  ? "bg-marigold text-on-marigold zine-border"
-                  : "text-muted-ink"
-              }`}
-            >
-              Raw
-            </button>
-          </div>
-        </div>
-      )}
-
-      {bodyText && (
-        <p className="text-[14px] leading-[22px] whitespace-pre-wrap text-ink">
-          {bodyText}
-        </p>
-      )}
-
-      {entry.highlight_line && (
-        <div className="py-2 border-y border-paper-grid flex items-center gap-2">
-          <PenLine className="w-3.5 h-3.5 text-handwritten-ink shrink-0" />
-          <p className="font-handwritten text-[18px] leading-[22px] font-semibold text-handwritten-ink">
-            &ldquo;{entry.highlight_line}&rdquo;
-          </p>
-        </div>
-      )}
-
-      {/* Completed Sage Habit Tags */}
-      {entry.completed_habit_names.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {entry.completed_habit_names.map((hName) => (
+      {/* Vitals & Feelings Strip */}
+      {(moodMeta ||
+        scoreSpec ||
+        entry.sleep_hours !== null ||
+        entry.screen_time_min !== null ||
+        energyMeta ||
+        (entry.emotions && entry.emotions.length > 0)) && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {moodMeta && canonMood && (
             <span
-              key={hName}
-              className="inline-flex items-center gap-1 rounded-full bg-sage text-on-sage zine-border px-2.5 py-0.5 text-[11px] font-bold"
+              style={{ backgroundColor: moodMeta.bg }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#232721]/35 px-2.5 py-1 text-[11.5px] font-bold text-[#232721]"
             >
-              <Check className="w-3 h-3" strokeWidth={2.5} />
-              {hName}
+              <MoodFaceSvg mood={canonMood} className="w-4 h-4" />
+              <span>{moodMeta.label}</span>
+            </span>
+          )}
+
+          {entry.day_score && scoreSpec && (
+            <span
+              style={{ backgroundColor: scoreSpec.tint, color: scoreSpec.text }}
+              className="inline-flex items-center gap-1 rounded-full border border-[#232721]/35 px-2.5 py-1 text-[11.5px] font-bold tabular-nums"
+            >
+              {entry.day_score}/10
+            </span>
+          )}
+
+          {entry.sleep_hours !== null && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-rail-sky border border-[#232721]/30 px-2.5 py-1 text-[11.5px] font-bold text-ink tabular-nums">
+              <Moon className="w-3 h-3 text-[#4A6CF7]" />
+              {entry.sleep_hours}h sleep
+            </span>
+          )}
+
+          {entry.screen_time_min !== null && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-paper-bg border border-[#232721]/30 px-2.5 py-1 text-[11.5px] font-bold text-ink tabular-nums">
+              <Smartphone className="w-3 h-3 text-[#8E54D1]" />
+              {formatScreenMin(entry.screen_time_min)}
+            </span>
+          )}
+
+          {energyMeta && (
+            <span
+              style={{ backgroundColor: energyMeta.tint }}
+              className="inline-flex items-center gap-1 rounded-full border border-[#232721]/30 px-2.5 py-1 text-[11.5px] font-bold text-[#232721]"
+            >
+              <Zap className="w-3 h-3 text-[#D97706]" />
+              {energyMeta.label}
+            </span>
+          )}
+
+          {entry.emotions?.map((em) => {
+            const meta = EMOTION_LABELS[em];
+            return (
+              <span
+                key={em}
+                style={{ backgroundColor: meta?.tint ?? "#F7F6EE" }}
+                className="inline-flex items-center rounded-full border border-[#232721]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#232721]"
+              >
+                {meta?.label ?? em}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Completed Habits Row */}
+      {entry.habits_completed && entry.habits_completed.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {entry.habits_completed.map((h, i) => (
+            <span
+              key={`${h.name}-${i}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-rail-mint border border-[#232721]/30 px-2.5 py-0.5 text-[11px] font-bold text-ink"
+            >
+              <Check className="w-3 h-3 text-[#2D533E] dark:text-[#A8C98E]" />
+              <HabitIcon value={h.emoji} className="w-3 h-3" />
+              <span>{h.name}</span>
             </span>
           ))}
         </div>
       )}
 
+      {/* Playable Inline Voice Player (Pauses Desk Sounds automatically) */}
       {entry.audio_url && (
-        <InlineAudioPlayer
-          audioUrl={entry.audio_url}
-          durationSec={entry.audio_duration_sec}
-          isClosed={true}
-          onDelete={() => {}}
-        />
+        <div className="rounded-full bg-rail-blush zine-border px-3.5 py-2 flex items-center gap-3">
+          <audio
+            ref={audioRef}
+            src={entry.audio_url}
+            preload="metadata"
+            onLoadedMetadata={(e) => {
+              const d = e.currentTarget.duration;
+              if (Number.isFinite(d) && d > 0) setDuration(Math.round(d));
+            }}
+            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+            onEnded={() => {
+              setIsPlaying(false);
+              setCurrentTime(0);
+            }}
+          />
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
+            className="w-8 h-8 rounded-full zine-border bg-card-surface text-ink flex items-center justify-center shrink-0 hover:opacity-85"
+          >
+            {isPlaying ? (
+              <Pause className="w-3.5 h-3.5 fill-current" />
+            ) : (
+              <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+            )}
+          </button>
+
+          <div className="flex-1 relative h-2 rounded-full bg-paper-grid overflow-hidden">
+            <div
+              className="h-full rounded-full bg-forest transition-all"
+              style={{
+                width: `${
+                  duration > 0
+                    ? Math.min(100, (currentTime / duration) * 100)
+                    : 0
+                }%`,
+              }}
+            />
+            <input
+              type="range"
+              min={0}
+              max={Math.max(1, duration)}
+              step={0.1}
+              value={currentTime}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                setCurrentTime(next);
+                if (audioRef.current) audioRef.current.currentTime = next;
+              }}
+              aria-label="Seek voice recording"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            />
+          </div>
+
+          <span className="text-[11.5px] font-bold tabular-nums text-ink shrink-0">
+            {isPlaying
+              ? formatDurationSec(currentTime)
+              : formatDurationSec(duration)}
+          </span>
+        </div>
       )}
 
-      <footer className="pt-2 border-t border-paper-grid flex justify-end">
+      {/* Photos & Selfie Collage */}
+      {allPhotos.length > 0 && (
+        <div className="grid grid-cols-3 gap-2">
+          {allPhotos.map((p, idx) => (
+            <button
+              key={`${p.url}-${idx}`}
+              type="button"
+              onClick={() => onOpenPhoto(p.url, p.caption)}
+              className="aspect-square rounded-[10px] zine-border overflow-hidden bg-paper-bg group"
+            >
+              <img
+                src={p.url}
+                alt={p.caption}
+                loading="lazy"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Properly Formatted Rich-Text Diary Content */}
+      {diaryBody && (
+        <div className="pt-1 border-t border-paper-grid">
+          {isHtmlLike(diaryBody) ? (
+            <div
+              className="diary-read-prose text-[13.5px] leading-[22px] text-ink"
+              dangerouslySetInnerHTML={{ __html: sanitizeRenderHtml(diaryBody) }}
+            />
+          ) : (
+            <p className="text-[13.5px] leading-[22px] text-ink whitespace-pre-wrap">
+              {diaryBody}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Offline Diary Sections: Grateful For, Today's Win, Memories from Today */}
+      {(gratefulItems.length > 0 || winText || memoriesText) && (
+        <div className="flex flex-col gap-2.5 pt-2 border-t border-paper-grid">
+          {gratefulItems.length > 0 && (
+            <div className="rounded-[10px] bg-paper-bg/85 border border-paper-grid p-3 flex flex-col gap-1">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink">
+                <Heart className="w-3 h-3 text-[#D94D7A]" />
+                I&apos;m Grateful For
+              </span>
+              <ol className="list-decimal pl-4 text-[12.5px] leading-[20px] text-ink space-y-0.5">
+                {gratefulItems.map((g, i) => (
+                  <li key={i}>{g}</li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          {winText && (
+            <div className="rounded-[10px] bg-rail-butter/45 border border-paper-grid p-3 flex flex-col gap-1">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink">
+                <Star className="w-3 h-3 text-[#D99B16]" />
+                Today&apos;s Win
+              </span>
+              <p className="text-[12.5px] leading-[19px] text-ink">{winText}</p>
+            </div>
+          )}
+
+          {memoriesText && (
+            <div className="rounded-[10px] bg-rail-blush/45 border border-paper-grid p-3 flex flex-col gap-1">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink">
+                <Bookmark className="w-3 h-3 text-[#EA6B3D]" />
+                Memories from Today
+              </span>
+              <p className="text-[12.5px] leading-[19px] text-ink">
+                {memoriesText}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Footer CTA */}
+      <div className="pt-2 flex justify-end">
         <Link
-          href={`/journal?date=${entry.entry_date}`}
-          className="inline-flex items-center gap-1.5 rounded-full bg-forest text-on-forest zine-border px-4 py-1.5 zine-shadow-sm text-[12px] font-bold active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+          href={`/journal?date=${encodeURIComponent(selectedDate)}`}
+          className="inline-flex items-center gap-1.5 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm px-4 py-2 text-[12px] font-bold hover:opacity-95"
         >
           <span>Edit in Journal</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
-      </footer>
-    </article>
+      </div>
+    </motion.article>
   );
 }

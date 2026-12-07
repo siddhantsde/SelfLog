@@ -76,7 +76,7 @@ const DEFAULT_SETTINGS: CloudSettings = {
   has_pin: false,
   journal_setup_done: 0,
   journal_modules_json:
-    '["mood","day_score","sleep","screen_time","emotions","selfie","photos","voice","story","habits"]',
+    '["mood","day_score","sleep","screen_time","energy","emotions","selfie","photos","voice","story","habits"]',
   streak_freezes_available: 1,
 };
 

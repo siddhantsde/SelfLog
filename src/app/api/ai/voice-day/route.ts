@@ -164,6 +164,15 @@ export async function POST(request: Request) {
     );
     await logAiUsage(db, session.user.id, "voice_transcribe");
 
+    if (!extracted.transcript || extracted.transcript.trim().length < 2) {
+      return NextResponse.json({
+        ok: true,
+        empty_speech: true,
+        audio_url: `/api/media/${key}`,
+        filled_fields: [],
+      });
+    }
+
     const filledFields: string[] = [];
     const currentRaw = existing?.rawContent?.trim() || "";
     const storyChunk = extracted.story_summary || extracted.transcript;
@@ -213,6 +222,11 @@ export async function POST(request: Request) {
       extracted.screen_time_min !== null
     ) {
       filledFields.push("screen_time");
+    }
+
+    const nextEnergy = existing?.energyLevel || extracted.energy_level;
+    if (!existing?.energyLevel && extracted.energy_level) {
+      filledFields.push("energy");
     }
 
     let existingEmotions: string[] = [];
@@ -297,6 +311,7 @@ export async function POST(request: Request) {
         dayScore: nextScore,
         sleepHours: nextSleep,
         screenTimeMin: nextScreen,
+        energyLevel: nextEnergy,
         emotionsJson: JSON.stringify(nextEmotions),
         diarySectionsJson: nextDiarySectionsJson,
         updatedAt: Date.now(),

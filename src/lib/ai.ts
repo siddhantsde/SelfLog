@@ -433,6 +433,7 @@ export interface VoiceDayResult {
   day_score: number | null;
   sleep_hours: number | null;
   screen_time_min: number | null;
+  energy_level: "drained" | "low" | "steady" | "high" | "charged" | null;
   emotions: string[];
   diary_win: string | null;
   diary_grateful: string[];
@@ -441,6 +442,13 @@ export interface VoiceDayResult {
   story_summary: string | null;
 }
 
+const VALID_ENERGY_LEVELS = new Set([
+  "drained",
+  "low",
+  "steady",
+  "high",
+  "charged",
+]);
 const VALID_EMOTIONS = new Set([
   "happy",
   "calm",
@@ -496,6 +504,7 @@ Return ONLY valid JSON with this exact shape:
   "day_score": integer 1 to 10 if user rated their day, else null,
   "sleep_hours": number (e.g., 7.5) if user mentioned sleep hours, else null,
   "screen_time_min": integer total minutes (e.g., 195 for 3h 15m) if user mentioned screen time, else null,
+  "energy_level": "one of drained | low | steady | high | charged, or null if not implied",
   "emotions": ["zero or more from: happy, calm, grateful, excited, focused, proud, tired, anxious, stressed, annoyed, sad, lonely"],
   "diary_win": "short 1-line win if the user mentioned anything they accomplished, finished, handled well, or felt proud of, else null",
   "diary_grateful": ["up to 3 short gratitude items if the user mentioned anything they appreciated, enjoyed, or felt thankful for, else []"],
@@ -506,6 +515,7 @@ Return ONLY valid JSON with this exact shape:
 
 Rules:
 - NEVER invent numbers, habits, or facts that were not spoken.
+- If the audio is silent, unintelligible, background noise only, or contains no real speech, return "transcript": "", "story_summary": "", "chapter_title": null, and all other fields null or []. NEVER write robotic filler sentences like "Today's journal entry was left blank".
 - If a metric was not mentioned, return null.
 - Only include habit names that match the provided active habits list.`,
     },
@@ -545,6 +555,10 @@ Rules:
     day_score: dayScore,
     sleep_hours: sleepHours,
     screen_time_min: screenTimeMin,
+    energy_level:
+      parsed.energy_level && VALID_ENERGY_LEVELS.has(parsed.energy_level)
+        ? parsed.energy_level
+        : null,
     emotions: Array.isArray(parsed.emotions)
       ? parsed.emotions.filter((e) => typeof e === "string" && VALID_EMOTIONS.has(e))
       : [],

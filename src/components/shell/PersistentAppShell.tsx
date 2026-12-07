@@ -13,7 +13,7 @@ import { motion } from "framer-motion";
 import {
   Home,
   PenLine,
-  CalendarDays,
+  CalendarHeart,
   BarChart3,
   Settings,
   Sun,
@@ -60,9 +60,9 @@ const NAV_ITEMS = [
   { id: "journal" as const, label: "Journal", href: "/journal", icon: PenLine },
   {
     id: "calendar" as const,
-    label: "Calendar",
+    label: "Memories",
     href: "/calendar",
-    icon: CalendarDays,
+    icon: CalendarHeart,
   },
   {
     id: "analytics" as const,
@@ -362,8 +362,8 @@ export function PersistentAppShell({
                 />
               </div>
               {!isCollapsed && (
-                <span className="text-[11px] font-bold tracking-[0.02em] text-on-sage tabular-nums truncate">
-                  {streakInfo.streak}-day streak · {streakInfo.freezes} freeze
+                <span className="text-[11.5px] font-bold tracking-[0.01em] text-on-sage tabular-nums whitespace-nowrap">
+                  {streakInfo.streak}d streak · {streakInfo.freezes} freeze
                 </span>
               )}
               {isCollapsed && (

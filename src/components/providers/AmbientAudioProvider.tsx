@@ -31,6 +31,7 @@ interface AmbientAudioContextValue {
   sfxEnabled: boolean;
   selectSound: (id: DeskSoundId) => void;
   togglePlay: () => void;
+  pauseAudio: () => void;
   setVolume: (vol: number) => void;
   toggleMute: () => void;
   toggleSfx: () => void;
@@ -425,6 +426,13 @@ export function AmbientAudioProvider({
     }
   }, [isPlaying, isMuted, selectedSound, startEngine, stopEngine, volume]);
 
+  const pauseAudio = useCallback(() => {
+    if (isPlaying) {
+      stopEngine(250);
+      setIsPlaying(false);
+    }
+  }, [isPlaying, stopEngine]);
+
   const selectSound = useCallback(
     (id: DeskSoundId) => {
       setSelectedSound(id);
@@ -499,6 +507,7 @@ export function AmbientAudioProvider({
       sfxEnabled,
       selectSound,
       togglePlay,
+      pauseAudio,
       setVolume,
       toggleMute,
       toggleSfx,
@@ -513,6 +522,7 @@ export function AmbientAudioProvider({
       sfxEnabled,
       selectSound,
       togglePlay,
+      pauseAudio,
       setVolume,
       toggleMute,
       toggleSfx,

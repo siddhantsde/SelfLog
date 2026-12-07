@@ -61,11 +61,31 @@ export function HabitIcon({
   value: string | null | undefined;
   className?: string;
 }) {
-  const key = value ? LEGACY_EMOJI_TO_ICON[value] ?? value : "footprints";
-  const def = ICON_MAP.get(key);
-  if (def) {
-    const Icon = def.Icon;
-    return <Icon className={className} style={{ color: def.color }} />;
+  const trimmed = value?.trim() ?? "";
+  if (trimmed) {
+    const def = ICON_MAP.get(trimmed);
+    if (def) {
+      const Icon = def.Icon;
+      return <Icon className={className} style={{ color: def.color }} />;
+    }
+    // Render real emoji strings crisply centered at text-base
+    if (/[^\u0000-\u007F]/.test(trimmed)) {
+      return (
+        <span className="text-base leading-none select-none flex items-center justify-center">
+          {trimmed}
+        </span>
+      );
+    }
+    const legacyKey = LEGACY_EMOJI_TO_ICON[trimmed];
+    if (legacyKey && ICON_MAP.has(legacyKey)) {
+      const LegacyIcon = ICON_MAP.get(legacyKey)!.Icon;
+      return (
+        <LegacyIcon
+          className={className}
+          style={{ color: ICON_MAP.get(legacyKey)!.color }}
+        />
+      );
+    }
   }
   return <Sparkles className={className} style={{ color: "#D99B16" }} />;
 }

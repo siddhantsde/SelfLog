@@ -643,9 +643,9 @@ export function PhysicalDiaryBook({
                     </div>
                   )}
 
-                  {/* Rock-Solid Tiptap Formatting Toolbar + 3-Way Font Switcher (Always Visible & Editable in Both Modes) */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-card-surface/95 zine-border px-2 py-1.5">
-                    <div className="flex items-center gap-0.5 flex-wrap">
+                  {/* Sleek Single-Row Tiptap Formatting Toolbar + Compact Font Switcher */}
+                  <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 rounded-[8px] bg-paper-bg/65 dark:bg-[#25221D]/70 border-b border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)] px-2 py-1">
+                    <div className="flex items-center gap-0.5 flex-wrap sm:flex-nowrap">
                       {toolbarButtons.map((btn) => (
                         <button
                           key={btn.label}
@@ -655,7 +655,7 @@ export function PhysicalDiaryBook({
                           aria-pressed={btn.active}
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={btn.action}
-                          className={`w-7 h-7 rounded-[7px] flex items-center justify-center transition-colors ${
+                          className={`w-6 h-6 rounded-[6px] flex items-center justify-center transition-colors ${
                             btn.active
                               ? "bg-[#F4CE65] text-[#232721] border border-[#232721]"
                               : "text-ink hover:bg-rail-butter/70"
@@ -667,7 +667,7 @@ export function PhysicalDiaryBook({
 
                       <span
                         aria-hidden="true"
-                        className="w-[1px] h-4 bg-paper-grid mx-1"
+                        className="w-[1px] h-3.5 bg-paper-grid mx-0.5"
                       />
 
                       <button
@@ -677,7 +677,7 @@ export function PhysicalDiaryBook({
                         disabled={!editor?.can().undo()}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor?.chain().focus().undo().run()}
-                        className="w-7 h-7 rounded-[7px] flex items-center justify-center text-ink hover:bg-rail-butter/70 disabled:opacity-35"
+                        className="w-6 h-6 rounded-[6px] flex items-center justify-center text-ink hover:bg-rail-butter/70 disabled:opacity-35"
                       >
                         <Undo2 className="w-3.5 h-3.5" />
                       </button>
@@ -688,13 +688,13 @@ export function PhysicalDiaryBook({
                         disabled={!editor?.can().redo()}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => editor?.chain().focus().redo().run()}
-                        className="w-7 h-7 rounded-[7px] flex items-center justify-center text-ink hover:bg-rail-butter/70 disabled:opacity-35"
+                        className="w-6 h-6 rounded-[6px] flex items-center justify-center text-ink hover:bg-rail-butter/70 disabled:opacity-35"
                       >
                         <Redo2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    <div className="inline-flex items-center rounded-full bg-paper-bg zine-border p-0.5 gap-0.5">
+                    <div className="inline-flex items-center rounded-full bg-card-surface/80 border border-[#232721]/20 dark:border-[#3A4036] p-0.5 gap-0.5 shrink-0">
                       {FONT_OPTIONS.map((f) => {
                         const active = activeFontId === f.id;
                         return (
@@ -702,7 +702,7 @@ export function PhysicalDiaryBook({
                             key={f.id}
                             type="button"
                             onClick={() => handleSelectFont(f.id)}
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition-colors ${
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition-colors whitespace-nowrap ${
                               active
                                 ? "bg-marigold text-on-marigold border border-[#232721]"
                                 : "text-muted-ink hover:text-ink"

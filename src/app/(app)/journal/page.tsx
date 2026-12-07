@@ -86,6 +86,7 @@ const FIELD_LABELS: Record<string, string> = {
   day_score: "Day Score",
   sleep: "Sleep",
   screen_time: "Screen Time",
+  energy: "Energy Level",
   emotions: "Emotions",
   habits: "Habits",
   story: "Story",
@@ -169,6 +170,7 @@ export default function JournalPage() {
   const [dayScore, setDayScore] = useState<number | null>(null);
   const [sleepHours, setSleepHours] = useState<number | null>(null);
   const [screenTimeMin, setScreenTimeMin] = useState<number | null>(null);
+  const [energyLevel, setEnergyLevel] = useState<string | null>(null);
   const [emotions, setEmotions] = useState<string[]>([]);
   const [selfieUrl, setSelfieUrl] = useState<string | null>(null);
   const [photos, setPhotos] = useState<PhotoMemoryItem[]>([]);
@@ -260,6 +262,7 @@ export default function JournalPage() {
     setDayScore(e?.day_score ?? null);
     setSleepHours(e?.sleep_hours ?? null);
     setScreenTimeMin(e?.screen_time_min ?? null);
+    setEnergyLevel(e?.energy_level ?? null);
     setEmotions(Array.isArray(e?.emotions) ? e.emotions : []);
     setSelfieUrl(e?.selfie_url ?? null);
     setPhotos(e?.photos ?? []);
@@ -337,6 +340,7 @@ export default function JournalPage() {
         day_score: number | null;
         sleep_hours: number | null;
         screen_time_min: number | null;
+        energy_level: string | null;
         emotions: string[];
       }>
     ) => {
@@ -362,6 +366,10 @@ export default function JournalPage() {
           overrides?.screen_time_min !== undefined
             ? overrides.screen_time_min
             : screenTimeMin,
+        energy_level:
+          overrides?.energy_level !== undefined
+            ? overrides.energy_level
+            : energyLevel,
         emotions:
           overrides?.emotions !== undefined ? overrides.emotions : emotions,
       };
@@ -400,6 +408,7 @@ export default function JournalPage() {
       dayScore,
       sleepHours,
       screenTimeMin,
+      energyLevel,
       emotions,
       showBadges,
       showError,
@@ -483,6 +492,7 @@ export default function JournalPage() {
       });
       const data = (await res.json()) as {
         audio_url?: string;
+        empty_speech?: boolean;
         silent_paper?: boolean;
         ai_skipped_reason?: string;
         filled_fields?: string[];
@@ -496,7 +506,9 @@ export default function JournalPage() {
         setAudioDurationSec(durationSec);
       }
 
-      if (data.silent_paper && data.ai_skipped_reason) {
+      if (data.empty_speech) {
+        showError("Couldn't hear anything — try speaking a little closer.");
+      } else if (data.silent_paper && data.ai_skipped_reason) {
         showError(data.ai_skipped_reason);
       } else if (data.filled_fields && data.filled_fields.length > 0) {
         const labels = data.filled_fields
@@ -740,7 +752,7 @@ export default function JournalPage() {
       : "";
 
   const weekStrip = (
-    <div className="flex items-center gap-1.5 sm:gap-2">
+    <div className="w-full flex items-center gap-1.5 sm:gap-2.5">
       <motion.button
         whileTap={{ scale: 0.92 }}
         type="button"
@@ -749,59 +761,56 @@ export default function JournalPage() {
           handleSelectDate(addDaysToDateKey(selectedDate, -7));
         }}
         aria-label="Previous week"
-        className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:opacity-80 shrink-0"
+        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:bg-rail-butter/60 transition-colors shrink-0"
       >
         <ChevronLeft className="w-4 h-4" />
       </motion.button>
 
-      <div className="relative overflow-hidden flex-1 sm:flex-initial">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.nav
-            key={weekDays[0]?.dateKey ?? "week"}
-            initial={{ opacity: 0, x: weekDirection * 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -weekDirection * 24 }}
-            transition={{ duration: 0.2, ease: SILKY_EASE }}
-            aria-label="Week calendar"
-            className="grid grid-cols-7 gap-1 sm:gap-1.5"
-          >
-            {weekDays.map((day) => {
-              const isSelected = day.dateKey === selectedDate;
-              const hasEntry = savedDates.includes(day.dateKey);
-              return (
-                <motion.button
-                  key={day.dateKey}
-                  whileTap={{ scale: 0.95 }}
-                  type="button"
-                  onClick={() => handleSelectDate(day.dateKey)}
-                  aria-pressed={isSelected}
-                  className={`sm:w-[54px] rounded-[10px] zine-border zine-shadow-sm py-1.5 px-1 flex flex-col items-center gap-0.5 transition-colors ${
-                    isSelected
-                      ? "bg-sage text-on-sage"
-                      : "bg-card-surface text-ink hover:bg-paper-bg"
+      <div className="flex-1 min-w-0 overflow-hidden p-1 -m-1">
+        <motion.nav
+          key={weekDays[0]?.dateKey ?? "week"}
+          initial={{ opacity: 0.35, x: weekDirection * 22 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.2, ease: SILKY_EASE }}
+          aria-label="Week calendar"
+          className="grid grid-cols-7 gap-1.5 sm:gap-2.5 w-full"
+        >
+          {weekDays.map((day) => {
+            const isSelected = day.dateKey === selectedDate;
+            const hasEntry = savedDates.includes(day.dateKey);
+            return (
+              <motion.button
+                key={day.dateKey}
+                whileTap={{ scale: 0.96 }}
+                type="button"
+                onClick={() => handleSelectDate(day.dateKey)}
+                aria-pressed={isSelected}
+                className={`w-full rounded-[10px] zine-border zine-shadow-sm py-1.5 sm:py-2 px-1 flex flex-col items-center gap-0.5 transition-colors ${
+                  isSelected
+                    ? "bg-sage text-on-sage"
+                    : "bg-card-surface text-ink hover:bg-paper-bg"
+                }`}
+              >
+                <span
+                  className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.04em] ${
+                    isSelected ? "text-on-sage" : "text-muted-ink"
                   }`}
                 >
-                  <span
-                    className={`text-[10px] font-bold uppercase tracking-[0.04em] ${
-                      isSelected ? "text-on-sage" : "text-muted-ink"
-                    }`}
-                  >
-                    {day.weekday.slice(0, 3)}
-                  </span>
-                  <span className="font-headline text-[18px] leading-[22px] font-bold tabular-nums">
-                    {day.dayNum}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                      hasEntry ? "bg-ink" : "bg-transparent"
-                    }`}
-                  />
-                </motion.button>
-              );
-            })}
-          </motion.nav>
-        </AnimatePresence>
+                  {day.weekday.slice(0, 3)}
+                </span>
+                <span className="font-headline text-[17px] sm:text-[20px] leading-[22px] sm:leading-[24px] font-bold tabular-nums">
+                  {day.dayNum}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                    hasEntry ? "bg-ink" : "bg-transparent"
+                  }`}
+                />
+              </motion.button>
+            );
+          })}
+        </motion.nav>
       </div>
 
       <motion.button
@@ -812,7 +821,7 @@ export default function JournalPage() {
           handleSelectDate(addDaysToDateKey(selectedDate, 7));
         }}
         aria-label="Next week"
-        className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:opacity-80 shrink-0"
+        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:bg-rail-butter/60 transition-colors shrink-0"
       >
         <ChevronRight className="w-4 h-4" />
       </motion.button>
@@ -890,12 +899,15 @@ export default function JournalPage() {
         </div>
       )}
 
-      {/* Subtle 2px top shimmer bar when fetching uncached date */}
-      {isFetchingDate && (
-        <div className="mb-3 h-[2px] w-full overflow-hidden rounded-full bg-paper-grid">
-          <div className="h-full w-1/3 bg-forest animate-pulse rounded-full" />
-        </div>
-      )}
+      {/* Fixed-height 2px top shimmer slot (zero layout shift on date change) */}
+      <div
+        aria-hidden="true"
+        className={`mb-3 h-[2px] w-full overflow-hidden rounded-full transition-opacity duration-150 ${
+          isFetchingDate ? "bg-paper-grid opacity-100" : "bg-transparent opacity-0"
+        }`}
+      >
+        <div className="h-full w-1/3 bg-forest animate-pulse rounded-full" />
+      </div>
 
       <AchievementToast
         badges={unlockedToast}
@@ -1043,11 +1055,13 @@ export default function JournalPage() {
               showDayScore={hasModule("day_score")}
               showSleep={hasModule("sleep")}
               showScreenTime={hasModule("screen_time")}
+              showEnergy={hasModule("energy")}
               showEmotions={hasModule("emotions")}
               mood={mood}
               dayScore={dayScore}
               sleepHours={sleepHours}
               screenTimeMin={screenTimeMin}
+              energyLevel={energyLevel}
               emotions={emotions}
               highlightedFields={highlightedFields}
               onChangeMood={(next) => {
@@ -1065,6 +1079,10 @@ export default function JournalPage() {
               onCommitScreenTime={(next) => {
                 setScreenTimeMin(next);
                 persistJournal({ screen_time_min: next });
+              }}
+              onChangeEnergy={(next) => {
+                setEnergyLevel(next);
+                persistJournal({ energy_level: next });
               }}
               onToggleEmotion={(emotionId) => {
                 const next = emotions.includes(emotionId)
