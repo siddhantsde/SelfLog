@@ -16,19 +16,20 @@ import { PinLockShield } from "@/components/modals/PinLockShield";
 import { AmbientAudioProvider } from "@/components/providers/AmbientAudioProvider";
 import { useSession } from "@/lib/auth-client";
 
-export type ThemeMode = "auto" | "day" | "night";
+export type ThemeMode = "day" | "night";
 export type ResolvedTheme = "day" | "night";
 
 export interface CloudSettings {
   plan_tier: "free" | "pro";
   theme_mode: ThemeMode;
   night_start_hour: number;
-  global_silent_paper: number;
   timezone: string;
   has_pin: boolean;
   journal_setup_done: number;
   journal_modules_json: string;
   streak_freezes_available: number;
+  avatar_url?: string | null;
+  avatar_color?: string;
 }
 
 interface BeforeInstallPromptEvent extends Event {
@@ -46,7 +47,6 @@ interface AppContextValue {
     patch: Partial<{
       theme_mode: ThemeMode;
       night_start_hour: number;
-      global_silent_paper: number;
       timezone: string;
       journal_setup_done: number;
       journal_modules_json: string;
@@ -60,32 +60,26 @@ interface AppContextValue {
   isSettingsOpen: boolean;
   openSettings: () => void;
   closeSettings: () => void;
-  isBlurred: boolean;
-  toggleBlur: () => void;
-  setIsBlurred: (blurred: boolean) => void;
+  lockWithPin: () => void;
   canInstallPwa: boolean;
   promptInstallPwa: () => Promise<void>;
 }
 
 const DEFAULT_SETTINGS: CloudSettings = {
   plan_tier: "free",
-  theme_mode: "auto",
+  theme_mode: "day",
   night_start_hour: 19,
-  global_silent_paper: 0,
   timezone: "UTC",
   has_pin: false,
   journal_setup_done: 0,
   journal_modules_json:
     '["mood","day_score","sleep","screen_time","energy","emotions","selfie","photos","voice","story","habits"]',
   streak_freezes_available: 1,
+  avatar_url: null,
+  avatar_color: "#2D533E",
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
-
-function resolveAutoTheme(nightStartHour: number): ResolvedTheme {
-  const hour = new Date().getHours();
-  return hour >= nightStartHour || hour < 6 ? "night" : "day";
-}
 
 const PROTECTED_APP_PATHS = new Set([
   "/home",
@@ -97,6 +91,27 @@ const PROTECTED_APP_PATHS = new Set([
   "/insights",
 ]);
 
+function syncDocumentTheme(mode: ThemeMode) {
+  if (typeof document === "undefined") return;
+  const isDark = mode === "night";
+  const root = document.documentElement;
+  if (isDark) {
+    root.classList.add("dark");
+    root.style.colorScheme = "dark";
+  } else {
+    root.classList.remove("dark");
+    root.style.colorScheme = "light only";
+  }
+  const csMeta = document.querySelector<HTMLMetaElement>(
+    'meta[name="color-scheme"]'
+  );
+  if (csMeta) csMeta.content = isDark ? "dark" : "light only";
+  const tcMeta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]'
+  );
+  if (tcMeta) tcMeta.content = isDark ? "#121411" : "#F7F6EE";
+}
+
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { data: session } = useSession();
@@ -104,19 +119,20 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const [cloudSettings, setCloudSettings] =
     useState<CloudSettings>(DEFAULT_SETTINGS);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
-  const [themeMode, setThemeModeState] = useState<ThemeMode>("auto");
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("day");
+  const [themeMode, setThemeModeState] = useState<ThemeMode>("day");
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isBlurred, setIsBlurred] = useState(false);
+  const [isPinLocked, setIsPinLocked] = useState(false);
   const [authCallback, setAuthCallback] = useState<(() => void) | null>(null);
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("selflog-theme-mode");
-    if (saved === "auto" || saved === "day" || saved === "night") {
-      setThemeModeState(saved);
+    const saved = window.localStorage.getItem("selflog_theme");
+    if (saved === "dark") {
+      setThemeModeState("night");
+    } else {
+      setThemeModeState("day");
     }
   }, []);
 
@@ -128,13 +144,12 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       if (!res.ok) return;
       const data = (await res.json()) as CloudSettings;
       setCloudSettings(data);
-      if (
-        data.theme_mode === "auto" ||
-        data.theme_mode === "day" ||
-        data.theme_mode === "night"
-      ) {
+      if (data.theme_mode === "day" || data.theme_mode === "night") {
         setThemeModeState(data.theme_mode);
-        window.localStorage.setItem("selflog-theme-mode", data.theme_mode);
+        window.localStorage.setItem(
+          "selflog_theme",
+          data.theme_mode === "night" ? "dark" : "light"
+        );
       }
       setSettingsLoaded(true);
     } catch {
@@ -157,38 +172,13 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       PROTECTED_APP_PATHS.has(pathname) &&
       window.sessionStorage.getItem("selflog_pin_unlocked") !== "1"
     ) {
-      setIsBlurred(true);
+      setIsPinLocked(true);
     }
   }, [cloudSettings.has_pin, pathname]);
 
   useEffect(() => {
-    const nextResolved: ResolvedTheme =
-      themeMode === "auto"
-        ? resolveAutoTheme(cloudSettings.night_start_hour)
-        : themeMode;
-    setResolvedTheme(nextResolved);
-
-    const root = document.documentElement;
-    if (nextResolved === "night") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-  }, [themeMode, cloudSettings.night_start_hour]);
-
-  // Shift + L desktop shortcut for instant blur lock
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.shiftKey && e.key.toLowerCase() === "l") {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA") return;
-        e.preventDefault();
-        setIsBlurred((prev) => !prev);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+    syncDocumentTheme(themeMode);
+  }, [themeMode]);
 
   // PWA beforeinstallprompt listener
   useEffect(() => {
@@ -212,7 +202,6 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       patch: Partial<{
         theme_mode: ThemeMode;
         night_start_hour: number;
-        global_silent_paper: number;
         timezone: string;
         journal_setup_done: number;
         journal_modules_json: string;
@@ -221,7 +210,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       setCloudSettings((prev) => ({ ...prev, ...patch }));
       if (patch.theme_mode) {
         setThemeModeState(patch.theme_mode);
-        window.localStorage.setItem("selflog-theme-mode", patch.theme_mode);
+        window.localStorage.setItem(
+          "selflog_theme",
+          patch.theme_mode === "night" ? "dark" : "light"
+        );
       }
       if (!session?.user) return;
       try {
@@ -249,9 +241,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   );
 
   const cycleThemeMode = useCallback(() => {
-    const order: ThemeMode[] = ["auto", "day", "night"];
-    const next = order[(order.indexOf(themeMode) + 1) % order.length];
-    setThemeMode(next);
+    setThemeMode(themeMode === "day" ? "night" : "day");
   }, [themeMode, setThemeMode]);
 
   const openAuthModal = useCallback((onSuccess?: () => void) => {
@@ -266,12 +256,19 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   const openSettings = useCallback(() => setIsSettingsOpen(true), []);
   const closeSettings = useCallback(() => setIsSettingsOpen(false), []);
-  const toggleBlur = useCallback(() => setIsBlurred((prev) => !prev), []);
+  const lockWithPin = useCallback(() => {
+    if (cloudSettings.has_pin) {
+      window.sessionStorage.removeItem("selflog_pin_unlocked");
+      setIsPinLocked(true);
+    } else {
+      setIsSettingsOpen(true);
+    }
+  }, [cloudSettings.has_pin]);
 
   const value = useMemo<AppContextValue>(
     () => ({
       themeMode,
-      resolvedTheme,
+      resolvedTheme: themeMode,
       setThemeMode,
       cycleThemeMode,
       cloudSettings,
@@ -284,15 +281,12 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       isSettingsOpen,
       openSettings,
       closeSettings,
-      isBlurred,
-      toggleBlur,
-      setIsBlurred,
+      lockWithPin,
       canInstallPwa: Boolean(deferredPrompt),
       promptInstallPwa,
     }),
     [
       themeMode,
-      resolvedTheme,
       setThemeMode,
       cycleThemeMode,
       cloudSettings,
@@ -305,8 +299,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       isSettingsOpen,
       openSettings,
       closeSettings,
-      isBlurred,
-      toggleBlur,
+      lockWithPin,
       deferredPrompt,
       promptInstallPwa,
     ]
@@ -318,23 +311,13 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
     >
       <AppContext.Provider value={value}>
-        <AmbientAudioProvider>
-          <div
-            className={
-              isBlurred
-                ? "blur-xl select-none pointer-events-none transition-all duration-300"
-                : "transition-all duration-300"
-            }
-          >
-            {children}
-          </div>
-        </AmbientAudioProvider>
+        <AmbientAudioProvider>{children}</AmbientAudioProvider>
 
         <AnimatePresence>
-          {isBlurred && (
+          {isPinLocked && (
             <PinLockShield
               hasPin={cloudSettings.has_pin}
-              onUnlock={() => setIsBlurred(false)}
+              onUnlock={() => setIsPinLocked(false)}
             />
           )}
         </AnimatePresence>

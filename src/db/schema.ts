@@ -94,6 +94,11 @@ export const userSettings = sqliteTable("user_settings", {
     .notNull()
     .default(1),
   lastFreezeUsedDate: text("last_freeze_used_date"),
+  avatarR2Key: text("avatar_r2_key"),
+  avatarColor: text("avatar_color").notNull().default("#2D533E"),
+  birthday: text("birthday"),
+  focusGoalsJson: text("focus_goals_json").notNull().default("[]"),
+  journalingRhythm: text("journaling_rhythm").notNull().default("anytime"),
   createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
 });

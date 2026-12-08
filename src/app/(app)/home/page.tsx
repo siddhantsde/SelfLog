@@ -3,17 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  Mic,
-  PenLine,
-  ArrowRight,
-  Lock,
-  Sun,
-  Moon,
-  Sparkles,
-  Settings,
-  Flame,
-} from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
@@ -52,11 +42,9 @@ function getGreeting(): string {
 export default function HomePage() {
   const {
     themeMode,
-    resolvedTheme,
     cycleThemeMode,
     openAuthModal,
     openSettings,
-    toggleBlur,
   } = useAppContext();
   const { data: session, isPending: sessionPending } = useSession();
 
@@ -145,24 +133,14 @@ export default function HomePage() {
             <button
               type="button"
               onClick={cycleThemeMode}
-              aria-label="Toggle day or night mode"
+              aria-label="Toggle light or dark mode"
               className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
             >
-              {themeMode === "auto" ? (
-                <Sparkles className="w-4 h-4" />
-              ) : resolvedTheme === "day" ? (
-                <Sun className="w-4 h-4" />
+              {themeMode === "day" ? (
+                <SolarLinear.Sun className="w-4 h-4" />
               ) : (
-                <Moon className="w-4 h-4 text-marigold" />
+                <SolarDuotone.Moon className="w-4 h-4 text-marigold" />
               )}
-            </button>
-            <button
-              type="button"
-              onClick={toggleBlur}
-              aria-label="Instant blur lock"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
-            >
-              <Lock className="w-4 h-4" />
             </button>
             <button
               type="button"
@@ -170,7 +148,7 @@ export default function HomePage() {
               aria-label="Settings"
               className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
             >
-              <Settings className="w-4 h-4" />
+              <SolarLinear.Settings className="w-4 h-4" />
             </button>
           </div>
         </header>
@@ -178,7 +156,7 @@ export default function HomePage() {
         {!sessionPending && !session?.user ? (
           <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
             <div className="w-12 h-12 rounded-full zine-border bg-marigold text-on-marigold flex items-center justify-center">
-              <Lock className="w-5 h-5" />
+              <SolarDuotone.User className="w-5 h-5" />
             </div>
             <h2 className="font-headline text-[26px] leading-[32px] font-bold">
               Welcome to Selflog
@@ -225,7 +203,7 @@ export default function HomePage() {
                     {friendlyDateLabel}
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-sage text-on-sage zine-border px-3 py-1 text-[11px] font-bold tabular-nums">
-                    <Flame className="w-3.5 h-3.5 fill-marigold text-ink" />
+                    <SolarDuotone.Fire className="w-3.5 h-3.5 text-[#D97706]" />
                     <span>{lifetimeStats.current_streak}-day streak</span>
                   </span>
                 </div>
@@ -271,7 +249,7 @@ export default function HomePage() {
                 >
                   <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-marigold text-on-marigold zine-border shrink-0">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-marigold opacity-40" />
-                    <Mic className="relative w-4 h-4" />
+                    <SolarDuotone.Mic className="relative w-4 h-4" />
                   </span>
                   <div className="flex flex-col text-left">
                     <span className="text-[13px] font-bold leading-tight">
@@ -290,11 +268,11 @@ export default function HomePage() {
                   {data?.today_has_entry ? (
                     <>
                       <span>Open Today&apos;s Page</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <SolarLinear.ArrowRight className="w-3.5 h-3.5" />
                     </>
                   ) : (
                     <>
-                      <PenLine className="w-3.5 h-3.5" />
+                      <SolarLinear.Pen className="w-3.5 h-3.5" />
                       <span>Write Yourself</span>
                     </>
                   )}

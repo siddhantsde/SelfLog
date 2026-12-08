@@ -19,33 +19,12 @@ export type AiActionType =
 export async function checkAiAccess(
   db: DrizzleD1Database<typeof schema>,
   userId: string,
-  entrySilentPaper = 0
+  _entrySilentPaper = 0
 ): Promise<
   | { allowed: true }
-  | { allowed: false; reason: "silent_paper" | "rate_limit"; message: string }
+  | { allowed: false; reason: "rate_limit"; message: string }
 > {
-  if (entrySilentPaper === 1) {
-    return {
-      allowed: false,
-      reason: "silent_paper",
-      message: "Silent Paper is ON — AI paused for this page.",
-    };
-  }
-
-  const settings = await db
-    .select({ globalSilentPaper: userSettings.globalSilentPaper })
-    .from(userSettings)
-    .where(eq(userSettings.userId, userId))
-    .limit(1);
-
-  if (settings[0]?.globalSilentPaper === 1) {
-    return {
-      allowed: false,
-      reason: "silent_paper",
-      message: "Silent Paper is ON globally — AI is paused.",
-    };
-  }
-
+  void _entrySilentPaper;
   const today = new Date().toISOString().slice(0, 10);
   const usage = await db
     .select({ total: count() })

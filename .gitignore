@@ -19,3 +19,4 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 stitch-final/
+dark-mode.md

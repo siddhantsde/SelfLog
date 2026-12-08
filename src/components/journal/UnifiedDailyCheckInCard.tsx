@@ -3,25 +3,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Smile,
-  Star,
-  Moon,
-  Smartphone,
-  Zap,
-  Heart,
-  Sun,
-  Leaf,
-  Sparkles,
-  Target,
-  Award,
-  CloudMoon,
-  Wind,
-  Flame,
-  Droplet,
-  Stars,
   Minus,
   Plus,
 } from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 /* ------------------------------------------------------------------ */
@@ -310,18 +295,18 @@ const EMOTION_OPTIONS: Array<{
   tint: string;
   Icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
 }> = [
-  { id: "happy", label: "Happy", color: "#D99B16", tint: "#FEF5CC", Icon: Sun },
-  { id: "calm", label: "Calm", color: "#2D8A5B", tint: "#DFF5E8", Icon: Leaf },
-  { id: "grateful", label: "Grateful", color: "#D94D7A", tint: "#FCE4EC", Icon: Heart },
-  { id: "excited", label: "Excited", color: "#EA6B3D", tint: "#FFE8DE", Icon: Sparkles },
-  { id: "focused", label: "Focused", color: "#1A8A8A", tint: "#DDF4F4", Icon: Target },
-  { id: "proud", label: "Proud", color: "#C48A10", tint: "#FDF1D0", Icon: Award },
-  { id: "tired", label: "Tired", color: "#5269C9", tint: "#E5EAFC", Icon: CloudMoon },
-  { id: "anxious", label: "Anxious", color: "#C97D16", tint: "#FEF0D8", Icon: Wind },
-  { id: "stressed", label: "Stressed", color: "#D95F2B", tint: "#FFE5DA", Icon: Flame },
-  { id: "annoyed", label: "Annoyed", color: "#D94A4A", tint: "#FCE2E2", Icon: Zap },
-  { id: "sad", label: "Sad", color: "#3A7BD5", tint: "#E1EEFE", Icon: Droplet },
-  { id: "lonely", label: "Lonely", color: "#7B5EC4", tint: "#ECE5FC", Icon: Stars },
+  { id: "happy", label: "Happy", color: "#D99B16", tint: "#FEF5CC", Icon: SolarDuotone.Sun },
+  { id: "calm", label: "Calm", color: "#2D8A5B", tint: "#DFF5E8", Icon: SolarDuotone.CheckSquare },
+  { id: "grateful", label: "Grateful", color: "#D94D7A", tint: "#FCE4EC", Icon: SolarDuotone.Heart },
+  { id: "excited", label: "Excited", color: "#EA6B3D", tint: "#FFE8DE", Icon: SolarDuotone.Sparkles },
+  { id: "focused", label: "Focused", color: "#1A8A8A", tint: "#DDF4F4", Icon: SolarDuotone.Compass },
+  { id: "proud", label: "Proud", color: "#C48A10", tint: "#FDF1D0", Icon: SolarDuotone.Star },
+  { id: "tired", label: "Tired", color: "#5269C9", tint: "#E5EAFC", Icon: SolarDuotone.Moon },
+  { id: "anxious", label: "Anxious", color: "#C97D16", tint: "#FEF0D8", Icon: SolarLinear.Clock },
+  { id: "stressed", label: "Stressed", color: "#D95F2B", tint: "#FFE5DA", Icon: SolarDuotone.Fire },
+  { id: "annoyed", label: "Annoyed", color: "#D94A4A", tint: "#FCE2E2", Icon: SolarDuotone.Bolt },
+  { id: "sad", label: "Sad", color: "#3A7BD5", tint: "#E1EEFE", Icon: SolarDuotone.Bookmark },
+  { id: "lonely", label: "Lonely", color: "#7B5EC4", tint: "#ECE5FC", Icon: SolarDuotone.Brain },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -449,7 +434,7 @@ export function UnifiedDailyCheckInCard({
                 style={{ backgroundColor: "#FEF7D6" }}
                 className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
               >
-                <Smile className="w-4 h-4 text-[#D99B16]" />
+                <SolarDuotone.Smile className="w-4 h-4 text-[#D99B16]" />
               </span>
               <h2 className="text-[14px] font-bold text-ink">Daily Mood</h2>
             </div>
@@ -503,7 +488,7 @@ export function UnifiedDailyCheckInCard({
                 style={{ backgroundColor: "#E2F5EE" }}
                 className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
               >
-                <Star className="w-4 h-4 text-[#1E9B71]" />
+                <SolarDuotone.Star className="w-4 h-4 text-[#1E9B71]" />
               </span>
               <h2 className="text-[14px] font-bold text-ink">Day Score</h2>
             </div>
@@ -558,7 +543,7 @@ export function UnifiedDailyCheckInCard({
                 style={{ backgroundColor: "#E6ECFE" }}
                 className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
               >
-                <Moon className="w-4 h-4 text-[#5B7CFA]" />
+                <SolarDuotone.Moon className="w-4 h-4 text-[#5B7CFA]" />
               </span>
               <h2 className="text-[14px] font-bold text-ink whitespace-nowrap">
                 Sleep
@@ -646,7 +631,7 @@ export function UnifiedDailyCheckInCard({
                 style={{ backgroundColor: "#F1E8FC" }}
                 className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
               >
-                <Smartphone className="w-4 h-4 text-[#9B67D8]" />
+                <SolarDuotone.Smartphone className="w-4 h-4 text-[#9B67D8]" />
               </span>
               <h2 className="text-[14px] font-bold text-ink whitespace-nowrap">
                 Screen Time
@@ -732,7 +717,7 @@ export function UnifiedDailyCheckInCard({
                 style={{ backgroundColor: "#FEF3D6" }}
                 className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
               >
-                <Zap className="w-4 h-4 text-[#F59E0B]" />
+                <SolarDuotone.Bolt className="w-4 h-4 text-[#F59E0B]" />
               </span>
               <h2 className="text-[14px] font-bold text-ink">Energy Level</h2>
             </div>
@@ -778,7 +763,7 @@ export function UnifiedDailyCheckInCard({
                 style={{ backgroundColor: "#FCE8EE" }}
                 className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
               >
-                <Heart className="w-4 h-4 text-[#E86F88]" />
+                <SolarDuotone.Heart className="w-4 h-4 text-[#E86F88]" />
               </span>
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <h2 className="text-[14px] font-bold text-ink">Emotions</h2>

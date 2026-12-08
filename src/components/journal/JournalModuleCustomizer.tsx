@@ -2,22 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Camera,
-  Images,
-  Smile,
-  Star,
-  Moon,
-  Smartphone,
-  Zap,
-  Heart,
-  Mic,
-  PenLine,
-  CheckSquare,
-  Check,
-  ArrowRight,
-  Plus,
-} from "lucide-react";
+import { Check } from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import {
   ALL_MODULE_KEYS,
   JOURNAL_MODULES,
@@ -39,17 +25,17 @@ const MODULE_STYLE: Record<
     iconColor: string;
   }
 > = {
-  selfie: { Icon: Camera, badgeBg: "#FCE4EC", iconColor: "#E05A7A" },
-  photos: { Icon: Images, badgeBg: "#FFF0E0", iconColor: "#EA7C30" },
-  mood: { Icon: Smile, badgeBg: "#FEF7D6", iconColor: "#D99B16" },
-  day_score: { Icon: Star, badgeBg: "#E2F5EE", iconColor: "#1E9B71" },
-  sleep: { Icon: Moon, badgeBg: "#E6ECFE", iconColor: "#4A6CF7" },
-  screen_time: { Icon: Smartphone, badgeBg: "#F1E8FC", iconColor: "#8E54D1" },
-  energy: { Icon: Zap, badgeBg: "#FEF3D6", iconColor: "#D97706" },
-  emotions: { Icon: Heart, badgeBg: "#FCE8EE", iconColor: "#D94D7A" },
-  voice: { Icon: Mic, badgeBg: "#E3F2E8", iconColor: "#2D533E" },
-  story: { Icon: PenLine, badgeBg: "#F5ECE3", iconColor: "#8C5E3C" },
-  habits: { Icon: CheckSquare, badgeBg: "#E4F6EC", iconColor: "#2B9A66" },
+  selfie: { Icon: SolarDuotone.Camera, badgeBg: "#FCE4EC", iconColor: "#E05A7A" },
+  photos: { Icon: SolarDuotone.Gallery, badgeBg: "#FFF0E0", iconColor: "#EA7C30" },
+  mood: { Icon: SolarDuotone.Smile, badgeBg: "#FEF7D6", iconColor: "#D99B16" },
+  day_score: { Icon: SolarDuotone.Star, badgeBg: "#E2F5EE", iconColor: "#1E9B71" },
+  sleep: { Icon: SolarDuotone.Moon, badgeBg: "#E6ECFE", iconColor: "#4A6CF7" },
+  screen_time: { Icon: SolarDuotone.Smartphone, badgeBg: "#F1E8FC", iconColor: "#8E54D1" },
+  energy: { Icon: SolarDuotone.Bolt, badgeBg: "#FEF3D6", iconColor: "#D97706" },
+  emotions: { Icon: SolarDuotone.Heart, badgeBg: "#FCE8EE", iconColor: "#D94D7A" },
+  voice: { Icon: SolarDuotone.Mic, badgeBg: "#E3F2E8", iconColor: "#2D533E" },
+  story: { Icon: SolarDuotone.Journal, badgeBg: "#F5ECE3", iconColor: "#8C5E3C" },
+  habits: { Icon: SolarDuotone.CheckSquare, badgeBg: "#E4F6EC", iconColor: "#2B9A66" },
 };
 
 interface StarterHabitItem {
@@ -320,7 +306,7 @@ export function JournalModuleCustomizer({
                   onClick={() => setShowCustomHabitForm((v) => !v)}
                   className="inline-flex items-center gap-1 rounded-full bg-marigold text-on-marigold zine-border px-3 py-1 text-[11px] font-bold hover:opacity-90"
                 >
-                  <Plus className="w-3 h-3" />
+                  <SolarLinear.Plus className="w-3.5 h-3.5" />
                   <span>Add New Habit</span>
                 </button>
               </div>
@@ -449,7 +435,7 @@ export function JournalModuleCustomizer({
           className="inline-flex items-center gap-2 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-6 py-2.5 text-[13px] font-bold hover:opacity-95 disabled:opacity-50"
         >
           <span>{isSaving ? "Saving..." : "Save My Journal"}</span>
-          <ArrowRight className="w-4 h-4" />
+          <SolarLinear.ArrowRight className="w-4 h-4" />
         </motion.button>
       </div>
     </motion.section>

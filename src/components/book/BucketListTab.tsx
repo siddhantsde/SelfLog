@@ -2,19 +2,8 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Plus,
-  Check,
-  Trash2,
-  Camera,
-  Sparkles,
-  Loader2,
-  Compass,
-  Target,
-  Star,
-  BookOpen,
-  Heart,
-} from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { BucketListItem } from "./types";
 import { compressImageToWebp } from "@/lib/image-compress";
 import { formatDisplayDate, getLocalTodayKey } from "@/lib/date-utils";
@@ -31,11 +20,11 @@ const CATEGORIES: Array<{
   color: string;
   Icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
 }> = [
-  { id: "travel", label: "Travel", bg: "#E0F0FA", color: "#2B7CB3", Icon: Compass },
-  { id: "goal", label: "Goals", bg: "#DCF5E0", color: "#2D8A5B", Icon: Target },
-  { id: "experience", label: "Experiences", bg: "#FEF5CC", color: "#C48A10", Icon: Star },
-  { id: "skill", label: "Skills", bg: "#ECE5FC", color: "#7B5EC4", Icon: BookOpen },
-  { id: "personal", label: "Personal", bg: "#FCE4EC", color: "#D94D7A", Icon: Heart },
+  { id: "travel", label: "Travel", bg: "#E0F0FA", color: "#2B7CB3", Icon: SolarDuotone.Compass },
+  { id: "goal", label: "Goals", bg: "#DCF5E0", color: "#2D8A5B", Icon: SolarDuotone.CheckSquare },
+  { id: "experience", label: "Experiences", bg: "#FEF5CC", color: "#C48A10", Icon: SolarDuotone.Star },
+  { id: "skill", label: "Skills", bg: "#ECE5FC", color: "#7B5EC4", Icon: SolarDuotone.Book },
+  { id: "personal", label: "Personal", bg: "#FCE4EC", color: "#D94D7A", Icon: SolarDuotone.Heart },
 ];
 
 const CAT_MAP = new Map(CATEGORIES.map((c) => [c.id, c]));
@@ -230,7 +219,7 @@ export function BucketListTab({ onOpenPhoto }: BucketListTabProps) {
           </div>
 
           <span className="inline-flex items-center gap-1.5 rounded-full bg-sage text-on-sage zine-border zine-shadow-sm px-3.5 py-1 text-[12px] font-bold tabular-nums">
-            <Sparkles className="w-3.5 h-3.5" />
+            <SolarDuotone.Sparkles className="w-3.5 h-3.5" />
             {doneCount} of {items.length} dreams checked off
           </span>
         </div>
@@ -269,7 +258,7 @@ export function BucketListTab({ onOpenPhoto }: BucketListTabProps) {
             disabled={!newTitle.trim() || isAdding}
             className="inline-flex items-center justify-center gap-1.5 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm px-4 py-2 text-[12px] font-bold hover:opacity-95 disabled:opacity-50 shrink-0"
           >
-            <Plus className="w-4 h-4" />
+            <SolarLinear.Plus className="w-4 h-4" />
             <span>{isAdding ? "Adding..." : "Add Dream"}</span>
           </motion.button>
         </form>
@@ -337,7 +326,7 @@ export function BucketListTab({ onOpenPhoto }: BucketListTabProps) {
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-[16px] bg-card-surface zine-border zine-shadow p-8 text-center flex flex-col items-center gap-2">
-          <Sparkles className="w-7 h-7 text-[#D99B16]" />
+          <SolarDuotone.Sparkles className="w-7 h-7 text-[#D99B16]" />
           <h3 className="font-headline text-[19px] font-bold text-ink">
             {items.length === 0
               ? "Your Bucket List is ready for your first dream"
@@ -442,7 +431,7 @@ export function BucketListTab({ onOpenPhoto }: BucketListTabProps) {
                       aria-label="Delete dream"
                       className="w-7 h-7 rounded-full flex items-center justify-center text-muted-ink hover:text-[#D94A4A]"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <SolarLinear.Trash className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -511,7 +500,7 @@ export function BucketListTab({ onOpenPhoto }: BucketListTabProps) {
                             {uploadingPhotoId === item.id ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
                             ) : (
-                              <Camera className="w-3.5 h-3.5" />
+                              <SolarLinear.Camera className="w-3.5 h-3.5" />
                             )}
                             <span>
                               {item.photo_url ? "Change Photo" : "Attach Photo"}

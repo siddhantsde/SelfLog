@@ -148,14 +148,12 @@ export default function LandingPage() {
             aria-label="Toggle day or night mode"
             className="inline-flex items-center gap-1.5 rounded-full zine-border bg-card-surface px-3 py-1.5 text-[12px] font-bold zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
           >
-            {themeMode === "auto" ? (
-              <Sparkles className="w-3.5 h-3.5" />
-            ) : resolvedTheme === "day" ? (
+            {themeMode === "day" ? (
               <Sun className="w-3.5 h-3.5" />
             ) : (
               <Moon className="w-3.5 h-3.5 text-marigold" />
             )}
-            <span className="capitalize">{themeMode}</span>
+            <span>{themeMode === "day" ? "Light" : "Dark"}</span>
           </button>
 
           {session?.user ? (

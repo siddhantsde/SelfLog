@@ -3,18 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Search,
-  Lock,
-  X,
-  BookOpen,
-  ArrowRight,
-  Camera,
-  Play,
-  Images,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { Search, X } from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
@@ -71,7 +61,7 @@ function getWeekMonthYearLabel(
 }
 
 export default function MemoriesPage() {
-  const { openAuthModal, toggleBlur } = useAppContext();
+  const { openAuthModal } = useAppContext();
   const { data: session, isPending: sessionPending } = useSession();
 
   const [view, setView] = useState<MemoriesTabId>("calendar");
@@ -353,20 +343,12 @@ export default function MemoriesPage() {
             {totalPages} {totalPages === 1 ? "day" : "days"}
           </span>
         </div>
-        <button
-          type="button"
-          onClick={toggleBlur}
-          aria-label="Instant blur lock"
-          className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
-        >
-          <Lock className="w-4 h-4" />
-        </button>
       </header>
 
       {!sessionPending && !session?.user ? (
         <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-8 text-center flex flex-col items-center gap-4 max-w-lg mx-auto mt-6">
           <div className="w-12 h-12 rounded-full bg-rail-mint zine-border flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-[#2D533E] dark:text-[#A8C98E]" />
+            <SolarDuotone.Memories className="w-5 h-5 text-[#2D533E] dark:text-[#A8C98E]" />
           </div>
           <h2 className="font-headline text-[24px] font-bold text-ink">
             Your Memories Archive
@@ -507,7 +489,7 @@ export default function MemoriesPage() {
                     aria-label="Previous week"
                     className="w-8 h-8 sm:w-9 sm:h-9 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:bg-rail-butter/60 transition-colors shrink-0"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <SolarLinear.ChevronLeft className="w-4 h-4" />
                   </motion.button>
 
                   <div className="flex-1 min-w-0 overflow-hidden p-1 -m-1">
@@ -567,7 +549,7 @@ export default function MemoriesPage() {
                     aria-label="Next week"
                     className="w-8 h-8 sm:w-9 sm:h-9 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:bg-rail-butter/60 transition-colors shrink-0"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <SolarLinear.ChevronRight className="w-4 h-4" />
                   </motion.button>
                 </div>
               </div>
@@ -608,7 +590,7 @@ export default function MemoriesPage() {
                         : "text-muted-ink hover:text-ink"
                     }`}
                   >
-                    <Camera className="w-3.5 h-3.5" />
+                    <SolarLinear.Camera className="w-3.5 h-3.5" />
                     <span>Daily Selfies ({selfies.length})</span>
                   </button>
                   <button
@@ -620,7 +602,7 @@ export default function MemoriesPage() {
                         : "text-muted-ink hover:text-ink"
                     }`}
                   >
-                    <Images className="w-3.5 h-3.5" />
+                    <SolarLinear.Gallery className="w-3.5 h-3.5" />
                     <span>All Day Photos ({allDayPhotos.length})</span>
                   </button>
                 </div>
@@ -632,7 +614,7 @@ export default function MemoriesPage() {
                     onClick={() => setIsTimelapseOpen(true)}
                     className="inline-flex items-center gap-1.5 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm px-4 py-2 text-[12px] font-bold hover:opacity-95"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <SolarLinear.Play className="w-3.5 h-3.5" />
                     <span>Play Timelapse</span>
                   </motion.button>
                 )}
@@ -648,7 +630,7 @@ export default function MemoriesPage() {
               ) : vaultMode === "selfies" ? (
                 selfies.length === 0 ? (
                   <div className="rounded-[16px] bg-card-surface zine-border zine-shadow p-8 text-center flex flex-col items-center gap-3">
-                    <Camera className="w-7 h-7 text-[#E05A7A]" />
+                    <SolarDuotone.Camera className="w-7 h-7 text-[#E05A7A]" />
                     <h3 className="font-headline text-[19px] font-bold text-ink">
                       No daily selfies yet
                     </h3>
@@ -661,7 +643,7 @@ export default function MemoriesPage() {
                       className="inline-flex items-center gap-1.5 rounded-full bg-forest text-on-forest zine-border px-4 py-2 text-[12px] font-bold"
                     >
                       <span>Open Journal</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <SolarLinear.ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 ) : (
@@ -706,7 +688,7 @@ export default function MemoriesPage() {
                 )
               ) : allDayPhotos.length === 0 ? (
                 <div className="rounded-[16px] bg-card-surface zine-border zine-shadow p-8 text-center flex flex-col items-center gap-3">
-                  <Images className="w-7 h-7 text-[#EA7C30]" />
+                  <SolarDuotone.Gallery className="w-7 h-7 text-[#EA7C30]" />
                   <h3 className="font-headline text-[19px] font-bold text-ink">
                     No day photos yet
                   </h3>

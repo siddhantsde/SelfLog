@@ -86,7 +86,7 @@ export function SundayLetterCard({
           <button
             type="button"
             onClick={onGenerate}
-            disabled={isGenerating || globalSilentPaper}
+            disabled={isGenerating}
             className="inline-flex items-center gap-2 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-5 py-2.5 text-[13px] font-bold hover:opacity-95 disabled:opacity-55"
           >
             {isGenerating ? (
@@ -97,8 +97,6 @@ export function SundayLetterCard({
             <span>
               {isGenerating
                 ? "Writing your letter..."
-                : globalSilentPaper
-                ? "Silent Paper ON — AI Paused"
                 : "Generate My First Letter"}
             </span>
           </button>
@@ -195,7 +193,7 @@ export function SundayLetterCard({
         <button
           type="button"
           onClick={onGenerate}
-          disabled={isGenerating || globalSilentPaper}
+          disabled={isGenerating}
           className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-paper-bg px-4 py-2 text-[12px] font-bold hover:opacity-85 disabled:opacity-50"
         >
           {isGenerating ? (

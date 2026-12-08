@@ -2,16 +2,8 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Lock,
-  AlertCircle,
-  SlidersHorizontal,
-  Plus,
-  Check,
-  X,
-} from "lucide-react";
+import { AlertCircle, Check, X } from "lucide-react";
+import { SolarLinear } from "@/components/icons/SolarIcons";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
@@ -138,7 +130,6 @@ export default function JournalPage() {
     openAuthModal,
     cloudSettings,
     settingsLoaded,
-    toggleBlur,
   } = useAppContext();
   const { data: session, isPending: sessionPending } = useSession();
 
@@ -763,7 +754,7 @@ export default function JournalPage() {
         aria-label="Previous week"
         className="w-8 h-8 sm:w-9 sm:h-9 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:bg-rail-butter/60 transition-colors shrink-0"
       >
-        <ChevronLeft className="w-4 h-4" />
+        <SolarLinear.ChevronLeft className="w-4 h-4" />
       </motion.button>
 
       <div className="flex-1 min-w-0 overflow-hidden p-1 -m-1">
@@ -823,7 +814,7 @@ export default function JournalPage() {
         aria-label="Next week"
         className="w-8 h-8 sm:w-9 sm:h-9 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:bg-rail-butter/60 transition-colors shrink-0"
       >
-        <ChevronRight className="w-4 h-4" />
+        <SolarLinear.ChevronRight className="w-4 h-4" />
       </motion.button>
     </div>
   );
@@ -845,17 +836,9 @@ export default function JournalPage() {
               aria-label="Customize modules"
               className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
             >
-              <SlidersHorizontal className="w-4 h-4" />
+              <SolarLinear.Sliders className="w-4 h-4" />
             </button>
           )}
-          <button
-            type="button"
-            onClick={toggleBlur}
-            aria-label="Instant blur lock"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
-          >
-            <Lock className="w-4 h-4" />
-          </button>
         </div>
       </header>
 
@@ -888,7 +871,7 @@ export default function JournalPage() {
                   onClick={() => setIsCustomizing((prev) => !prev)}
                   className="hidden md:inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-card-surface text-ink px-3.5 py-1.5 text-[12px] font-bold hover:bg-paper-bg"
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <SolarLinear.Sliders className="w-3.5 h-3.5" />
                   <span>{isCustomizing ? "Back to Page" : "Customize"}</span>
                 </button>
               )}
@@ -961,7 +944,7 @@ export default function JournalPage() {
       {!sessionPending && !session?.user ? (
         <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
           <div className="w-12 h-12 rounded-full zine-border bg-marigold text-on-marigold flex items-center justify-center">
-            <Lock className="w-5 h-5" />
+            <SolarLinear.Lock className="w-5 h-5" />
           </div>
           <h2 className="font-headline text-[26px] leading-[32px] font-bold">
             Your private journal awaits
@@ -1140,7 +1123,7 @@ export default function JournalPage() {
                     onClick={() => setIsAddHabitOpen(true)}
                     className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold hover:bg-rail-mint transition-colors"
                   >
-                    <Plus className="w-3 h-3" />
+                    <SolarLinear.Plus className="w-3.5 h-3.5" />
                     Add
                   </motion.button>
                 </div>

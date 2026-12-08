@@ -2,14 +2,15 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-display: var(--font-courier-prime), "Courier New", monospace;
-  --font-headline: var(--font-courier-prime), "Courier New", monospace;
-  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-title: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-label: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-handwritten: var(--font-caveat), cursive;
-  --font-handwriting: var(--font-kalam), cursive;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-headline: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-title: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-handwritten: var(--font-shantell-sans), cursive;
+  --font-handwriting: var(--font-shantell-sans), cursive;
 
   --color-paper-bg: var(--zine-paper-bg);
   --color-paper-grid: var(--zine-paper-grid);
@@ -30,6 +31,11 @@
   --color-rail-butter: var(--zine-rail-butter);
   --color-handwritten-ink: var(--zine-handwritten-ink);
   --color-washi-bg: var(--zine-washi-bg);
+}
+
+:root,
+html:not(.dark) {
+  color-scheme: light only;
 }
 
 :root {
@@ -68,37 +74,39 @@
 }
 
 html.dark {
-  --zine-paper-bg: #141512;
-  --zine-paper-grid: #222520;
-  --zine-sidebar-paper: #191B17;
-  --zine-card-surface: #1C1E1A;
-  --zine-ink: #ECECE3;
-  --zine-muted-ink: #9B9F93;
-  --zine-border: #3A4036;
-  --zine-shadow-color: #0B0C0A;
-  --zine-sage: #4B6640;
-  --zine-on-sage: #ECECE3;
-  --zine-forest: #3B6B50;
-  --zine-on-forest: #FFFFFF;
-  --zine-marigold: #D9B754;
-  --zine-on-marigold: #1C1E1A;
-  --zine-rail-mint: #232B21;
-  --zine-rail-blush: #2E2320;
-  --zine-rail-sky: #212930;
-  --zine-rail-butter: #2D291D;
-  --zine-handwritten-ink: #9DC4A4;
-  --zine-washi-bg: rgba(217, 183, 84, 0.45);
-  --zine-washi-border: rgba(236, 236, 227, 0.22);
+  color-scheme: dark;
+  --zine-paper-bg: #121411;
+  --zine-paper-grid: #1E221D;
+  --zine-sidebar-paper: #171A16;
+  --zine-card-surface: #1C1F1B;
+  --zine-ink: #F1EFE9;
+  --zine-muted-ink: #94998F;
+  --zine-border: #333931;
+  --zine-shadow-color: #080907;
+  --zine-sage: #7BA870;
+  --zine-on-sage: #141612;
+  --zine-forest: #3D7356;
+  --zine-on-forest: #F7F8F5;
+  --zine-marigold: #E2BE5C;
+  --zine-on-marigold: #141612;
+  --zine-rail-mint: #1D2822;
+  --zine-rail-blush: #2B2120;
+  --zine-rail-sky: #1D252E;
+  --zine-rail-butter: #2A251A;
+  --zine-rail-lavender: #25202D;
+  --zine-handwritten-ink: #ECE7DC;
+  --zine-washi-bg: rgba(226, 190, 92, 0.35);
+  --zine-washi-border: #333931;
 
-  --sl-sheet: #141512;
-  --sl-card: #1C1E1A;
-  --sl-sidebar: #191B17;
-  --sl-ink: #ECECE3;
-  --sl-muted: #9B9F93;
-  --sl-border: #3A4036;
-  --sl-border-subtle: #222520;
-  --sl-cta: #3B6B50;
-  --sl-cta-text: #FFFFFF;
+  --sl-sheet: #121411;
+  --sl-card: #1C1F1B;
+  --sl-sidebar: #171A16;
+  --sl-ink: #F1EFE9;
+  --sl-muted: #94998F;
+  --sl-border: #333931;
+  --sl-border-subtle: #1E221D;
+  --sl-cta: #3D7356;
+  --sl-cta-text: #F7F8F5;
 }
 
 html {
@@ -109,7 +117,12 @@ html {
 body {
   background-color: var(--zine-paper-bg);
   color: var(--zine-ink);
-  font-family: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
+}
+
+.font-headline {
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 .graph-paper-bg {
@@ -206,7 +219,7 @@ body {
 }
 
 html.dark .diary-cover-linen {
-  background-color: #252A24;
+  background-color: #222923;
   background-image:
     repeating-linear-gradient(
       45deg,
@@ -246,23 +259,23 @@ html.dark .diary-cover-linen {
 }
 
 html.dark .diary-page-sheet {
-  background: radial-gradient(ellipse at center, #1F1C18 45%, #191613 100%);
+  background: radial-gradient(ellipse at center, #1E1D1A 45%, #171614 100%);
   box-shadow:
     inset 0 16px 22px -14px rgba(0, 0, 0, 0.48),
-    3px 3px 0px #26231E,
-    4px 4px 0px #12100E,
-    6px 6px 0px #1D1A16,
-    7px 7px 0px rgba(0, 0, 0, 0.55);
+    3px 3px 0px #252420,
+    4px 4px 0px #080907,
+    6px 6px 0px #191815,
+    7px 7px 0px rgba(8, 9, 7, 0.6);
 }
 
 @media (min-width: 768px) {
   html.dark .diary-page-sheet {
     box-shadow:
       inset 16px 0 22px -14px rgba(0, 0, 0, 0.48),
-      3px 3px 0px #26231E,
-      4px 4px 0px #12100E,
-      6px 6px 0px #1D1A16,
-      7px 7px 0px rgba(0, 0, 0, 0.55);
+      3px 3px 0px #252420,
+      4px 4px 0px #080907,
+      6px 6px 0px #191815,
+      7px 7px 0px rgba(8, 9, 7, 0.6);
   }
 }
 

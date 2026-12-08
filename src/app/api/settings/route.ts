@@ -83,6 +83,8 @@ export async function GET() {
       journal_setup_done: row?.journalSetupDone ?? 0,
       journal_modules_json: modulesJson,
       streak_freezes_available: row?.streakFreezesAvailable ?? 1,
+      avatar_url: row?.avatarR2Key ? `/api/media/${row.avatarR2Key}` : null,
+      avatar_color: row?.avatarColor ?? "#2D533E",
     });
   } catch (error) {
     console.error("GET /api/settings failed:", error);

@@ -1,33 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Courier_Prime, Plus_Jakarta_Sans, Caveat, Kalam } from "next/font/google";
+import { Inter, Shantell_Sans } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 
-const courierPrime = Courier_Prime({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-courier-prime",
-  display: "swap",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-plus-jakarta",
+  variable: "--font-inter",
   display: "swap",
 });
 
-const caveat = Caveat({
+const shantellSans = Shantell_Sans({
   subsets: ["latin"],
-  weight: ["600"],
-  variable: "--font-caveat",
-  display: "swap",
-});
-
-const kalam = Kalam({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-kalam",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-shantell-sans",
   display: "swap",
 });
 
@@ -50,11 +36,41 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F6EE" },
-    { media: "(prefers-color-scheme: dark)", color: "#141512" },
-  ],
+  themeColor: "#F7F6EE",
+  colorScheme: "light",
 };
+
+const THEME_INIT_SCRIPT = `
+(function() {
+  try {
+    var stored = localStorage.getItem('selflog_theme');
+    var isDark = stored === 'dark';
+    var root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
+    } else {
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light only';
+    }
+    var csMeta = document.querySelector('meta[name="color-scheme"]');
+    if (!csMeta) {
+      csMeta = document.createElement('meta');
+      csMeta.name = 'color-scheme';
+      document.head.appendChild(csMeta);
+    }
+    csMeta.content = isDark ? 'dark' : 'light only';
+
+    var tcMeta = document.querySelector('meta[name="theme-color"]');
+    if (!tcMeta) {
+      tcMeta = document.createElement('meta');
+      tcMeta.name = 'theme-color';
+      document.head.appendChild(tcMeta);
+    }
+    tcMeta.content = isDark ? '#121411' : '#F7F6EE';
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -64,9 +80,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${courierPrime.variable} ${plusJakartaSans.variable} ${caveat.variable} ${kalam.variable}`}
+      className={`${inter.variable} ${shantellSans.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <meta name="color-scheme" content="light only" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="antialiased selection:bg-[#F4CE65] selection:text-[#232721]">
         <AppProviders>{children}</AppProviders>
       </body>

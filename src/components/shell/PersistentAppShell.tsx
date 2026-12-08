@@ -10,22 +10,7 @@ import React, {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import {
-  Home,
-  PenLine,
-  CalendarHeart,
-  BarChart3,
-  Settings,
-  Sun,
-  Moon,
-  Sparkles,
-  Lock,
-  Flame,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Pause,
-  Play,
-} from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { useAppContext } from "@/components/providers/AppProviders";
 import {
   DESK_SOUNDS,
@@ -56,19 +41,33 @@ export function useAppHeaderSlots() {
 }
 
 const NAV_ITEMS = [
-  { id: "home" as const, label: "Home", href: "/home", icon: Home },
-  { id: "journal" as const, label: "Journal", href: "/journal", icon: PenLine },
+  {
+    id: "home" as const,
+    label: "Home",
+    href: "/home",
+    LinearIcon: SolarLinear.Home,
+    ActiveIcon: SolarDuotone.Home,
+  },
+  {
+    id: "journal" as const,
+    label: "Journal",
+    href: "/journal",
+    LinearIcon: SolarLinear.Journal,
+    ActiveIcon: SolarDuotone.Journal,
+  },
   {
     id: "calendar" as const,
     label: "Memories",
     href: "/calendar",
-    icon: CalendarHeart,
+    LinearIcon: SolarLinear.Memories,
+    ActiveIcon: SolarDuotone.Memories,
   },
   {
     id: "analytics" as const,
     label: "Analytics",
     href: "/analytics",
-    icon: BarChart3,
+    LinearIcon: SolarLinear.Analytics,
+    ActiveIcon: SolarDuotone.Analytics,
   },
 ];
 
@@ -94,11 +93,10 @@ export function PersistentAppShell({
 
   const {
     themeMode,
-    resolvedTheme,
     cycleThemeMode,
+    cloudSettings,
     openSettings,
-    openAuthModal,
-    toggleBlur,
+    lockWithPin,
   } = useAppContext();
   const { data: session } = useSession();
   const { isPlaying, selectedSound, togglePlay } = useAmbientAudio();
@@ -176,8 +174,7 @@ export function PersistentAppShell({
     };
   }, [session?.user]);
 
-  const themeLabel =
-    themeMode === "auto" ? "Auto" : themeMode === "day" ? "Day" : "Night";
+  const themeLabel = themeMode === "day" ? "Light" : "Dark";
 
   const firstName =
     session?.user?.name?.trim().split(/\s+/)[0] ||
@@ -194,23 +191,36 @@ export function PersistentAppShell({
       <div className="min-h-screen w-full flex bg-paper-bg text-ink transition-colors duration-200">
         {/* Persistent Desktop Left Sidebar (224px expanded / 68px collapsed) */}
         <aside
-          className={`hidden md:flex shrink-0 h-screen sticky top-0 z-30 sidebar-paper border-r-[1.5px] border-outline flex-col justify-between transition-[width] duration-200 ease-out ${
+          className={`relative hidden md:flex shrink-0 h-screen sticky top-0 z-30 sidebar-paper border-r-[1.5px] border-outline flex-col justify-between transition-[width] duration-200 ease-out ${
             isCollapsed
               ? "w-[68px] min-w-[68px] max-w-[68px] px-2 py-4"
               : "w-[224px] min-w-[224px] max-w-[224px] p-4"
           }`}
         >
+          {/* Stable Edge-Docked Collapse / Expand Toggle */}
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="absolute -right-3.5 top-5 z-30 w-7 h-7 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm flex items-center justify-center hover:bg-marigold hover:text-on-marigold transition-colors"
+          >
+            <SolarLinear.ChevronLeft
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                isCollapsed ? "rotate-180" : "rotate-0"
+              }`}
+            />
+          </button>
+
           <div className="flex flex-col gap-5">
-            {/* Brand Header Row + Collapse Toggle */}
+            {/* 1. Top: Brand Mark (-> /home) */}
             <div
-              className={`flex ${
-                isCollapsed
-                  ? "flex-col items-center gap-2.5"
-                  : "items-center justify-between px-1"
+              className={`flex items-center h-8 ${
+                isCollapsed ? "justify-center" : "px-1"
               }`}
             >
               <Link
-                href="/"
+                href="/home"
                 className="relative flex items-center gap-2.5 group"
               >
                 <span
@@ -220,7 +230,7 @@ export function PersistentAppShell({
                   <span className="w-2.5 h-2.5 rounded-full bg-ink" />
                 </span>
                 {!isCollapsed && (
-                  <span className="font-headline text-[23px] leading-[28px] font-bold text-ink tracking-tight whitespace-nowrap">
+                  <span className="font-headline text-[22px] leading-[28px] font-semibold text-ink tracking-[-0.025em] whitespace-nowrap">
                     Selflog
                   </span>
                 )}
@@ -230,20 +240,6 @@ export function PersistentAppShell({
                   </span>
                 )}
               </Link>
-
-              <button
-                type="button"
-                onClick={toggleSidebar}
-                aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="w-7 h-7 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm flex items-center justify-center hover:bg-marigold hover:text-on-marigold active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-colors shrink-0"
-              >
-                {isCollapsed ? (
-                  <PanelLeftOpen className="w-3.5 h-3.5" />
-                ) : (
-                  <PanelLeftClose className="w-3.5 h-3.5" />
-                )}
-              </button>
             </div>
 
             <nav
@@ -251,7 +247,7 @@ export function PersistentAppShell({
               className="flex flex-col gap-1.5"
             >
               {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
+                const Icon = activeTab === item.id ? item.ActiveIcon : item.LinearIcon;
                 const isActive = activeTab === item.id;
                 return (
                   <Link
@@ -277,7 +273,6 @@ export function PersistentAppShell({
                     )}
                     <Icon
                       className="relative z-10 w-[19px] h-[19px] shrink-0"
-                      strokeWidth={isActive ? 2.2 : 1.8}
                     />
                     {!isCollapsed && (
                       <span className="relative z-10 whitespace-nowrap">
@@ -333,9 +328,9 @@ export function PersistentAppShell({
                 {!isCollapsed && (
                   <span className="w-6 h-6 rounded-full bg-card-surface zine-border flex items-center justify-center shrink-0">
                     {isPlaying ? (
-                      <Pause className="w-3 h-3 fill-current" />
+                      <SolarLinear.Pause className="w-3 h-3" />
                     ) : (
-                      <Play className="w-3 h-3 fill-current ml-0.5" />
+                      <SolarLinear.Play className="w-3 h-3 ml-0.5" />
                     )}
                   </span>
                 )}
@@ -356,10 +351,7 @@ export function PersistentAppShell({
               }`}
             >
               <div className="w-7 h-7 rounded-full bg-card-surface zine-border flex items-center justify-center shrink-0">
-                <Flame
-                  className="w-4 h-4 text-ink fill-marigold"
-                  strokeWidth={2}
-                />
+                <SolarDuotone.Fire className="w-4 h-4 text-[#D97706]" />
               </div>
               {!isCollapsed && (
                 <span className="text-[11.5px] font-bold tracking-[0.01em] text-on-sage tabular-nums whitespace-nowrap">
@@ -378,6 +370,35 @@ export function PersistentAppShell({
                 isCollapsed ? "flex-col gap-2" : "justify-between"
               }`}
             >
+              {/* Avatar Circle -> /profile */}
+              <Link
+                href="/profile"
+                aria-label="Open profile"
+                className="group relative w-8 h-8 rounded-full zine-border zine-shadow-sm overflow-hidden flex items-center justify-center shrink-0 hover:scale-105 transition-transform"
+              >
+                {cloudSettings.avatar_url ? (
+                  <img
+                    src={cloudSettings.avatar_url}
+                    alt={firstName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span
+                    style={{
+                      backgroundColor: cloudSettings.avatar_color || "#2D533E",
+                    }}
+                    className="w-full h-full flex items-center justify-center text-[12px] font-bold text-white"
+                  >
+                    {firstName.charAt(0).toUpperCase()}
+                  </span>
+                )}
+                {isCollapsed && (
+                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                    Profile
+                  </span>
+                )}
+              </Link>
+
               <div
                 className={`flex items-center ${
                   isCollapsed ? "flex-col gap-1.5" : "gap-1.5"
@@ -389,12 +410,10 @@ export function PersistentAppShell({
                   aria-label={`Theme mode: ${themeLabel}. Switch mode`}
                   className="group relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
                 >
-                  {themeMode === "auto" ? (
-                    <Sparkles className="w-4 h-4" />
-                  ) : resolvedTheme === "day" ? (
-                    <Sun className="w-4 h-4" />
+                  {themeMode === "day" ? (
+                    <SolarLinear.Sun className="w-4 h-4" />
                   ) : (
-                    <Moon className="w-4 h-4 text-marigold" />
+                    <SolarDuotone.Moon className="w-4 h-4 text-marigold" />
                   )}
                   {isCollapsed && (
                     <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
@@ -404,14 +423,14 @@ export function PersistentAppShell({
                 </button>
                 <button
                   type="button"
-                  onClick={toggleBlur}
-                  aria-label="Instant blur lock"
+                  onClick={lockWithPin}
+                  aria-label="App lock"
                   className="group relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
                 >
-                  <Lock className="w-4 h-4" />
+                  <SolarLinear.Lock className="w-4 h-4" />
                   {isCollapsed && (
                     <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
-                      Instant Blur Lock
+                      App Lock
                     </span>
                   )}
                 </button>
@@ -421,7 +440,7 @@ export function PersistentAppShell({
                   aria-label="Settings"
                   className="group relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
                 >
-                  <Settings className="w-4 h-4" />
+                  <SolarLinear.Settings className="w-4 h-4" />
                   {isCollapsed && (
                     <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
                       Settings
@@ -429,18 +448,6 @@ export function PersistentAppShell({
                   )}
                 </button>
               </div>
-
-              {!isCollapsed && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    session?.user ? openSettings() : openAuthModal()
-                  }
-                  className="font-handwritten text-[20px] leading-none font-semibold text-handwritten-ink hover:underline truncate max-w-[82px]"
-                >
-                  {firstName}
-                </button>
-              )}
             </div>
           </div>
         </aside>
@@ -456,7 +463,7 @@ export function PersistentAppShell({
           className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-card-surface border-t-[1.5px] border-outline px-3 py-2 grid grid-cols-4 gap-1 items-center transition-colors duration-200"
         >
           {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
+            const Icon = activeTab === item.id ? item.ActiveIcon : item.LinearIcon;
             const isActive = activeTab === item.id;
             return (
               <Link
@@ -479,7 +486,6 @@ export function PersistentAppShell({
                 )}
                 <Icon
                   className="relative z-10 w-[18px] h-[18px]"
-                  strokeWidth={isActive ? 2.2 : 1.8}
                 />
                 <span className="relative z-10 text-[11px] font-bold leading-none tracking-[0.02em]">
                   {item.label}

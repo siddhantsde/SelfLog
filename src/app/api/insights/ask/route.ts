@@ -66,10 +66,7 @@ export async function POST(request: Request) {
     const access = await checkAiAccess(db, session.user.id, 0);
     if (!access.allowed) {
       return NextResponse.json({
-        answer:
-          access.reason === "silent_paper"
-            ? "Silent Paper Mode is ON — AI analysis is paused. Here are direct keyword matches from your pages."
-            : access.message,
+        answer: access.message,
         cited_entries: keywordMatches,
         keyword_matches: keywordMatches,
         ai_paused_reason: access.message,
