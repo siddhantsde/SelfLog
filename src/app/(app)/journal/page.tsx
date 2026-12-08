@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertCircle, Check, X } from "lucide-react";
 import { SolarLinear } from "@/components/icons/SolarIcons";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
@@ -571,7 +570,7 @@ export default function JournalPage() {
   const handleUploadSelfieFile = async (file: File) => {
     setIsUploadingSelfie(true);
     try {
-      const compressed = await compressImageToWebp(file, 1200);
+      const compressed = await compressImageToWebp(file, "selfie");
       const fd = new FormData();
       fd.append("file", compressed);
       fd.append("date", selectedDate);
@@ -623,7 +622,7 @@ export default function JournalPage() {
     try {
       let latestPhotos = photos;
       for (const file of batch) {
-        const compressed = await compressImageToWebp(file, 1200);
+        const compressed = await compressImageToWebp(file, "photo");
         const fd = new FormData();
         fd.append("file", compressed);
         fd.append("date", selectedDate);
@@ -927,7 +926,7 @@ export default function JournalPage() {
             className="mb-5 rounded-[14px] zine-border zine-shadow-sm bg-rail-blush text-ink px-4 py-3 flex items-center justify-between gap-3"
           >
             <span className="text-[13px] font-bold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+              <SolarLinear.Alert className="w-4 h-4 shrink-0" />
               {toastError}
             </span>
             <button
@@ -1105,7 +1104,7 @@ export default function JournalPage() {
             >
               <div className="bg-rail-mint border-r-[1.5px] border-outline flex flex-col items-center justify-center gap-1 py-3 px-2">
                 <div className="w-8 h-8 rounded-full bg-card-surface zine-border flex items-center justify-center">
-                  <Check className="w-[18px] h-[18px] text-ink" />
+                  <SolarLinear.Check className="w-[18px] h-[18px] text-ink" />
                 </div>
                 <span className="text-[12px] font-bold text-ink tabular-nums">
                   {habitsDoneCount} / {habitsList.length}
@@ -1196,7 +1195,7 @@ export default function JournalPage() {
                                 : "bg-card-surface text-transparent"
                             }`}
                           >
-                            <Check className="w-3 h-3" strokeWidth={2.5} />
+                            <SolarLinear.Check className="w-3 h-3" />
                           </motion.span>
                         </motion.button>
                       );

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { RefreshCw, ArrowRight } from "lucide-react";
+import { SolarLinear } from "@/components/icons/SolarIcons";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 import { useAmbientAudio } from "@/components/providers/AmbientAudioProvider";
 
@@ -93,7 +93,7 @@ export function TodaysQuestionDeck() {
                 onClick={handleNext}
                 className="inline-flex items-center gap-1.5 rounded-full bg-paper-bg zine-border zine-shadow-sm px-3.5 py-2 text-[12px] font-bold text-ink hover:bg-rail-butter active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <SolarLinear.Refresh className="w-3.5 h-3.5" />
                 <span>Next Question</span>
               </button>
 
@@ -102,7 +102,7 @@ export function TodaysQuestionDeck() {
                 className="inline-flex items-center gap-1.5 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm px-4 py-2 text-[12px] font-bold active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
               >
                 <span>Write Answer</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <SolarLinear.ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </motion.article>

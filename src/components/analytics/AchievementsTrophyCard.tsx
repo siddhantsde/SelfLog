@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Trophy } from "lucide-react";
+import { SolarDuotone } from "@/components/icons/SolarIcons";
 
 export interface AchievementBadgeItem {
   key: string;
@@ -27,7 +27,7 @@ export function AchievementsTrophyCard({
     <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-5 md:p-6 flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-handwritten-ink" />
+          <SolarDuotone.Trophy className="w-4 h-4 text-handwritten-ink" />
           <h2 className="font-headline text-[20px] leading-[26px] font-bold text-ink">
             Milestones &amp; Achievements
           </h2>

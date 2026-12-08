@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Flame } from "lucide-react";
+import { SolarDuotone } from "@/components/icons/SolarIcons";
 
 interface HabitStatItem {
   id: string;
@@ -58,7 +58,7 @@ export function HabitConsistencyCard({
                   <span className="flex items-center gap-2 tabular-nums text-muted-ink">
                     {h.current_streak > 0 && (
                       <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-handwritten-ink">
-                        <Flame className="w-3 h-3" />
+                        <SolarDuotone.Fire className="w-3 h-3" />
                         {h.current_streak}d
                       </span>
                     )}

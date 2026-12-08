@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Keyboard, Mic, X, Loader2, ArrowRight } from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { VoiceRecorderWidget } from "@/components/today/VoiceRecorderWidget";
 
 interface TalkTomorrowPanelProps {
@@ -115,12 +115,12 @@ export function TalkTomorrowPanel({
           >
             {inputMode === "voice" ? (
               <>
-                <Keyboard className="w-3 h-3" />
+                <SolarLinear.Keyboard className="w-3 h-3" />
                 <span>Type</span>
               </>
             ) : (
               <>
-                <Mic className="w-3 h-3" />
+                <SolarDuotone.Mic className="w-3 h-3" />
                 <span>Voice</span>
               </>
             )}
@@ -131,7 +131,7 @@ export function TalkTomorrowPanel({
             aria-label="Close Talk Tomorrow"
             className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--sl-muted)] hover:text-[var(--sl-ink)]"
           >
-            <X className="w-3.5 h-3.5" />
+            <SolarLinear.Close className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -169,13 +169,13 @@ export function TalkTomorrowPanel({
             >
               {isProcessing ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <SolarLinear.Spinner className="w-3.5 h-3.5 animate-spin" />
                   <span>Organizing...</span>
                 </>
               ) : (
                 <>
                   <span>Organize Plan</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <SolarLinear.ArrowRight className="w-3.5 h-3.5" />
                 </>
               )}
             </button>

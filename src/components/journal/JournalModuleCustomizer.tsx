@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check } from "lucide-react";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import {
   ALL_MODULE_KEYS,
@@ -31,7 +30,6 @@ const MODULE_STYLE: Record<
   day_score: { Icon: SolarDuotone.Star, badgeBg: "#E2F5EE", iconColor: "#1E9B71" },
   sleep: { Icon: SolarDuotone.Moon, badgeBg: "#E6ECFE", iconColor: "#4A6CF7" },
   screen_time: { Icon: SolarDuotone.Smartphone, badgeBg: "#F1E8FC", iconColor: "#8E54D1" },
-  energy: { Icon: SolarDuotone.Bolt, badgeBg: "#FEF3D6", iconColor: "#D97706" },
   emotions: { Icon: SolarDuotone.Heart, badgeBg: "#FCE8EE", iconColor: "#D94D7A" },
   voice: { Icon: SolarDuotone.Mic, badgeBg: "#E3F2E8", iconColor: "#2D533E" },
   story: { Icon: SolarDuotone.Journal, badgeBg: "#F5ECE3", iconColor: "#8C5E3C" },
@@ -273,7 +271,7 @@ export function JournalModuleCustomizer({
                     : "bg-card-surface text-transparent"
                 }`}
               >
-                <Check className="w-3.5 h-3.5" strokeWidth={2.6} />
+                <SolarLinear.Check className="w-3.5 h-3.5" />
               </motion.span>
             </motion.button>
           );
@@ -338,7 +336,7 @@ export function JournalModuleCustomizer({
                       <HabitIcon value={h.emoji} className="w-3.5 h-3.5" />
                       <span>{h.name}</span>
                       {isPicked && (
-                        <Check className="w-3 h-3 text-[#2D533E] dark:text-[#A8C98E]" />
+                        <SolarLinear.Check className="w-3 h-3 text-[#2D533E] dark:text-[#A8C98E]" />
                       )}
                     </motion.button>
                   );

@@ -4,16 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import {
-  Sparkles,
-  Sun,
-  Moon,
-  Mic,
-  BookOpen,
-  ArrowRight,
-  Lock,
-  Check,
-} from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
 
@@ -149,9 +140,9 @@ export default function LandingPage() {
             className="inline-flex items-center gap-1.5 rounded-full zine-border bg-card-surface px-3 py-1.5 text-[12px] font-bold zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
           >
             {themeMode === "day" ? (
-              <Sun className="w-3.5 h-3.5" />
+              <SolarDuotone.Sun className="w-3.5 h-3.5" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-marigold" />
+              <SolarDuotone.Moon className="w-3.5 h-3.5 text-marigold" />
             )}
             <span>{themeMode === "day" ? "Light" : "Dark"}</span>
           </button>
@@ -162,7 +153,7 @@ export default function LandingPage() {
               className="inline-flex items-center gap-1.5 rounded-full zine-border bg-forest text-on-forest px-4 py-1.5 text-[13px] font-bold zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
             >
               <span>Open Home</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <SolarLinear.ArrowRight className="w-3.5 h-3.5" />
             </Link>
           ) : (
             <button
@@ -218,7 +209,7 @@ export default function LandingPage() {
                       }}
                       className="inline-flex items-center gap-1 rounded-full zine-border bg-marigold text-on-marigold px-2.5 py-1 text-[11px] font-bold zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
                     >
-                      <Mic className="w-3 h-3" />
+                      <SolarDuotone.Mic className="w-3 h-3" />
                       <span>{demo.label}</span>
                     </button>
                   ))}
@@ -263,7 +254,7 @@ export default function LandingPage() {
                   <span>
                     {isSaving ? "Saving..." : "Save to My Selflog"}
                   </span>
-                  <ArrowRight className="w-4 h-4" />
+                  <SolarLinear.ArrowRight className="w-4 h-4" />
                 </button>
               </div>
 
@@ -274,11 +265,11 @@ export default function LandingPage() {
 
             <div className="flex flex-wrap items-center gap-4 text-[12px] font-medium text-muted-ink">
               <span className="inline-flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5" />
+                <SolarLinear.Lock className="w-3.5 h-3.5" />
                 Private by default
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5" />
+                <SolarLinear.Check className="w-3.5 h-3.5" />
                 30-day persistent sessions
               </span>
               <Link
@@ -338,7 +329,7 @@ export default function LandingPage() {
 
             <div className="pt-4 border-t border-paper-grid flex items-center justify-between text-[12px] text-muted-ink">
               <span className="inline-flex items-center gap-1.5 font-handwritten text-[17px] font-semibold text-handwritten-ink">
-                <BookOpen className="w-3.5 h-3.5" />
+                <SolarDuotone.Book className="w-3.5 h-3.5" />
                 Page 1 of your Life Book
               </span>
               <span className="tabular-nums font-bold">2 min ritual</span>

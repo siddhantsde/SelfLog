@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Plus } from "lucide-react";
+import { SolarLinear } from "@/components/icons/SolarIcons";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 import { HABIT_ICON_OPTIONS } from "@/lib/habit-icons";
 
@@ -121,7 +121,7 @@ export function AddHabitModal({
                 aria-label="Close"
                 className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center hover:opacity-80"
               >
-                <X className="w-4 h-4" />
+                <SolarLinear.Close className="w-4 h-4" />
               </button>
             </div>
 
@@ -256,7 +256,7 @@ export function AddHabitModal({
                 disabled={isSaving || !name.trim()}
                 className="w-full rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-5 py-2.5 text-[13px] font-bold flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-50"
               >
-                <Plus className="w-4 h-4" />
+                <SolarLinear.Plus className="w-4 h-4" />
                 <span>{isSaving ? "Creating..." : "Create Habit"}</span>
               </motion.button>
             </form>

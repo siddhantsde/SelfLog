@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Play } from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { OnThisDayMemory } from "@/components/book/types";
 import { formatDisplayDate } from "@/lib/date-utils";
 import { InlineAudioPlayer } from "@/components/today/InlineAudioPlayer";
@@ -18,7 +18,7 @@ export function OnThisDayCard({ memory }: OnThisDayCardProps) {
       <article className="w-full rounded-[14px] bg-card-surface zine-border zine-shadow overflow-hidden grid grid-cols-[64px_1fr]">
         <div className="bg-rail-blush border-r-[1.5px] border-outline flex flex-col items-center justify-center gap-1 py-4 px-2">
           <div className="w-8 h-8 rounded-full bg-card-surface zine-border flex items-center justify-center">
-            <Sparkles className="w-4 h-4 text-ink" />
+            <SolarDuotone.Sparkles className="w-4 h-4 text-ink" />
           </div>
           <span className="text-[10px] font-bold text-ink">Memory</span>
         </div>
@@ -49,9 +49,9 @@ export function OnThisDayCard({ memory }: OnThisDayCardProps) {
             className="w-8 h-8 rounded-full bg-card-surface zine-border flex items-center justify-center"
           >
             {memory.audio_url ? (
-              <Play className="w-4 h-4 text-ink fill-current ml-0.5" />
+              <SolarLinear.Play className="w-4 h-4 text-ink fill-current ml-0.5" />
             ) : (
-              <Sparkles className="w-4 h-4 text-ink" />
+              <SolarDuotone.Sparkles className="w-4 h-4 text-ink" />
             )}
           </Link>
           <span className="text-[11px] font-bold text-ink tabular-nums">
@@ -104,7 +104,7 @@ export function OnThisDayCard({ memory }: OnThisDayCardProps) {
               className="inline-flex items-center gap-1 text-[12px] font-bold text-forest hover:underline"
             >
               <span>Revisit Page</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <SolarLinear.ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>

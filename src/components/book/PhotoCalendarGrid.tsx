@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Star, Images, Smile } from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { BookEntryItem } from "./types";
 import {
   BOOK_MOOD_META,
@@ -37,9 +37,9 @@ const VIEW_MODES: Array<{
   color: string;
   Icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
 }> = [
-  { id: "photos", label: "Photos", color: "#EA7C30", Icon: Images },
-  { id: "moods", label: "Moods", color: "#D99B16", Icon: Smile },
-  { id: "score", label: "Score", color: "#1E9B71", Icon: Star },
+  { id: "photos", label: "Photos", color: "#EA7C30", Icon: SolarDuotone.Gallery },
+  { id: "moods", label: "Moods", color: "#D99B16", Icon: SolarDuotone.Smile },
+  { id: "score", label: "Score", color: "#1E9B71", Icon: SolarDuotone.Star },
 ];
 
 export function PhotoCalendarGrid({
@@ -99,7 +99,7 @@ export function PhotoCalendarGrid({
             aria-label="Previous month"
             className="w-8 h-8 rounded-full zine-border bg-paper-bg flex items-center justify-center hover:bg-rail-butter/60 transition-colors shrink-0"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <SolarLinear.ChevronLeft className="w-4 h-4" />
           </motion.button>
 
           <h2 className="font-headline text-[18px] sm:text-[21px] font-bold text-ink tabular-nums px-1 whitespace-nowrap">
@@ -113,7 +113,7 @@ export function PhotoCalendarGrid({
             aria-label="Next month"
             className="w-8 h-8 rounded-full zine-border bg-paper-bg flex items-center justify-center hover:bg-rail-butter/60 transition-colors shrink-0"
           >
-            <ChevronRight className="w-4 h-4" />
+            <SolarLinear.ChevronRight className="w-4 h-4" />
           </motion.button>
 
           {showTodayBtn && (
@@ -325,7 +325,7 @@ export function PhotoCalendarGrid({
                     aria-label="Favorite memory"
                     className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-[#F4CE65] border border-[#232721] flex items-center justify-center"
                   >
-                    <Star className="w-2 h-2 text-[#232721] fill-[#232721]" />
+                    <SolarDuotone.Star className="w-2 h-2 text-[#232721]" />
                   </span>
                 )}
 

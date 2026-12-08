@@ -62,7 +62,7 @@ export async function GET(
             "Content-Range": `bytes ${start}-${end}/${totalSize}`,
             "Content-Length": String(length),
             "Accept-Ranges": "bytes",
-            "Cache-Control": "private, max-age=3600",
+            "Cache-Control": "private, max-age=31536000, immutable",
           },
         });
       }
@@ -87,7 +87,7 @@ export async function GET(
         "Content-Type": contentType,
         "Content-Length": String(obj.size),
         "Accept-Ranges": "bytes",
-        "Cache-Control": "private, max-age=3600",
+        "Cache-Control": "private, max-age=31536000, immutable",
       },
     });
   } catch (error) {

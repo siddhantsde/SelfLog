@@ -224,10 +224,7 @@ export async function POST(request: Request) {
       filledFields.push("screen_time");
     }
 
-    const nextEnergy = existing?.energyLevel || extracted.energy_level;
-    if (!existing?.energyLevel && extracted.energy_level) {
-      filledFields.push("energy");
-    }
+    const nextEnergy = existing?.energyLevel || null;
 
     let existingEmotions: string[] = [];
     try {

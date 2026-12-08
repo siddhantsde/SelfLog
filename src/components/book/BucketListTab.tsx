@@ -2,7 +2,6 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Loader2 } from "lucide-react";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { BucketListItem } from "./types";
 import { compressImageToWebp } from "@/lib/image-compress";
@@ -155,7 +154,7 @@ export function BucketListTab({ onOpenPhoto }: BucketListTabProps) {
     if (!file || !itemId) return;
     setUploadingPhotoId(itemId);
     try {
-      const compressed = await compressImageToWebp(file, 1200);
+      const compressed = await compressImageToWebp(file, "photo");
       const fd = new FormData();
       fd.append("file", compressed);
       const res = await fetch(
@@ -369,7 +368,7 @@ export function BucketListTab({ onOpenPhoto }: BucketListTabProps) {
                           : "bg-paper-bg text-transparent hover:bg-rail-mint/50"
                       }`}
                     >
-                      <Check className="w-3.5 h-3.5" strokeWidth={2.6} />
+                      <SolarLinear.Check className="w-3.5 h-3.5" strokeWidth={2.6} />
                     </motion.button>
 
                     <div className="flex flex-col gap-1 min-w-0">
@@ -498,7 +497,7 @@ export function BucketListTab({ onOpenPhoto }: BucketListTabProps) {
                             className="inline-flex items-center gap-1.5 rounded-full bg-card-surface zine-border px-3 py-1 text-[11px] font-bold text-ink hover:bg-rail-butter"
                           >
                             {uploadingPhotoId === item.id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              <SolarLinear.Spinner className="w-3.5 h-3.5 animate-spin" />
                             ) : (
                               <SolarLinear.Camera className="w-3.5 h-3.5" />
                             )}

@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { AuthModal } from "@/components/modals/AuthModal";
 import { SettingsDrawer } from "@/components/modals/SettingsDrawer";
+import { ProfileModal } from "@/components/modals/ProfileModal";
 import { PinLockShield } from "@/components/modals/PinLockShield";
 import { AmbientAudioProvider } from "@/components/providers/AmbientAudioProvider";
 import { useSession } from "@/lib/auth-client";
@@ -25,10 +26,13 @@ export interface CloudSettings {
   night_start_hour: number;
   timezone: string;
   has_pin: boolean;
+  lock_auto_minutes?: number;
+  has_recovery?: boolean;
   journal_setup_done: number;
   journal_modules_json: string;
   streak_freezes_available: number;
   avatar_url?: string | null;
+  avatar_mascot?: string | null;
   avatar_color?: string;
 }
 
@@ -60,6 +64,9 @@ interface AppContextValue {
   isSettingsOpen: boolean;
   openSettings: () => void;
   closeSettings: () => void;
+  isProfileOpen: boolean;
+  openProfile: () => void;
+  closeProfile: () => void;
   lockWithPin: () => void;
   canInstallPwa: boolean;
   promptInstallPwa: () => Promise<void>;
@@ -71,11 +78,14 @@ const DEFAULT_SETTINGS: CloudSettings = {
   night_start_hour: 19,
   timezone: "UTC",
   has_pin: false,
+  lock_auto_minutes: 0,
+  has_recovery: false,
   journal_setup_done: 0,
   journal_modules_json:
     '["mood","day_score","sleep","screen_time","energy","emotions","selfie","photos","voice","story","habits"]',
   streak_freezes_available: 1,
   avatar_url: null,
+  avatar_mascot: null,
   avatar_color: "#2D533E",
 };
 
@@ -122,6 +132,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const [themeMode, setThemeModeState] = useState<ThemeMode>("day");
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isPinLocked, setIsPinLocked] = useState(false);
   const [authCallback, setAuthCallback] = useState<(() => void) | null>(null);
   const [deferredPrompt, setDeferredPrompt] =
@@ -167,14 +178,81 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, [userId, refreshCloudSettings]);
 
   useEffect(() => {
+    if (!userId) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("resetLock") === "1") {
+      fetch("/api/lock/reset-after-auth", { method: "POST" })
+        .then((res) => {
+          if (res.ok) {
+            window.sessionStorage.setItem("selflog_pin_unlocked", "1");
+            setIsPinLocked(false);
+            params.delete("resetLock");
+            const nextSearch = params.toString();
+            const nextUrl = `${window.location.pathname}${
+              nextSearch ? `?${nextSearch}` : ""
+            }`;
+            window.history.replaceState({}, "", nextUrl);
+            refreshCloudSettings();
+          }
+        })
+        .catch(() => {});
+    }
+  }, [userId, refreshCloudSettings]);
+
+  useEffect(() => {
+    const autoMins = cloudSettings.lock_auto_minutes ?? 0;
     if (
       cloudSettings.has_pin &&
       PROTECTED_APP_PATHS.has(pathname) &&
+      autoMins !== -1 &&
       window.sessionStorage.getItem("selflog_pin_unlocked") !== "1"
     ) {
       setIsPinLocked(true);
     }
-  }, [cloudSettings.has_pin, pathname]);
+  }, [cloudSettings.has_pin, cloudSettings.lock_auto_minutes, pathname]);
+
+  useEffect(() => {
+    const autoMins = cloudSettings.lock_auto_minutes ?? 0;
+    if (
+      !cloudSettings.has_pin ||
+      !PROTECTED_APP_PATHS.has(pathname) ||
+      isPinLocked ||
+      autoMins <= 0
+    ) {
+      return;
+    }
+
+    const idleMs = autoMins * 60 * 1000;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const resetIdleTimer = () => {
+      if (timerId) clearTimeout(timerId);
+      timerId = setTimeout(() => {
+        window.sessionStorage.removeItem("selflog_pin_unlocked");
+        setIsPinLocked(true);
+      }, idleMs);
+    };
+
+    resetIdleTimer();
+    const events: Array<keyof WindowEventMap> = [
+      "pointerdown",
+      "keydown",
+      "touchstart",
+      "scroll",
+    ];
+    events.forEach((ev) =>
+      window.addEventListener(ev, resetIdleTimer, { passive: true })
+    );
+    return () => {
+      if (timerId) clearTimeout(timerId);
+      events.forEach((ev) => window.removeEventListener(ev, resetIdleTimer));
+    };
+  }, [
+    cloudSettings.has_pin,
+    cloudSettings.lock_auto_minutes,
+    pathname,
+    isPinLocked,
+  ]);
 
   useEffect(() => {
     syncDocumentTheme(themeMode);
@@ -256,6 +334,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   const openSettings = useCallback(() => setIsSettingsOpen(true), []);
   const closeSettings = useCallback(() => setIsSettingsOpen(false), []);
+  const openProfile = useCallback(() => setIsProfileOpen(true), []);
+  const closeProfile = useCallback(() => setIsProfileOpen(false), []);
   const lockWithPin = useCallback(() => {
     if (cloudSettings.has_pin) {
       window.sessionStorage.removeItem("selflog_pin_unlocked");
@@ -281,6 +361,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       isSettingsOpen,
       openSettings,
       closeSettings,
+      isProfileOpen,
+      openProfile,
+      closeProfile,
       lockWithPin,
       canInstallPwa: Boolean(deferredPrompt),
       promptInstallPwa,
@@ -299,6 +382,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       isSettingsOpen,
       openSettings,
       closeSettings,
+      isProfileOpen,
+      openProfile,
+      closeProfile,
       lockWithPin,
       deferredPrompt,
       promptInstallPwa,
@@ -317,6 +403,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           {isPinLocked && (
             <PinLockShield
               hasPin={cloudSettings.has_pin}
+              hasRecovery={Boolean(cloudSettings.has_recovery)}
               onUnlock={() => setIsPinLocked(false)}
             />
           )}
@@ -328,6 +415,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           onSuccess={authCallback}
         />
         <SettingsDrawer isOpen={isSettingsOpen} onClose={closeSettings} />
+        <ProfileModal isOpen={isProfileOpen} onClose={closeProfile} />
       </AppContext.Provider>
     </MotionConfig>
   );

@@ -2,15 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import {
-  Mail,
-  Sparkles,
-  Bookmark,
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
-  Calendar,
-} from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { addDaysToDateKey, formatDisplayDate } from "@/lib/date-utils";
 import { downloadWeeklyLetterPng } from "@/lib/letter-card-export";
 import { useAppContext } from "@/components/providers/AppProviders";
@@ -73,7 +65,7 @@ export function SundayLetterCard({
             </h2>
           </div>
           <span className="w-9 h-9 rounded-full zine-border bg-rail-butter text-ink flex items-center justify-center shrink-0">
-            <Mail className="w-4 h-4" />
+            <SolarDuotone.Mail className="w-4 h-4" />
           </span>
         </header>
 
@@ -90,9 +82,9 @@ export function SundayLetterCard({
             className="inline-flex items-center gap-2 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-5 py-2.5 text-[13px] font-bold hover:opacity-95 disabled:opacity-55"
           >
             {isGenerating ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <SolarLinear.Spinner className="w-4 h-4 animate-spin" />
             ) : (
-              <Sparkles className="w-4 h-4" />
+              <SolarDuotone.Sparkles className="w-4 h-4" />
             )}
             <span>
               {isGenerating
@@ -140,7 +132,7 @@ export function SundayLetterCard({
                 aria-label="Previous week letter"
                 className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center disabled:opacity-35"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <SolarLinear.ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 type="button"
@@ -149,12 +141,12 @@ export function SundayLetterCard({
                 aria-label="Next week letter"
                 className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center disabled:opacity-35"
               >
-                <ChevronRight className="w-4 h-4" />
+                <SolarLinear.ChevronRight className="w-4 h-4" />
               </button>
             </>
           )}
           <span className="w-9 h-9 rounded-full zine-border bg-rail-butter text-ink flex items-center justify-center">
-            <Mail className="w-4 h-4" />
+            <SolarDuotone.Mail className="w-4 h-4" />
           </span>
         </div>
       </header>
@@ -181,7 +173,7 @@ export function SundayLetterCard({
               href={`/journal?date=${letter.bestDayDate}`}
               className="inline-flex items-center gap-1 rounded-full zine-border bg-paper-bg px-2.5 py-0.5 text-[11px] text-ink hover:bg-rail-mint"
             >
-              <Calendar className="w-3 h-3" />
+              <SolarLinear.Calendar className="w-3 h-3" />
               Best Day: {formatDisplayDate(letter.bestDayDate)}
             </Link>
           </>
@@ -197,9 +189,9 @@ export function SundayLetterCard({
           className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-paper-bg px-4 py-2 text-[12px] font-bold hover:opacity-85 disabled:opacity-50"
         >
           {isGenerating ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            <SolarLinear.Spinner className="w-3.5 h-3.5 animate-spin" />
           ) : (
-            <Sparkles className="w-3.5 h-3.5" />
+            <SolarDuotone.Sparkles className="w-3.5 h-3.5" />
           )}
           <span>
             {isGenerating ? "Refreshing..." : "Generate / Refresh"}
@@ -222,7 +214,7 @@ export function SundayLetterCard({
           }
           className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-4 py-2 text-[12px] font-bold active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
         >
-          <Bookmark className="w-3.5 h-3.5" />
+          <SolarDuotone.Bookmark className="w-3.5 h-3.5" />
           <span>Save Card</span>
         </button>
       </footer>

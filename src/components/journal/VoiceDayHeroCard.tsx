@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Mic, Square, Loader2, Sparkles } from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { InlineAudioPlayer } from "@/components/today/InlineAudioPlayer";
 import {
   formatDurationSec,
@@ -158,11 +158,11 @@ export function VoiceDayHeroCard({
             }`}
           >
             {isUploadingAudio ? (
-              <Loader2 className="w-6 h-6 animate-spin" />
+              <SolarLinear.Spinner className="w-6 h-6 animate-spin" />
             ) : recState === "recording" ? (
-              <Square className="w-5 h-5 fill-current" />
+              <SolarLinear.Stop className="w-5 h-5 fill-current" />
             ) : (
-              <Mic className="w-6 h-6" />
+              <SolarDuotone.Mic className="w-6 h-6" />
             )}
           </motion.button>
         </div>
@@ -193,7 +193,7 @@ export function VoiceDayHeroCard({
           </h2>
 
           <p className="text-[12px] sm:text-[12.5px] leading-snug text-muted-ink flex items-start gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-[#D99B16] shrink-0 mt-0.5" />
+            <SolarDuotone.Sparkles className="w-3.5 h-3.5 text-[#D99B16] shrink-0 mt-0.5" />
             <span>
               Speak naturally — automatically fills your mood, sleep, habits,
               diary, grateful list, wins &amp; memories.

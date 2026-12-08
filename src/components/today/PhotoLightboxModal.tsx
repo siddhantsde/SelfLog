@@ -2,7 +2,7 @@
 
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, RefreshCw, Trash2 } from "lucide-react";
+import { SolarLinear } from "@/components/icons/SolarIcons";
 
 interface PhotoLightboxModalProps {
   isOpen: boolean;
@@ -53,7 +53,7 @@ export function PhotoLightboxModal({
                 aria-label="Close photo"
                 className="w-8 h-8 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center hover:opacity-80"
               >
-                <X className="w-4 h-4" />
+                <SolarLinear.Close className="w-4 h-4" />
               </button>
             </div>
 
@@ -75,7 +75,7 @@ export function PhotoLightboxModal({
                   }}
                   className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-paper-bg px-3.5 py-1.5 text-[12px] font-bold hover:opacity-85"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <SolarLinear.Refresh className="w-3.5 h-3.5" />
                   Replace
                 </button>
                 <button
@@ -86,7 +86,7 @@ export function PhotoLightboxModal({
                   }}
                   className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-rail-blush text-ink px-3.5 py-1.5 text-[12px] font-bold hover:opacity-90"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <SolarLinear.Trash className="w-3.5 h-3.5" />
                   Delete
                 </button>
               </div>

@@ -2,10 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import {
-  Minus,
-  Plus,
-} from "lucide-react";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
@@ -37,7 +33,7 @@ function MoodFaceSvg({ id }: { id: MoodId }) {
   switch (id) {
     case "great":
       return (
-        <svg viewBox="0 0 36 36" className="w-7 h-7" aria-hidden="true">
+        <svg viewBox="0 0 36 36" className="w-8 h-8" aria-hidden="true">
           <circle
             cx="18"
             cy="18"
@@ -64,7 +60,7 @@ function MoodFaceSvg({ id }: { id: MoodId }) {
       );
     case "good":
       return (
-        <svg viewBox="0 0 36 36" className="w-7 h-7" aria-hidden="true">
+        <svg viewBox="0 0 36 36" className="w-8 h-8" aria-hidden="true">
           <circle
             cx="18"
             cy="18"
@@ -91,7 +87,7 @@ function MoodFaceSvg({ id }: { id: MoodId }) {
       );
     case "okay":
       return (
-        <svg viewBox="0 0 36 36" className="w-7 h-7" aria-hidden="true">
+        <svg viewBox="0 0 36 36" className="w-8 h-8" aria-hidden="true">
           <circle
             cx="18"
             cy="18"
@@ -115,7 +111,7 @@ function MoodFaceSvg({ id }: { id: MoodId }) {
       );
     case "low":
       return (
-        <svg viewBox="0 0 36 36" className="w-7 h-7" aria-hidden="true">
+        <svg viewBox="0 0 36 36" className="w-8 h-8" aria-hidden="true">
           <circle
             cx="18"
             cy="18"
@@ -137,7 +133,7 @@ function MoodFaceSvg({ id }: { id: MoodId }) {
       );
     case "tough":
       return (
-        <svg viewBox="0 0 36 36" className="w-7 h-7" aria-hidden="true">
+        <svg viewBox="0 0 36 36" className="w-8 h-8" aria-hidden="true">
           <circle
             cx="18"
             cy="18"
@@ -430,12 +426,7 @@ export function UnifiedDailyCheckInCard({
         <div className={`py-5 first:pt-0 last:pb-0 flex flex-col gap-3.5 ${ringClass("mood")}`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span
-                style={{ backgroundColor: "#FEF7D6" }}
-                className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
-              >
-                <SolarDuotone.Smile className="w-4 h-4 text-[#D99B16]" />
-              </span>
+              <SolarDuotone.Smile className="w-6 h-6 text-[#D99B16] shrink-0" />
               <h2 className="text-[14px] font-bold text-ink">Daily Mood</h2>
             </div>
 
@@ -484,12 +475,7 @@ export function UnifiedDailyCheckInCard({
         <div className={`py-5 first:pt-0 last:pb-0 flex flex-col gap-3.5 ${ringClass("day_score")}`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span
-                style={{ backgroundColor: "#E2F5EE" }}
-                className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
-              >
-                <SolarDuotone.Star className="w-4 h-4 text-[#1E9B71]" />
-              </span>
+              <SolarDuotone.Star className="w-6 h-6 text-[#1E9B71] shrink-0" />
               <h2 className="text-[14px] font-bold text-ink">Day Score</h2>
             </div>
 
@@ -539,12 +525,7 @@ export function UnifiedDailyCheckInCard({
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span
-                style={{ backgroundColor: "#E6ECFE" }}
-                className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
-              >
-                <SolarDuotone.Moon className="w-4 h-4 text-[#5B7CFA]" />
-              </span>
+              <SolarDuotone.Moon className="w-6 h-6 text-[#5B7CFA] shrink-0" />
               <h2 className="text-[14px] font-bold text-ink whitespace-nowrap">
                 Sleep
               </h2>
@@ -565,7 +546,7 @@ export function UnifiedDailyCheckInCard({
               }}
               className="w-7 h-7 rounded-full zine-border bg-paper-bg flex items-center justify-center shrink-0 hover:bg-rail-sky"
             >
-              <Minus className="w-3.5 h-3.5" />
+              <SolarLinear.Minus className="w-4 h-4" />
             </button>
 
             <div className="relative flex-1 flex items-center h-7">
@@ -607,7 +588,7 @@ export function UnifiedDailyCheckInCard({
               }}
               className="w-7 h-7 rounded-full zine-border bg-paper-bg flex items-center justify-center shrink-0 hover:bg-rail-sky"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <SolarLinear.Plus className="w-4 h-4" />
             </button>
           </div>
 
@@ -627,12 +608,7 @@ export function UnifiedDailyCheckInCard({
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span
-                style={{ backgroundColor: "#F1E8FC" }}
-                className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
-              >
-                <SolarDuotone.Smartphone className="w-4 h-4 text-[#9B67D8]" />
-              </span>
+              <SolarDuotone.Smartphone className="w-6 h-6 text-[#9B67D8] shrink-0" />
               <h2 className="text-[14px] font-bold text-ink whitespace-nowrap">
                 Screen Time
               </h2>
@@ -653,7 +629,7 @@ export function UnifiedDailyCheckInCard({
               }}
               className="w-7 h-7 rounded-full zine-border bg-paper-bg flex items-center justify-center shrink-0 hover:bg-rail-butter"
             >
-              <Minus className="w-3.5 h-3.5" />
+              <SolarLinear.Minus className="w-4 h-4" />
             </button>
 
             <div className="relative flex-1 flex items-center h-7">
@@ -695,7 +671,7 @@ export function UnifiedDailyCheckInCard({
               }}
               className="w-7 h-7 rounded-full zine-border bg-paper-bg flex items-center justify-center shrink-0 hover:bg-rail-butter"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <SolarLinear.Plus className="w-4 h-4" />
             </button>
           </div>
 
@@ -708,63 +684,12 @@ export function UnifiedDailyCheckInCard({
         </div>
       )}
 
-      {/* 5. ENERGY LEVEL */}
-      {showEnergy && (
-        <div className={`py-5 first:pt-0 last:pb-0 flex flex-col gap-3.5 ${ringClass("energy")}`}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span
-                style={{ backgroundColor: "#FEF3D6" }}
-                className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
-              >
-                <SolarDuotone.Bolt className="w-4 h-4 text-[#F59E0B]" />
-              </span>
-              <h2 className="text-[14px] font-bold text-ink">Energy Level</h2>
-            </div>
-
-            <span className="rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold text-ink">
-              {ENERGY_OPTIONS.find((e) => e.id === energyLevel)?.label ??
-                "Tap one"}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            {ENERGY_OPTIONS.map((opt) => {
-              const active = energyLevel === opt.id;
-              return (
-                <motion.button
-                  key={opt.id}
-                  whileTap={{ scale: 0.95 }}
-                  type="button"
-                  onClick={() => onChangeEnergy(active ? null : opt.id)}
-                  aria-pressed={active}
-                  style={active ? { backgroundColor: opt.tint } : undefined}
-                  className={`rounded-[12px] zine-border px-3 py-2.5 flex items-center justify-center gap-2 transition-colors ${
-                    active
-                      ? "zine-shadow-sm text-[#232721]"
-                      : "bg-paper-bg/75 text-ink hover:bg-paper-bg"
-                  }`}
-                >
-                  <EnergySvg id={opt.id} />
-                  <span className="text-[12px] font-bold">{opt.label}</span>
-                </motion.button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 6. EMOTIONS (Multi-Select) */}
+      {/* 5. EMOTIONS (Multi-Select) */}
       {showEmotions && (
         <div className={`py-5 first:pt-0 last:pb-0 flex flex-col gap-3.5 ${ringClass("emotions")}`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span
-                style={{ backgroundColor: "#FCE8EE" }}
-                className="w-8 h-8 rounded-[10px] zine-border flex items-center justify-center shrink-0"
-              >
-                <SolarDuotone.Heart className="w-4 h-4 text-[#E86F88]" />
-              </span>
+              <SolarDuotone.Heart className="w-6 h-6 text-[#E86F88] shrink-0" />
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <h2 className="text-[14px] font-bold text-ink">Emotions</h2>
                 <span className="text-[12px] text-muted-ink">
@@ -805,7 +730,7 @@ export function UnifiedDailyCheckInCard({
                   }`}
                 >
                   <Icon
-                    className="w-3.5 h-3.5 shrink-0"
+                    className="w-[18px] h-[18px] shrink-0"
                     style={{ color: em.color }}
                   />
                   <span>{em.label}</span>

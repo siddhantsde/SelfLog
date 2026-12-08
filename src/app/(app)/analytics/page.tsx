@@ -2,14 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Search,
-  Sparkles,
-  Loader2,
-  Lock,
-  AlertCircle,
-  Flame,
-} from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
@@ -212,7 +205,7 @@ export default function AnalyticsPage() {
         className="flex items-center gap-2"
       >
         <div className="flex-1 flex items-center gap-2 rounded-full bg-card-surface zine-border zine-shadow-sm px-3.5 py-2">
-          <Search className="w-4 h-4 text-muted-ink shrink-0" />
+          <SolarLinear.Search className="w-4 h-4 text-muted-ink shrink-0" />
           <label htmlFor="past-self-search" className="sr-only">
             Ask your past self anything
           </label>
@@ -232,9 +225,9 @@ export default function AnalyticsPage() {
           className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm shrink-0 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform disabled:opacity-50"
         >
           {isAsking ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <SolarLinear.Spinner className="w-4 h-4 animate-spin" />
           ) : (
-            <Sparkles className="w-4 h-4" />
+            <SolarDuotone.Sparkles className="w-4 h-4" />
           )}
         </button>
       </form>
@@ -271,7 +264,7 @@ export default function AnalyticsPage() {
             className="mb-5 rounded-[14px] zine-border zine-shadow-sm bg-rail-blush text-ink px-4 py-3 flex items-center justify-between gap-3"
           >
             <span className="text-[13px] font-bold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+              <SolarLinear.Alert className="w-4 h-4 shrink-0" />
               {toastError}
             </span>
             <button
@@ -288,7 +281,7 @@ export default function AnalyticsPage() {
       {!sessionPending && !session?.user ? (
         <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
           <div className="w-12 h-12 rounded-full zine-border bg-marigold text-on-marigold flex items-center justify-center">
-            <Lock className="w-5 h-5" />
+            <SolarLinear.Lock className="w-5 h-5" />
           </div>
           <h2 className="font-headline text-[26px] leading-[32px] font-bold">
             Quiet patterns &amp; Sunday Letters
@@ -367,7 +360,7 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-4 gap-2 sm:gap-3">
             <div className="rounded-[10px] bg-card-surface zine-dashed py-2.5 px-2 flex flex-col items-center text-center">
               <span className="font-headline text-[18px] sm:text-[22px] font-bold text-ink tabular-nums flex items-center gap-1">
-                <Flame className="w-3.5 h-3.5 text-handwritten-ink hidden sm:inline" />
+                <SolarDuotone.Fire className="w-3.5 h-3.5 text-handwritten-ink hidden sm:inline" />
                 {summary?.current_streak ?? 0}d
               </span>
               <span className="text-[11px] font-bold text-muted-ink">

@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, X } from "lucide-react";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
@@ -24,20 +23,17 @@ import {
 } from "@/components/book/PhotoCalendarGrid";
 import { BookPageReader } from "@/components/book/BookPageReader";
 import { PhysicalDiaryReaderPage } from "@/components/book/PhysicalDiaryReaderPage";
-import { SelfieTimelapseModal } from "@/components/book/SelfieTimelapseModal";
 import { BucketListTab } from "@/components/book/BucketListTab";
-import { VoiceBoxTab } from "@/components/book/VoiceBoxTab";
 import { MoodFaceSvg, normalizeBookMood } from "@/components/book/MoodFaceSvg";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
-type MemoriesTabId = "calendar" | "diary" | "selfies" | "bucket" | "voices";
+type MemoriesTabId = "calendar" | "diary" | "selfies" | "bucket";
 
 const MEMORY_TABS: Array<{ id: MemoriesTabId; label: string }> = [
   { id: "calendar", label: "Calendar" },
   { id: "diary", label: "Diary" },
   { id: "selfies", label: "Photos" },
   { id: "bucket", label: "Bucket List" },
-  { id: "voices", label: "Voice Box" },
 ];
 
 function getWeekMonthYearLabel(
@@ -97,7 +93,6 @@ export default function MemoriesPage() {
     Array<{ entry_date: string; url: string; caption: string }>
   >([]);
   const [isSelfiesLoading, setIsSelfiesLoading] = useState(false);
-  const [isTimelapseOpen, setIsTimelapseOpen] = useState(false);
 
   // Photo lightbox
   const [lightboxPhoto, setLightboxPhoto] = useState<{
@@ -403,7 +398,7 @@ export default function MemoriesPage() {
             {/* Clean Search Input (Calendar view) */}
             {view === "calendar" && (
               <div className="relative w-full sm:w-[240px]">
-                <Search className="w-3.5 h-3.5 text-muted-ink absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <SolarLinear.Search className="w-3.5 h-3.5 text-muted-ink absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -606,18 +601,6 @@ export default function MemoriesPage() {
                     <span>All Day Photos ({allDayPhotos.length})</span>
                   </button>
                 </div>
-
-                {vaultMode === "selfies" && selfies.length > 0 && (
-                  <motion.button
-                    whileTap={{ scale: 0.96 }}
-                    type="button"
-                    onClick={() => setIsTimelapseOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm px-4 py-2 text-[12px] font-bold hover:opacity-95"
-                  >
-                    <SolarLinear.Play className="w-3.5 h-3.5" />
-                    <span>Play Timelapse</span>
-                  </motion.button>
-                )}
               </div>
 
               {isSelfiesLoading ? (
@@ -636,7 +619,7 @@ export default function MemoriesPage() {
                     </h3>
                     <p className="text-[13px] text-muted-ink max-w-sm">
                       Snap a quick selfie in Journal to build your visual
-                      timelapse across the year.
+                      gallery across the year.
                     </p>
                     <Link
                       href="/journal"
@@ -732,9 +715,6 @@ export default function MemoriesPage() {
               onOpenPhoto={(url, caption) => setLightboxPhoto({ url, caption })}
             />
           )}
-
-          {/* 5. VOICE BOX TAB */}
-          {view === "voices" && <VoiceBoxTab />}
         </div>
       )}
 
@@ -767,7 +747,7 @@ export default function MemoriesPage() {
                   aria-label="Close day reader"
                   className="w-8 h-8 rounded-full bg-card-surface zine-border flex items-center justify-center"
                 >
-                  <X className="w-4 h-4" />
+                  <SolarLinear.Close className="w-4 h-4" />
                 </button>
               </div>
               <BookPageReader
@@ -782,13 +762,6 @@ export default function MemoriesPage() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Selfie Timelapse Modal */}
-      <SelfieTimelapseModal
-        isOpen={isTimelapseOpen}
-        selfies={selfies}
-        onClose={() => setIsTimelapseOpen(false)}
-      />
 
       {/* Fullscreen Photo Lightbox */}
       <AnimatePresence>
@@ -823,7 +796,7 @@ export default function MemoriesPage() {
                   aria-label="Close photo"
                   className="w-8 h-8 rounded-full bg-paper-bg zine-border flex items-center justify-center shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <SolarLinear.Close className="w-4 h-4" />
                 </button>
               </div>
               <div className="rounded-[10px] zine-border overflow-hidden bg-paper-bg max-h-[70vh] flex items-center justify-center">

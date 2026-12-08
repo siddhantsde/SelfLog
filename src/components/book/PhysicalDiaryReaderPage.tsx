@@ -3,26 +3,12 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  Sun,
-  Moon,
-  Smartphone,
-  Zap,
-  Heart,
-  Star,
-  Bookmark,
-  Play,
-  Pause,
-  Check,
-  ArrowRight,
-  PenLine,
-} from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { BookEntryItem } from "./types";
 import {
   BOOK_MOOD_META,
   BOOK_SCORE_SPECTRUM,
   EMOTION_LABELS,
-  ENERGY_LABELS,
   MoodFaceSvg,
   normalizeBookMood,
 } from "./MoodFaceSvg";
@@ -116,9 +102,6 @@ export function PhysicalDiaryReaderPage({
     entry?.day_score && BOOK_SCORE_SPECTRUM[entry.day_score]
       ? BOOK_SCORE_SPECTRUM[entry.day_score]
       : null;
-  const energyMeta = entry?.energy_level
-    ? ENERGY_LABELS[entry.energy_level]
-    : null;
 
   const fontStyle = entry?.diary_sections?.font_style ?? "handwriting";
   const fontClass = FONT_CLASS_MAP[fontStyle] ?? FONT_CLASS_MAP.handwriting;
@@ -331,7 +314,7 @@ export function PhysicalDiaryReaderPage({
                 <header className="flex items-center justify-between gap-3 pb-3 border-b border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)]">
                   <div className="flex items-center gap-2">
                     <span className="w-7 h-7 rounded-[8px] zine-border bg-rail-butter flex items-center justify-center shrink-0">
-                      <Sun className="w-3.5 h-3.5 text-[#D99B16]" />
+                      <SolarDuotone.Sun className="w-3.5 h-3.5 text-[#D99B16]" />
                     </span>
                     <span className="text-[11.5px] font-bold uppercase tracking-wider text-muted-ink">
                       {fullDate}
@@ -341,7 +324,7 @@ export function PhysicalDiaryReaderPage({
 
                 <div className="diary-ruled-surface flex-1 min-h-[320px] flex flex-col items-center justify-center text-center gap-3.5 px-4">
                   <div className="w-12 h-12 rounded-full bg-rail-mint zine-border flex items-center justify-center">
-                    <PenLine className="w-5 h-5 text-[#2D533E] dark:text-[#A8C98E]" />
+                    <SolarLinear.Pen className="w-5 h-5 text-[#2D533E] dark:text-[#A8C98E]" />
                   </div>
                   <div className="flex flex-col gap-1">
                     <h2 className="font-headline text-[21px] font-bold text-ink">
@@ -357,7 +340,7 @@ export function PhysicalDiaryReaderPage({
                     className="inline-flex items-center gap-1.5 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm px-5 py-2 text-[12.5px] font-bold hover:opacity-95"
                   >
                     <span>Write for This Day</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <SolarLinear.ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </>
@@ -368,7 +351,7 @@ export function PhysicalDiaryReaderPage({
               <div className="flex flex-col gap-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="w-7 h-7 rounded-[8px] zine-border bg-rail-butter flex items-center justify-center shrink-0">
-                    <Sun className="w-3.5 h-3.5 text-[#D99B16]" />
+                    <SolarDuotone.Sun className="w-3.5 h-3.5 text-[#D99B16]" />
                   </span>
                   <span className="text-[11.5px] font-bold uppercase tracking-wider text-muted-ink">
                     {fullDate}
@@ -448,9 +431,7 @@ export function PhysicalDiaryReaderPage({
                         : "bg-card-surface text-muted-ink hover:text-ink"
                     }`}
                   >
-                    <Star
-                      className={`w-3.5 h-3.5 ${isFav ? "fill-current" : ""}`}
-                    />
+                    <SolarDuotone.Star className="w-4 h-4" />
                   </motion.button>
 
                   <Link
@@ -458,7 +439,7 @@ export function PhysicalDiaryReaderPage({
                     className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#2D533E] dark:text-[#A8C98E] hover:underline"
                   >
                     <span>Edit</span>
-                    <ArrowRight className="w-3 h-3" />
+                    <SolarLinear.ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>
               </div>
@@ -467,32 +448,25 @@ export function PhysicalDiaryReaderPage({
             {/* 2. Handwritten Vitals, Emotions & Habits Strip (On the Paper) */}
             {(entry.sleep_hours !== null ||
               entry.screen_time_min !== null ||
-              energyMeta ||
               (entry.emotions && entry.emotions.length > 0) ||
               (entry.habits_completed && entry.habits_completed.length > 0)) && (
               <div className="pb-3 border-b border-dashed border-[rgba(96,130,168,0.28)] dark:border-[rgba(235,226,208,0.16)] flex flex-col gap-2">
                 {(entry.sleep_hours !== null ||
-                  entry.screen_time_min !== null ||
-                  energyMeta) && (
+                  entry.screen_time_min !== null) && (
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-handwriting text-[16px] text-ink">
                     {entry.sleep_hours !== null && (
                       <span className="inline-flex items-center gap-1.5">
-                        <Moon className="w-3.5 h-3.5 text-[#4A6CF7]" />
+                        <SolarDuotone.Moon className="w-3.5 h-3.5 text-[#4A6CF7]" />
                         <span>Slept {entry.sleep_hours} hrs</span>
                       </span>
                     )}
                     {entry.screen_time_min !== null && (
                       <span className="inline-flex items-center gap-1.5">
-                        <Smartphone className="w-3.5 h-3.5 text-[#8E54D1]" />
+                        <SolarDuotone.Smartphone className="w-3.5 h-3.5 text-[#8E54D1]" />
                         <span>{formatScreenMin(entry.screen_time_min)} screen</span>
                       </span>
                     )}
-                    {energyMeta && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Zap className="w-3.5 h-3.5 text-[#D97706]" />
-                        <span>{energyMeta.label} energy</span>
-                      </span>
-                    )}
+
                   </div>
                 )}
 
@@ -520,7 +494,7 @@ export function PhysicalDiaryReaderPage({
                         key={`${h.name}-${i}`}
                         className="inline-flex items-center gap-1"
                       >
-                        <Check className="w-3.5 h-3.5" strokeWidth={2.6} />
+                        <SolarLinear.Check className="w-3.5 h-3.5" strokeWidth={2.6} />
                         <span>{h.name}</span>
                       </span>
                     ))}
@@ -532,74 +506,75 @@ export function PhysicalDiaryReaderPage({
             {/* 3. Scrapbook Polaroid Clippings & Slim Voice Tape Clip */}
             {(scrapbookPhotos.length > 0 || entry.audio_url) && (
               <div className="flex flex-col gap-3">
-                {entry.audio_url && (
-                  <div className="rounded-full bg-rail-blush/85 zine-border px-3 py-1.5 flex items-center gap-2.5 max-w-md">
-                    <audio
-                      ref={audioRef}
-                      src={entry.audio_url}
-                      preload="metadata"
-                      onLoadedMetadata={(e) => {
-                        const d = e.currentTarget.duration;
-                        if (Number.isFinite(d) && d > 0)
-                          setDuration(Math.round(d));
-                      }}
-                      onTimeUpdate={(e) =>
-                        setCurrentTime(e.currentTarget.currentTime)
-                      }
-                      onEnded={() => {
-                        setIsPlaying(false);
-                        setCurrentTime(0);
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={togglePlay}
-                      aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
-                      className="w-7 h-7 rounded-full zine-border bg-card-surface text-ink flex items-center justify-center shrink-0"
-                    >
-                      {isPlaying ? (
-                        <Pause className="w-3 h-3 fill-current" />
-                      ) : (
-                        <Play className="w-3 h-3 fill-current ml-0.5" />
-                      )}
-                    </button>
-                    <span className="text-[11px] font-bold text-ink whitespace-nowrap">
-                      Voice Note
-                    </span>
-                    <div className="flex-1 relative h-1.5 rounded-full bg-paper-grid overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-forest"
-                        style={{
-                          width: `${
-                            duration > 0
-                              ? Math.min(100, (currentTime / duration) * 100)
-                              : 0
-                          }%`,
+                {entry.audio_url && (() => {
+                  const pct =
+                    duration > 0
+                      ? Math.min(100, (currentTime / duration) * 100)
+                      : 0;
+                  return (
+                    <div className="rounded-full border-[1.5px] border-[#232721] dark:border-[#3B4239] bg-[#F4EFE6] dark:bg-[#252823] px-3.5 py-2 flex items-center gap-3 max-w-md">
+                      <audio
+                        ref={audioRef}
+                        src={entry.audio_url}
+                        preload="metadata"
+                        onLoadedMetadata={(e) => {
+                          const d = e.currentTarget.duration;
+                          if (Number.isFinite(d) && d > 0)
+                            setDuration(Math.round(d));
+                        }}
+                        onTimeUpdate={(e) =>
+                          setCurrentTime(e.currentTarget.currentTime)
+                        }
+                        onEnded={() => {
+                          setIsPlaying(false);
+                          setCurrentTime(0);
                         }}
                       />
-                      <input
-                        type="range"
-                        min={0}
-                        max={Math.max(1, duration)}
-                        step={0.1}
-                        value={currentTime}
-                        onChange={(e) => {
-                          const next = Number(e.target.value);
-                          setCurrentTime(next);
-                          if (audioRef.current)
-                            audioRef.current.currentTime = next;
-                        }}
-                        aria-label="Seek voice note"
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                      />
+                      <button
+                        type="button"
+                        onClick={togglePlay}
+                        aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
+                        className="w-8 h-8 rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-[#FFFDF9] dark:text-[#F7F8F5] flex items-center justify-center shrink-0 transition-transform hover:scale-[1.04]"
+                      >
+                        {isPlaying ? (
+                          <SolarLinear.Pause className="w-3.5 h-3.5 fill-current" />
+                        ) : (
+                          <SolarLinear.Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                        )}
+                      </button>
+                      <div className="flex-1 relative h-2 rounded-full bg-[#D8D1C5] dark:bg-[#3F453D]">
+                        <div
+                          className="h-full rounded-full bg-[#2D533E] dark:bg-[#E2BE5C] transition-[width] duration-75"
+                          style={{ width: `${pct}%` }}
+                        />
+                        <span
+                          aria-hidden="true"
+                          style={{ left: `calc(${pct}% - 7px)` }}
+                          className="pointer-events-none absolute top-1/2 -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-[#FFFDF9] border-2 border-[#232721] dark:bg-[#E2BE5C] dark:border-[#121411] shadow-xs"
+                        />
+                        <input
+                          type="range"
+                          min={0}
+                          max={Math.max(1, duration)}
+                          step={0.1}
+                          value={currentTime}
+                          onChange={(e) => {
+                            const next = Number(e.target.value);
+                            setCurrentTime(next);
+                            if (audioRef.current)
+                              audioRef.current.currentTime = next;
+                          }}
+                          aria-label="Seek voice note"
+                          className="absolute -inset-y-1.5 inset-x-0 w-full h-5 opacity-0 cursor-pointer"
+                        />
+                      </div>
+                      <span className="text-[12px] font-bold tabular-nums text-[#232721] dark:text-[#F1EFE9] shrink-0">
+                        {formatDurationSec(currentTime)} /{" "}
+                        {formatDurationSec(duration)}
+                      </span>
                     </div>
-                    <span className="text-[11px] font-bold tabular-nums text-ink shrink-0">
-                      {isPlaying
-                        ? formatDurationSec(currentTime)
-                        : formatDurationSec(duration)}
-                    </span>
-                  </div>
-                )}
+                  );
+                })()}
 
                 {scrapbookPhotos.length > 0 && (
                   <div className="flex flex-wrap gap-3.5 pt-1">
@@ -650,7 +625,7 @@ export function PhysicalDiaryReaderPage({
             {gratefulItems.length > 0 && (
               <div className="pt-2 border-t border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)] flex flex-col gap-1">
                 <div className="flex items-center gap-1.5">
-                  <Heart className="w-3.5 h-3.5 text-[#D94D7A]" />
+                  <SolarDuotone.Heart className="w-3.5 h-3.5 text-[#D94D7A]" />
                   <h3 className="text-[11px] font-bold uppercase tracking-wider text-ink">
                     I&apos;m Grateful For
                   </h3>
@@ -676,7 +651,7 @@ export function PhysicalDiaryReaderPage({
                 {winText && (
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-1.5">
-                      <Star className="w-3.5 h-3.5 text-[#D99B16]" />
+                      <SolarDuotone.Star className="w-3.5 h-3.5 text-[#D99B16]" />
                       <h3 className="text-[11px] font-bold uppercase tracking-wider text-ink">
                         Today&apos;s Win
                       </h3>
@@ -692,7 +667,7 @@ export function PhysicalDiaryReaderPage({
                 {memoriesText && (
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-1.5">
-                      <Bookmark className="w-3.5 h-3.5 text-[#EA6B3D]" />
+                      <SolarDuotone.Bookmark className="w-3.5 h-3.5 text-[#EA6B3D]" />
                       <h3 className="text-[11px] font-bold uppercase tracking-wider text-ink">
                         Memories from Today
                       </h3>

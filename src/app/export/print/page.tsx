@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Printer, ArrowLeft } from "lucide-react";
+import { SolarLinear } from "@/components/icons/SolarIcons";
 import { formatDisplayDate } from "@/lib/date-utils";
 
 interface ExportData {
@@ -53,7 +53,7 @@ export default function PrintableBookPage() {
           href="/home"
           className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[#1F1D1B] bg-[#FFFFFF] px-4 py-1.5 text-[12px] font-semibold"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <SolarLinear.ArrowLeft className="w-3.5 h-3.5" />
           Back to Home
         </Link>
 
@@ -63,7 +63,7 @@ export default function PrintableBookPage() {
           disabled={!data}
           className="inline-flex items-center gap-1.5 rounded-full border-[1.25px] border-[#1F1D1B] bg-[#1F1D1B] text-[#FFFFFF] px-5 py-1.5 text-[12px] font-semibold disabled:opacity-50"
         >
-          <Printer className="w-3.5 h-3.5" />
+          <SolarLinear.Printer className="w-3.5 h-3.5" />
           Print / Save PDF
         </button>
       </div>

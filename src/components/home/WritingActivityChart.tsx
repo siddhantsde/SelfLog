@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Mic } from "lucide-react";
+import { SolarDuotone } from "@/components/icons/SolarIcons";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 export interface UsageDayPoint {
@@ -55,7 +55,6 @@ function formatAxisDay(dateKey: string, range: 7 | 14): string {
 
 export function WritingActivityChart({
   series30d,
-  lifetimeStats,
   todayKey,
 }: WritingActivityChartProps) {
   const router = useRouter();
@@ -65,6 +64,18 @@ export function WritingActivityChart({
   const visibleSeries = useMemo(() => {
     return range === 7 ? series30d.slice(-7) : series30d.slice(-14);
   }, [series30d, range]);
+
+  const summaryStats = useMemo(() => {
+    const activeDays = visibleSeries.filter(
+      (d) => d.word_count > 0 || d.has_entry
+    ).length;
+    const totalWords = visibleSeries.reduce((sum, d) => sum + d.word_count, 0);
+    const avgPerDay =
+      visibleSeries.length > 0
+        ? Math.round(totalWords / visibleSeries.length)
+        : 0;
+    return { activeDays, totalWords, avgPerDay };
+  }, [visibleSeries]);
 
   const maxWords = useMemo(() => {
     const rawMax = Math.max(
@@ -83,14 +94,15 @@ export function WritingActivityChart({
     [visibleSeries]
   );
 
-  const activeBar = hoveredIdx !== null ? visibleSeries[hoveredIdx] ?? null : null;
+  const activeBar =
+    hoveredIdx !== null ? visibleSeries[hoveredIdx] ?? null : null;
 
   return (
     <article className="w-full rounded-[14px] bg-card-surface zine-border zine-shadow p-5 md:p-6 flex flex-col gap-3.5">
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col">
-          <h2 className="font-headline text-[21px] leading-[26px] font-bold text-ink">
+          <h2 className="font-headline text-[21px] leading-[26px] font-semibold tracking-[-0.02em] text-ink">
             Your Writing Activity
           </h2>
           <span className="text-[12px] font-medium text-muted-ink">
@@ -120,15 +132,15 @@ export function WritingActivityChart({
                     transition={{ duration: 0.2, ease: SILKY_EASE }}
                   />
                 )}
-                <span className="relative z-10">{r} Days</span>
+                <span className="relative z-10">{r}D</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* STRICTLY FIXED-HEIGHT (h-9) INFO STRIP — Zero hover jump */}
-      <div className="h-9 rounded-[10px] bg-paper-bg zine-border px-3 flex items-center justify-between gap-2 text-[12px] overflow-hidden">
+      {/* STRICTLY FIXED-HEIGHT (h-9) DYNAMIC READOUT BAR */}
+      <div className="h-9 rounded-[10px] bg-[#F3F1E8] dark:bg-[#161915] zine-border px-3 flex items-center justify-between gap-2 text-[12px] overflow-hidden">
         {activeBar ? (
           <>
             <div className="flex items-center gap-2 min-w-0">
@@ -140,13 +152,20 @@ export function WritingActivityChart({
                 {activeBar.word_count} words
               </span>
               {activeBar.has_voice && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-forest shrink-0">
-                  · <Mic className="w-3 h-3" /> Voice saved
+                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-card-surface border border-paper-grid px-2 py-0.5 text-[10.5px] font-bold text-[#D96B52] shrink-0">
+                  <SolarDuotone.Mic className="w-3 h-3" />
+                  Voice note
+                </span>
+              )}
+              {activeBar.has_photo && (
+                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-card-surface border border-paper-grid px-2 py-0.5 text-[10.5px] font-bold text-[#3B82F6] shrink-0">
+                  <SolarDuotone.Gallery className="w-3 h-3" />
+                  Photo
                 </span>
               )}
             </div>
             {activeBar.has_entry || activeBar.word_count > 0 ? (
-              <span className="text-[11px] font-bold text-forest shrink-0">
+              <span className="text-[11px] font-bold text-forest dark:text-sage shrink-0">
                 Click to open →
               </span>
             ) : (
@@ -156,28 +175,38 @@ export function WritingActivityChart({
             )}
           </>
         ) : (
-          <div className="flex items-center gap-2 text-ink font-bold tabular-nums truncate">
-            <span>
-              {lifetimeStats.total_pages}{" "}
-              {lifetimeStats.total_pages === 1 ? "page" : "pages"} written
-            </span>
-            <span className="text-muted-ink">·</span>
-            <span>{lifetimeStats.total_words.toLocaleString()} total words</span>
-            <span className="text-muted-ink">·</span>
-            <span>
-              {lifetimeStats.total_voice_clips}{" "}
-              {lifetimeStats.total_voice_clips === 1
-                ? "voice note"
-                : "voice notes"}
-            </span>
+          <div className="flex items-center justify-between w-full gap-2">
+            <div className="flex items-center gap-2 text-ink font-bold tabular-nums truncate">
+              <span>
+                {summaryStats.activeDays} active{" "}
+                {summaryStats.activeDays === 1 ? "day" : "days"}
+              </span>
+              <span className="text-muted-ink">·</span>
+              <span>
+                {summaryStats.totalWords.toLocaleString()} total words
+              </span>
+              <span className="text-muted-ink">·</span>
+              <span>{summaryStats.avgPerDay} avg/day</span>
+            </div>
+
+            <div className="hidden sm:flex items-center gap-2.5 text-[10.5px] font-semibold text-muted-ink shrink-0">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E88D67]" />
+                Voice
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#5B9BD5]" />
+                Photo
+              </span>
+            </div>
           </div>
         )}
       </div>
 
-      {/* LOCKED-HEIGHT PLOT AREA (h-[170px]) */}
-      <div className="relative h-[170px] flex gap-2.5 pt-4 select-none">
+      {/* LOCKED-HEIGHT PLOT AREA (h-[185px]) */}
+      <div className="relative h-[185px] flex gap-2.5 pt-4 select-none">
         {/* Y-Axis Word Numbers */}
-        <div className="w-8 h-[132px] flex flex-col justify-between items-end text-[10px] font-bold text-muted-ink tabular-nums shrink-0">
+        <div className="w-8 h-[136px] flex flex-col justify-between items-end text-[10px] font-bold text-muted-ink tabular-nums shrink-0">
           <span>{maxWords}</span>
           <span>{Math.round(maxWords / 2)}</span>
           <span>0</span>
@@ -187,7 +216,7 @@ export function WritingActivityChart({
         <div className="relative flex-1 flex flex-col justify-between">
           {/* 3 Horizontal Dashed Guides */}
           <div
-            className="absolute inset-x-0 top-0 h-[132px] pointer-events-none flex flex-col justify-between"
+            className="absolute inset-x-0 top-0 h-[136px] pointer-events-none flex flex-col justify-between"
             aria-hidden="true"
           >
             <div className="w-full border-t border-dashed border-paper-grid" />
@@ -196,7 +225,7 @@ export function WritingActivityChart({
           </div>
 
           {!hasAnyWords && (
-            <div className="absolute inset-x-2 top-0 h-[132px] flex items-center justify-center pointer-events-none z-10">
+            <div className="absolute inset-x-2 top-0 h-[136px] flex items-center justify-center pointer-events-none z-10">
               <p className="rounded-full bg-card-surface/95 zine-dashed px-3.5 py-1.5 text-[12px] font-medium text-muted-ink text-center">
                 Nothing written yet. Talk or write today to see your first bar
                 grow.
@@ -206,7 +235,7 @@ export function WritingActivityChart({
 
           {/* Vertical Bars */}
           <div
-            className="relative z-10 h-[132px] grid items-end gap-1.5 sm:gap-2 px-1"
+            className="relative z-10 h-[136px] grid items-end gap-1.5 sm:gap-2 px-1"
             style={{
               gridTemplateColumns: `repeat(${Math.max(
                 1,
@@ -218,10 +247,11 @@ export function WritingActivityChart({
               const isToday = day.date === todayKey;
               const isActive = day.word_count > 0 || day.has_entry;
               const isHovered = hoveredIdx === idx;
+              const isDimmed = hoveredIdx !== null && hoveredIdx !== idx;
               const displayWords =
                 day.word_count > 0 ? day.word_count : day.has_entry ? 20 : 0;
               const heightPct = isActive
-                ? Math.max(10, Math.min(100, (displayWords / maxWords) * 100))
+                ? Math.max(12, Math.min(92, (displayWords / maxWords) * 92))
                 : 0;
 
               return (
@@ -238,13 +268,13 @@ export function WritingActivityChart({
                     }
                   }}
                   aria-label={`${formatShortDate(day.date)}: ${day.word_count} words`}
-                  className={`relative h-full flex flex-col justify-end items-center group focus:outline-none ${
+                  className={`relative h-full flex flex-col justify-end items-center group focus:outline-none transition-opacity duration-150 ${
                     isActive ? "cursor-pointer" : "cursor-default"
-                  }`}
+                  } ${isDimmed ? "opacity-50" : "opacity-100"}`}
                 >
-                  {/* Exact word count shown cleanly inside existing height when hovered */}
+                  {/* Exact word count shown cleanly inside headroom when hovered */}
                   {isHovered && isActive && (
-                    <span className="text-[10px] font-bold text-ink tabular-nums mb-0.5 leading-none">
+                    <span className="text-[10px] font-bold text-ink tabular-nums mb-1 leading-none">
                       {day.word_count}
                     </span>
                   )}
@@ -255,21 +285,28 @@ export function WritingActivityChart({
                       initial={{ height: 0 }}
                       animate={{ height: `${heightPct}%` }}
                       transition={{ duration: 0.35, ease: SILKY_EASE }}
-                      className={`w-full max-w-[34px] rounded-t-[6px] zine-border transition-transform ${
+                      className={`w-full max-w-[34px] rounded-t-[8px] border-[1.5px] border-[#232721] dark:border-[#3A4138] transition-transform relative overflow-hidden ${
                         isToday
-                          ? "bg-marigold"
-                          : "bg-sage"
+                          ? "bg-[#F4CE65] dark:bg-[#E2BE5C]"
+                          : "bg-[#A8C98E] dark:bg-[#7BA870]"
                       } ${isHovered ? "-translate-y-0.5 brightness-105" : ""}`}
-                    />
+                    >
+                      {!isToday && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 top-0 h-[2px] bg-white/45 dark:bg-white/25"
+                        />
+                      )}
+                    </motion.div>
                   ) : (
-                    <span className="w-full max-w-[26px] h-[4px] rounded-full border border-dashed border-muted-ink/40 mb-[1px]" />
+                    <span className="w-full max-w-[26px] h-[5px] rounded-full bg-paper-grid/80 dark:bg-[#2E332C] mb-[1px]" />
                   )}
                 </button>
               );
             })}
           </div>
 
-          {/* Date Labels Underneath */}
+          {/* Date Labels + Micro-Dots Underneath */}
           <div
             className="grid gap-1 text-center pt-1.5"
             style={{
@@ -287,18 +324,36 @@ export function WritingActivityChart({
                 idx === visibleSeries.length - 1 ||
                 idx % 3 === 0;
               return (
-                <span
+                <div
                   key={`lbl-${day.date}`}
-                  className={`text-[10px] font-bold tabular-nums truncate ${
-                    isToday ? "text-ink" : "text-muted-ink"
-                  }`}
+                  className="flex flex-col items-center gap-0.5 min-w-0"
                 >
-                  {showLabel
-                    ? isToday
-                      ? "Today"
-                      : formatAxisDay(day.date, range)
-                    : ""}
-                </span>
+                  <span
+                    className={`text-[10px] font-bold tabular-nums truncate ${
+                      isToday ? "text-ink" : "text-muted-ink"
+                    }`}
+                  >
+                    {showLabel
+                      ? isToday
+                        ? "Today"
+                        : formatAxisDay(day.date, range)
+                      : ""}
+                  </span>
+                  <div className="h-1.5 flex items-center justify-center gap-1">
+                    {day.has_voice && (
+                      <span
+                        title="Voice note"
+                        className="w-1 h-1 rounded-full bg-[#E88D67]"
+                      />
+                    )}
+                    {day.has_photo && (
+                      <span
+                        title="Photo / Selfie"
+                        className="w-1 h-1 rounded-full bg-[#5B9BD5]"
+                      />
+                    )}
+                  </div>
+                </div>
               );
             })}
           </div>

@@ -11,6 +11,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
+import { MascotAvatar } from "@/components/profile/MascotAvatars";
 import { useAppContext } from "@/components/providers/AppProviders";
 import {
   DESK_SOUNDS,
@@ -96,7 +97,7 @@ export function PersistentAppShell({
     cycleThemeMode,
     cloudSettings,
     openSettings,
-    lockWithPin,
+    openProfile,
   } = useAppContext();
   const { data: session } = useSession();
   const { isPlaying, selectedSound, togglePlay } = useAmbientAudio();
@@ -370,17 +371,23 @@ export function PersistentAppShell({
                 isCollapsed ? "flex-col gap-2" : "justify-between"
               }`}
             >
-              {/* Avatar Circle -> /profile */}
-              <Link
-                href="/profile"
+              {/* Avatar Circle -> Profile Popup Modal */}
+              <button
+                type="button"
+                onClick={openProfile}
                 aria-label="Open profile"
-                className="group relative w-8 h-8 rounded-full zine-border zine-shadow-sm overflow-hidden flex items-center justify-center shrink-0 hover:scale-105 transition-transform"
+                className="group relative w-8 h-8 rounded-full zine-border zine-shadow-sm overflow-hidden flex items-center justify-center shrink-0 hover:scale-105 transition-transform bg-card-surface"
               >
                 {cloudSettings.avatar_url ? (
                   <img
                     src={cloudSettings.avatar_url}
                     alt={firstName}
                     className="w-full h-full object-cover"
+                  />
+                ) : cloudSettings.avatar_mascot ? (
+                  <MascotAvatar
+                    mascotId={cloudSettings.avatar_mascot}
+                    size={28}
                   />
                 ) : (
                   <span
@@ -397,7 +404,7 @@ export function PersistentAppShell({
                     Profile
                   </span>
                 )}
-              </Link>
+              </button>
 
               <div
                 className={`flex items-center ${
@@ -418,19 +425,6 @@ export function PersistentAppShell({
                   {isCollapsed && (
                     <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
                       Theme: {themeLabel}
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={lockWithPin}
-                  aria-label="App lock"
-                  className="group relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
-                >
-                  <SolarLinear.Lock className="w-4 h-4" />
-                  {isCollapsed && (
-                    <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
-                      App Lock
                     </span>
                   )}
                 </button>

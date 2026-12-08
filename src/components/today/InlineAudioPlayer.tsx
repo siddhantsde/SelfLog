@@ -2,9 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Play, Pause, Trash2 } from "lucide-react";
+import { SolarLinear } from "@/components/icons/SolarIcons";
 import { formatDurationSec } from "@/lib/audio-recorder";
-import { useAppContext } from "@/components/providers/AppProviders";
+import { useAmbientAudio } from "@/components/providers/AmbientAudioProvider";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 interface InlineAudioPlayerProps {
@@ -20,7 +20,7 @@ export function InlineAudioPlayer({
   isClosed,
   onDelete,
 }: InlineAudioPlayerProps) {
-  const { resolvedTheme } = useAppContext();
+  const { pauseAudio } = useAmbientAudio();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -40,6 +40,7 @@ export function InlineAudioPlayer({
       audio.pause();
       setIsPlaying(false);
     } else {
+      pauseAudio();
       try {
         await audio.play();
         setIsPlaying(true);
@@ -63,7 +64,7 @@ export function InlineAudioPlayer({
     displayDuration > 0 ? Math.min(100, (currentTime / displayDuration) * 100) : 0;
 
   return (
-    <div className="rounded-full zine-border bg-rail-blush px-3.5 py-2 flex items-center gap-3">
+    <div className="rounded-full border-[1.5px] border-[#232721] dark:border-[#3B4239] bg-[#F4EFE6] dark:bg-[#252823] px-3.5 py-2 flex items-center gap-3">
       <audio
         ref={audioRef}
         src={audioUrl}
@@ -85,20 +86,25 @@ export function InlineAudioPlayer({
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
-        className="w-8 h-8 rounded-full zine-border bg-card-surface text-ink flex items-center justify-center shrink-0 transition-opacity hover:opacity-85"
+        className="w-8 h-8 rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-[#FFFDF9] dark:text-[#F7F8F5] flex items-center justify-center shrink-0 transition-transform hover:scale-[1.04]"
       >
         {isPlaying ? (
-          <Pause className="w-3.5 h-3.5 fill-current" />
+          <SolarLinear.Pause className="w-3.5 h-3.5 fill-current" />
         ) : (
-          <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+          <SolarLinear.Play className="w-3.5 h-3.5 fill-current ml-0.5" />
         )}
       </button>
 
       <div className="flex-1 flex flex-col gap-1 min-w-0">
-        <div className="relative w-full h-2 rounded-full bg-paper-grid overflow-hidden">
+        <div className="relative w-full h-2 rounded-full bg-[#D8D1C5] dark:bg-[#3F453D]">
           <div
-            className="h-full rounded-full transition-all bg-forest"
+            className="h-full rounded-full bg-[#2D533E] dark:bg-[#E2BE5C] transition-[width] duration-75"
             style={{ width: `${progressPct}%` }}
+          />
+          <span
+            aria-hidden="true"
+            style={{ left: `calc(${progressPct}% - 7px)` }}
+            className="pointer-events-none absolute top-1/2 -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-[#FFFDF9] border-2 border-[#232721] dark:bg-[#E2BE5C] dark:border-[#121411] shadow-xs"
           />
           <input
             type="range"
@@ -108,15 +114,13 @@ export function InlineAudioPlayer({
             value={currentTime}
             onChange={handleSeek}
             aria-label="Seek voice note"
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            className="absolute -inset-y-1.5 inset-x-0 w-full h-5 opacity-0 cursor-pointer"
           />
         </div>
       </div>
 
-      <span className="text-[12px] font-bold tabular-nums text-ink shrink-0">
-        {isPlaying
-          ? formatDurationSec(currentTime)
-          : formatDurationSec(displayDuration)}
+      <span className="text-[12px] font-bold tabular-nums text-[#232721] dark:text-[#F1EFE9] shrink-0">
+        {formatDurationSec(currentTime)} / {formatDurationSec(displayDuration)}
       </span>
 
       {!isClosed && (
@@ -127,7 +131,7 @@ export function InlineAudioPlayer({
           title="Delete voice note"
           className="w-7 h-7 rounded-full flex items-center justify-center text-muted-ink hover:text-[#D94A4A] shrink-0 transition-colors"
         >
-          <Trash2 className="w-3.5 h-3.5" />
+          <SolarLinear.Trash className="w-3.5 h-3.5" />
         </button>
       )}
 

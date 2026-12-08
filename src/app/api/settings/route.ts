@@ -54,19 +54,9 @@ export async function GET() {
     if (row) {
       try {
         const parsed = JSON.parse(modulesJson);
-        if (
-          Array.isArray(parsed) &&
-          !parsed.includes("energy") &&
-          (modulesJson ===
-            '["mood","day_score","sleep","screen_time","selfie","voice","story","photos","habits"]' ||
-            parsed.length >= 9)
-        ) {
-          const upgraded = Array.from(new Set([...parsed, "energy", "emotions"]));
-          modulesJson = JSON.stringify(upgraded);
-          await db
-            .update(userSettings)
-            .set({ journalModulesJson: modulesJson, updatedAt: Date.now() })
-            .where(eq(userSettings.userId, session.user.id));
+        if (Array.isArray(parsed)) {
+          const filtered = parsed.filter((m) => m !== "energy");
+          modulesJson = JSON.stringify(filtered);
         }
       } catch {
         modulesJson = DEFAULT_MODULES_JSON;
@@ -80,10 +70,13 @@ export async function GET() {
       global_silent_paper: row?.globalSilentPaper ?? 0,
       timezone: row?.timezone ?? "UTC",
       has_pin: Boolean(row?.pinHash),
+      lock_auto_minutes: row?.lockAutoMinutes ?? 0,
+      has_recovery: Boolean(row?.lockRecoveryHash),
       journal_setup_done: row?.journalSetupDone ?? 0,
       journal_modules_json: modulesJson,
       streak_freezes_available: row?.streakFreezesAvailable ?? 1,
       avatar_url: row?.avatarR2Key ? `/api/media/${row.avatarR2Key}` : null,
+      avatar_mascot: row?.avatarMascot ?? null,
       avatar_color: row?.avatarColor ?? "#2D533E",
     });
   } catch (error) {

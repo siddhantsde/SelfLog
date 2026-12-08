@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Moon, ArrowRight, X, BookCheck } from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 
 interface TaskSummaryItem {
   id: string;
@@ -93,7 +93,7 @@ export function CloseTodayModal({
                   }}
                   className="w-14 h-14 rounded-full border-[1.5px] border-[var(--sl-border)] bg-[#C5E3D3] text-[#1F1D1B] flex items-center justify-center"
                 >
-                  <BookCheck className="w-6 h-6" />
+                  <SolarLinear.BookCheck className="w-6 h-6" />
                 </motion.div>
                 <div className="flex flex-col gap-1.5">
                   <span className="text-[11px] font-semibold uppercase tracking-widest text-[var(--sl-muted)]">
@@ -112,7 +112,7 @@ export function CloseTodayModal({
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex flex-col gap-1">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sl-muted)] flex items-center gap-1.5">
-                      <Moon className="w-3.5 h-3.5" />
+                      <SolarDuotone.Moon className="w-3.5 h-3.5" />
                       Evening Shutdown
                     </span>
                     <h2
@@ -128,7 +128,7 @@ export function CloseTodayModal({
                     aria-label="Cancel"
                     className="w-9 h-9 rounded-full border-[1.25px] border-[var(--sl-border)] bg-[var(--sl-sheet)] flex items-center justify-center hover:opacity-80"
                   >
-                    <X className="w-4 h-4" />
+                    <SolarLinear.Close className="w-4 h-4" />
                   </button>
                 </div>
 
@@ -137,7 +137,7 @@ export function CloseTodayModal({
                   <div className="flex items-center justify-between">
                     <span className="text-[13px] font-semibold flex items-center gap-2">
                       <span className="w-5 h-5 rounded-full bg-[#C5E3D3] border border-[#1F1D1B] text-[#1F1D1B] flex items-center justify-center">
-                        <Check className="w-3 h-3" strokeWidth={2.5} />
+                        <SolarLinear.Check className="w-3 h-3" strokeWidth={2.5} />
                       </span>
                       {completedTasks.length}{" "}
                       {completedTasks.length === 1 ? "task" : "tasks"} completed
@@ -158,7 +158,7 @@ export function CloseTodayModal({
                             key={t.id}
                             className="text-[13px] flex items-center gap-2 text-[var(--sl-ink)]"
                           >
-                            <ArrowRight className="w-3.5 h-3.5 text-[var(--sl-muted)] shrink-0" />
+                            <SolarLinear.ArrowRight className="w-3.5 h-3.5 text-[var(--sl-muted)] shrink-0" />
                             <span className="truncate">{t.title}</span>
                           </li>
                         ))}

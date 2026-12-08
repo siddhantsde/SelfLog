@@ -5,7 +5,6 @@ export type JournalModuleKey =
   | "day_score"
   | "sleep"
   | "screen_time"
-  | "energy"
   | "emotions"
   | "voice"
   | "story"
@@ -24,7 +23,6 @@ export const JOURNAL_MODULES: JournalModuleDef[] = [
   { key: "day_score", label: "Day Score", description: "Rate your day from 1 to 10" },
   { key: "sleep", label: "Sleep Hours", description: "How long you slept" },
   { key: "screen_time", label: "Screen Time", description: "Hours spent on your phone" },
-  { key: "energy", label: "Energy Level", description: "How energized you felt" },
   { key: "emotions", label: "Emotions", description: "Pick the feelings you had" },
   { key: "voice", label: "Voice Journal", description: "Talk and auto-fill your day" },
   { key: "story", label: "Written Diary", description: "Write freely about your day" },

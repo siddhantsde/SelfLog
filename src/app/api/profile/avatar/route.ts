@@ -59,7 +59,7 @@ export async function POST(request: Request) {
 
     await db
       .update(userSettings)
-      .set({ avatarR2Key: key, updatedAt: Date.now() })
+      .set({ avatarR2Key: key, avatarMascot: null, updatedAt: Date.now() })
       .where(eq(userSettings.userId, session.user.id));
 
     return NextResponse.json({

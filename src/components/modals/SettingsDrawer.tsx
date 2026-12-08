@@ -3,12 +3,6 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import {
-  X,
-  FileText,
-  Printer,
-  Share,
-} from "lucide-react";
 import { SolarLinear } from "@/components/icons/SolarIcons";
 import { useAppContext, ThemeMode } from "@/components/providers/AppProviders";
 import { authClient, useSession } from "@/lib/auth-client";
@@ -102,17 +96,21 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
     updateCloudSettings,
     refreshCloudSettings,
     openAuthModal,
+    lockWithPin,
     canInstallPwa,
     promptInstallPwa,
   } = useAppContext();
   const { data: session } = useSession();
 
-  // PIN UI state
-  const [pinMode, setPinMode] = useState<"idle" | "set" | "change" | "remove">(
-    "idle"
-  );
+  // App Lock UI state
+  const [pinMode, setPinMode] = useState<
+    "idle" | "set" | "change" | "recovery" | "forgot" | "remove"
+  >("idle");
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
+  const [recoveryWord, setRecoveryWord] = useState("");
+  const [setupAutoMinutes, setSetupAutoMinutes] = useState<number>(0);
   const [pinStatus, setPinStatus] = useState<string | null>(null);
   const [pinBusy, setPinBusy] = useState(false);
 
@@ -128,39 +126,108 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
     router.refresh();
   };
 
+  const resetPinForm = () => {
+    setPinMode("idle");
+    setCurrentPin("");
+    setNewPin("");
+    setConfirmPin("");
+    setRecoveryWord("");
+  };
+
   const handlePinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (pinBusy) return;
     setPinBusy(true);
     setPinStatus(null);
     try {
-      const action = pinMode === "idle" ? "set" : pinMode;
-      const res = await fetch("/api/settings/pin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          pin: newPin,
-          currentPin,
-        }),
-      });
+      let res: Response;
+      if (pinMode === "set") {
+        if (newPin.length !== 4 || newPin !== confirmPin) {
+          setPinStatus("Both 4-digit PINs must match.");
+          setPinBusy(false);
+          return;
+        }
+        res = await fetch("/api/lock/setup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pin: newPin,
+            recovery_phrase: recoveryWord.trim() || undefined,
+            auto_minutes: setupAutoMinutes,
+          }),
+        });
+      } else if (pinMode === "change") {
+        if (newPin.length !== 4 || newPin !== confirmPin) {
+          setPinStatus("Both new 4-digit PINs must match.");
+          setPinBusy(false);
+          return;
+        }
+        res = await fetch("/api/lock/change", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            current_pin: currentPin,
+            new_pin: newPin,
+          }),
+        });
+      } else if (pinMode === "recovery") {
+        res = await fetch("/api/lock/preferences", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            recovery_phrase: recoveryWord.trim() || null,
+          }),
+        });
+      } else if (pinMode === "forgot") {
+        res = await fetch("/api/lock/recover", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ recovery_phrase: recoveryWord }),
+        });
+      } else {
+        res = await fetch("/api/lock/disable", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ current_pin: currentPin }),
+        });
+      }
+
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) {
-        setPinStatus(data.error || "Could not update PIN.");
+        setPinStatus(data.error || "Could not update App Lock.");
         return;
       }
       await refreshCloudSettings();
-      setPinMode("idle");
-      setCurrentPin("");
-      setNewPin("");
+      const completedMode = pinMode;
+      resetPinForm();
       setPinStatus(
-        action === "remove" ? "PIN lock removed." : "4-digit PIN saved."
+        completedMode === "remove" || completedMode === "forgot"
+          ? "App Lock turned off."
+          : completedMode === "recovery"
+          ? "Recovery word updated."
+          : "App Lock saved."
       );
       window.sessionStorage.setItem("selflog_pin_unlocked", "1");
+      window.sessionStorage.setItem(
+        "selflog_pin_unlock_ts",
+        String(Date.now())
+      );
     } catch {
-      setPinStatus("Could not update PIN.");
+      setPinStatus("Could not update App Lock.");
     } finally {
       setPinBusy(false);
+    }
+  };
+
+  const handleAutoMinutesChange = async (minutes: number) => {
+    setPinStatus(null);
+    const res = await fetch("/api/lock/preferences", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ auto_minutes: minutes }),
+    });
+    if (res.ok) {
+      await refreshCloudSettings();
     }
   };
 
@@ -232,7 +299,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                   aria-label="Close settings"
                   className="w-9 h-9 rounded-full zine-border zine-shadow-sm bg-card-surface flex items-center justify-center hover:opacity-85 transition-opacity"
                 >
-                  <X className="w-4 h-4" />
+                  <SolarLinear.Close className="w-4 h-4" />
                 </button>
               </div>
 
@@ -276,64 +343,122 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                 )}
               </section>
 
-              {/* Privacy & PIN Shield */}
+              {/* App Lock */}
               <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-4 flex flex-col gap-3">
-                <span className="text-[14px] font-bold">Privacy</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[14px] font-bold">App Lock</span>
+                  {cloudSettings.has_pin && (
+                    <span className="rounded-full bg-[#E2F5EE] dark:bg-[#1E3B2B] text-[#2D533E] dark:text-[#6EE7B7] px-2.5 py-0.5 text-[11px] font-bold">
+                      Locked with 4-digit PIN
+                    </span>
+                  )}
+                </div>
 
                 {session?.user && (
-                  <div className="rounded-[10px] zine-border bg-paper-bg p-3 flex flex-col gap-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-2 text-[13px] font-bold">
-                        <SolarLinear.Lock className="w-4 h-4 text-muted-ink" />
-                        4-Digit PIN Lock
-                      </span>
-                      {pinMode === "idle" && (
-                        <div className="flex items-center gap-2">
-                          {cloudSettings.has_pin ? (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setPinMode("change");
-                                  setPinStatus(null);
-                                }}
-                                className="text-[11px] font-bold underline"
-                              >
-                                Change
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setPinMode("remove");
-                                  setPinStatus(null);
-                                }}
-                                className="text-[11px] font-bold text-[#B85038] underline"
-                              >
-                                Remove
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setPinMode("set");
-                                setPinStatus(null);
-                              }}
-                              className="rounded-full zine-border bg-card-surface px-2.5 py-0.5 text-[11px] font-bold"
-                            >
-                              Set PIN
-                            </button>
-                          )}
+                  <div className="rounded-[10px] zine-border bg-paper-bg p-3 flex flex-col gap-3">
+                    {!cloudSettings.has_pin && pinMode === "idle" && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-[12.5px] text-muted-ink">
+                          <SolarLinear.Lock className="w-4 h-4 shrink-0" />
+                          Protect your journal with a 4-digit PIN
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPinMode("set");
+                            setPinStatus(null);
+                          }}
+                          className="rounded-full zine-border bg-marigold text-on-marigold px-3 py-1 text-[11px] font-bold shrink-0"
+                        >
+                          Turn On App Lock
+                        </button>
+                      </div>
+                    )}
+
+                    {cloudSettings.has_pin && pinMode === "idle" && (
+                      <div className="flex flex-col gap-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[12px] font-semibold text-muted-ink">
+                            Auto-lock timer
+                          </span>
+                          <select
+                            value={cloudSettings.lock_auto_minutes ?? 0}
+                            onChange={(e) =>
+                              handleAutoMinutesChange(Number(e.target.value))
+                            }
+                            aria-label="Auto-lock timer"
+                            className="rounded-lg zine-border bg-card-surface px-2.5 py-1 text-[11.5px] font-semibold text-ink focus:outline-none"
+                          >
+                            <option value={0}>Every visit</option>
+                            <option value={5}>After 5 min</option>
+                            <option value={15}>After 15 min</option>
+                            <option value={-1}>Manual only</option>
+                          </select>
                         </div>
-                      )}
-                    </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              lockWithPin();
+                              onClose();
+                            }}
+                            className="rounded-full zine-border bg-marigold text-on-marigold px-3 py-1 text-[11px] font-bold"
+                          >
+                            Lock Now
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPinMode("change");
+                              setPinStatus(null);
+                            }}
+                            className="rounded-full zine-border bg-card-surface px-2.5 py-1 text-[11px] font-bold"
+                          >
+                            Change PIN
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPinMode("recovery");
+                              setPinStatus(null);
+                            }}
+                            className="rounded-full zine-border bg-card-surface px-2.5 py-1 text-[11px] font-bold"
+                          >
+                            {cloudSettings.has_recovery
+                              ? "Update Recovery Word"
+                              : "Add Recovery Word"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPinMode("forgot");
+                              setPinStatus(null);
+                            }}
+                            className="text-[11px] font-bold text-[var(--accent)] underline px-1"
+                          >
+                            Forgot PIN?
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPinMode("remove");
+                              setPinStatus(null);
+                            }}
+                            className="text-[11px] font-bold text-[#B85038] underline px-1"
+                          >
+                            Turn Off Lock
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     {pinMode !== "idle" && (
                       <form
                         onSubmit={handlePinSubmit}
-                        className="flex flex-col gap-2 pt-1"
+                        className="flex flex-col gap-2"
                       >
-                        {cloudSettings.has_pin && (
+                        {(pinMode === "change" || pinMode === "remove") && (
                           <input
                             type="password"
                             inputMode="numeric"
@@ -346,27 +471,94 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                             className="w-full rounded-[8px] zine-border bg-card-surface px-3 py-1.5 text-[12px] tabular-nums focus:outline-none"
                           />
                         )}
-                        {pinMode !== "remove" && (
+
+                        {(pinMode === "set" || pinMode === "change") && (
+                          <>
+                            <input
+                              type="password"
+                              inputMode="numeric"
+                              maxLength={4}
+                              value={newPin}
+                              onChange={(e) =>
+                                setNewPin(e.target.value.replace(/\D/g, ""))
+                              }
+                              placeholder={
+                                pinMode === "set"
+                                  ? "Enter 4-digit PIN"
+                                  : "New 4-digit PIN"
+                              }
+                              className="w-full rounded-[8px] zine-border bg-card-surface px-3 py-1.5 text-[12px] tabular-nums focus:outline-none"
+                            />
+                            <input
+                              type="password"
+                              inputMode="numeric"
+                              maxLength={4}
+                              value={confirmPin}
+                              onChange={(e) =>
+                                setConfirmPin(e.target.value.replace(/\D/g, ""))
+                              }
+                              placeholder="Confirm 4-digit PIN"
+                              className="w-full rounded-[8px] zine-border bg-card-surface px-3 py-1.5 text-[12px] tabular-nums focus:outline-none"
+                            />
+                          </>
+                        )}
+
+                        {(pinMode === "set" ||
+                          pinMode === "recovery" ||
+                          pinMode === "forgot") && (
                           <input
-                            type="password"
-                            inputMode="numeric"
-                            maxLength={4}
-                            value={newPin}
-                            onChange={(e) =>
-                              setNewPin(e.target.value.replace(/\D/g, ""))
+                            type="text"
+                            value={recoveryWord}
+                            onChange={(e) => setRecoveryWord(e.target.value)}
+                            placeholder={
+                              pinMode === "forgot"
+                                ? "Enter your recovery word"
+                                : "Optional recovery word (in case you forget)"
                             }
-                            placeholder="New 4-digit PIN"
-                            className="w-full rounded-[8px] zine-border bg-card-surface px-3 py-1.5 text-[12px] tabular-nums focus:outline-none"
+                            className="w-full rounded-[8px] zine-border bg-card-surface px-3 py-1.5 text-[12px] focus:outline-none"
                           />
                         )}
-                        <div className="flex items-center justify-end gap-2">
+
+                        {pinMode === "set" && (
+                          <div className="flex items-center justify-between gap-2 pt-0.5">
+                            <span className="text-[11.5px] text-muted-ink">
+                              Auto-lock timing
+                            </span>
+                            <select
+                              value={setupAutoMinutes}
+                              onChange={(e) =>
+                                setSetupAutoMinutes(Number(e.target.value))
+                              }
+                              className="rounded-lg zine-border bg-card-surface px-2.5 py-1 text-[11.5px] font-semibold text-ink focus:outline-none"
+                            >
+                              <option value={0}>Every visit</option>
+                              <option value={5}>After 5 min</option>
+                              <option value={15}>After 15 min</option>
+                              <option value={-1}>Manual only</option>
+                            </select>
+                          </div>
+                        )}
+
+                        {pinMode === "forgot" && !cloudSettings.has_recovery && (
                           <button
                             type="button"
-                            onClick={() => {
-                              setPinMode("idle");
-                              setCurrentPin("");
-                              setNewPin("");
+                            onClick={async () => {
+                              window.sessionStorage.removeItem(
+                                "selflog_pin_unlocked"
+                              );
+                              await authClient.signOut();
+                              window.location.href = "/?resetLock=1";
                             }}
+                            className="w-full rounded-lg zine-border bg-card-surface py-1.5 text-[11.5px] font-bold text-ink hover:bg-marigold/20"
+                          >
+                            Sign Out &amp; Verify Account to Reset PIN
+                          </button>
+                        )}
+
+                        <div className="flex items-center justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={resetPinForm}
                             className="text-[11px] font-bold text-muted-ink"
                           >
                             Cancel
@@ -379,8 +571,10 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                             {pinBusy
                               ? "Saving..."
                               : pinMode === "remove"
-                              ? "Confirm Remove"
-                              : "Save PIN"}
+                              ? "Turn Off Lock"
+                              : pinMode === "forgot"
+                              ? "Reset PIN"
+                              : "Save"}
                           </button>
                         </div>
                       </form>
@@ -409,7 +603,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                     className="w-full rounded-full zine-border bg-paper-bg px-3.5 py-2 flex items-center justify-between text-[12px] font-bold hover:opacity-85 disabled:opacity-50"
                   >
                     <span className="flex items-center gap-2">
-                      <FileText className="w-3.5 h-3.5" />
+                      <SolarLinear.Document className="w-3.5 h-3.5" />
                       Download Markdown (.md)
                     </span>
                     <span className="text-[11px] text-muted-ink">
@@ -441,7 +635,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                     className="w-full rounded-full zine-border zine-shadow-sm bg-marigold text-on-marigold px-3.5 py-2 flex items-center justify-between text-[12px] font-bold hover:opacity-90"
                   >
                     <span className="flex items-center gap-2">
-                      <Printer className="w-3.5 h-3.5" />
+                      <SolarLinear.Printer className="w-3.5 h-3.5" />
                       Save Printable Book (PDF)
                     </span>
                     <span className="text-[11px]">Print</span>
@@ -479,7 +673,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                     <p className="text-[11px] leading-[17px] text-muted-ink">
                       On iPhone Safari: tap{" "}
                       <span className="inline-flex items-center gap-0.5 font-bold text-ink">
-                        Share <Share className="w-3 h-3" />
+                        Share <SolarLinear.Share className="w-3 h-3" />
                       </span>{" "}
                       → tap <strong>&ldquo;Add to Home Screen&rdquo;</strong>{" "}
                       for a full-screen private app.

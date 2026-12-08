@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
+import { MascotAvatar } from "@/components/profile/MascotAvatars";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
@@ -43,8 +44,10 @@ export default function HomePage() {
   const {
     themeMode,
     cycleThemeMode,
+    cloudSettings,
     openAuthModal,
     openSettings,
+    openProfile,
   } = useAppContext();
   const { data: session, isPending: sessionPending } = useSession();
 
@@ -54,6 +57,34 @@ export default function HomePage() {
 
   const [data, setData] = useState<HomeOverviewPayload | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const MASCOT_LINES = [
+    "Ready to write?",
+    "One page at a time!",
+    "How's today feeling?",
+    "Take a deep breath",
+    "You've got this!",
+  ];
+  const [mascotBounceKey, setMascotBounceKey] = useState(0);
+  const [mascotLineIdx, setMascotLineIdx] = useState(0);
+  const [showMascotBubble, setShowMascotBubble] = useState(false);
+  const mascotTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleMascotTap = () => {
+    setMascotBounceKey((k) => k + 1);
+    setMascotLineIdx((i) => (i + 1) % MASCOT_LINES.length);
+    setShowMascotBubble(true);
+    if (mascotTimerRef.current) clearTimeout(mascotTimerRef.current);
+    mascotTimerRef.current = setTimeout(() => {
+      setShowMascotBubble(false);
+    }, 2400);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (mascotTimerRef.current) clearTimeout(mascotTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     setTodayKey(getLocalTodayKey());
@@ -150,6 +181,36 @@ export default function HomePage() {
             >
               <SolarLinear.Settings className="w-4 h-4" />
             </button>
+            {session?.user && (
+              <button
+                type="button"
+                onClick={openProfile}
+                aria-label="Open profile"
+                className="w-9 h-9 rounded-full zine-border zine-shadow-sm bg-card-surface overflow-hidden flex items-center justify-center shrink-0 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+              >
+                {cloudSettings.avatar_url ? (
+                  <img
+                    src={cloudSettings.avatar_url}
+                    alt={firstName || "Profile"}
+                    className="w-full h-full object-cover"
+                  />
+                ) : cloudSettings.avatar_mascot ? (
+                  <MascotAvatar
+                    mascotId={cloudSettings.avatar_mascot}
+                    size={30}
+                  />
+                ) : (
+                  <span
+                    style={{
+                      backgroundColor: cloudSettings.avatar_color || "#2D533E",
+                    }}
+                    className="w-full h-full flex items-center justify-center text-[13px] font-bold text-white"
+                  >
+                    {(firstName || "S").charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
         </header>
 
@@ -202,37 +263,103 @@ export default function HomePage() {
                   <span className="inline-flex items-center rounded-full bg-card-surface zine-dashed px-3 py-1 text-[11px] font-bold text-muted-ink tabular-nums">
                     {friendlyDateLabel}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-sage text-on-sage zine-border px-3 py-1 text-[11px] font-bold tabular-nums">
-                    <SolarDuotone.Fire className="w-3.5 h-3.5 text-[#D97706]" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDEBC8] text-[#9A3412] border-[1.5px] border-[#232721] dark:bg-[#382516] dark:text-[#FDBA74] dark:border-[#7C4D27] px-3 py-1 text-[11px] font-bold tabular-nums">
+                    <SolarDuotone.Fire className="w-3.5 h-3.5 text-[#EA580C] dark:text-[#FB923C]" />
                     <span>{lifetimeStats.current_streak}-day streak</span>
                   </span>
                 </div>
 
-                <h1 className="font-headline text-[30px] md:text-[38px] leading-[36px] md:leading-[44px] font-bold tracking-[-0.02em] text-ink">
-                  {greeting}
-                  {firstName ? (
-                    <>
-                      ,{" "}
-                      <span className="relative inline-block px-1">
-                        <motion.span
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{
-                            duration: 0.55,
-                            delay: 0.15,
-                            ease: SILKY_EASE,
-                          }}
-                          style={{ originX: 0 }}
-                          className="absolute inset-x-0 bottom-0.5 h-[44%] bg-marigold -z-0 rounded-[2px]"
-                          aria-hidden="true"
-                        />
-                        <span className="relative z-10">{firstName}</span>
-                      </span>
-                    </>
-                  ) : (
-                    ""
-                  )}
-                </h1>
+                <div className="flex items-center gap-3">
+                  <h1 className="font-headline text-[30px] md:text-[38px] leading-[36px] md:leading-[44px] font-bold tracking-[-0.02em] text-ink">
+                    {greeting}
+                    {firstName ? (
+                      <>
+                        ,{" "}
+                        <span className="relative inline-block px-1">
+                          <motion.span
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{
+                              duration: 0.55,
+                              delay: 0.15,
+                              ease: SILKY_EASE,
+                            }}
+                            style={{ originX: 0 }}
+                            className="absolute inset-x-0 bottom-0.5 h-[44%] bg-[#F4CE65] dark:bg-[#E2BE5C]/22 -z-0 rounded-[2px]"
+                            aria-hidden="true"
+                          />
+                          <span className="relative z-10">{firstName}</span>
+                        </span>
+                      </>
+                    ) : (
+                      ""
+                    )}
+                  </h1>
+
+                  {cloudSettings.avatar_mascot ? (
+                    <div className="relative shrink-0">
+                      <AnimatePresence>
+                        {showMascotBubble && (
+                          <motion.div
+                            key={`bubble-${mascotBounceKey}`}
+                            initial={{ opacity: 0, y: 6, scale: 0.9 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -4, scale: 0.92 }}
+                            transition={{ duration: 0.2, ease: SILKY_EASE }}
+                            className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-2.5 py-1 text-[11px] font-bold"
+                          >
+                            {MASCOT_LINES[mascotLineIdx]}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                      <motion.button
+                        key={`mascot-tap-${mascotBounceKey}`}
+                        type="button"
+                        onClick={handleMascotTap}
+                        aria-label="Tap mascot"
+                        initial={
+                          mascotBounceKey > 0
+                            ? { scale: 0.86, rotate: -6 }
+                            : false
+                        }
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 16,
+                        }}
+                        className="cursor-pointer focus:outline-none select-none flex items-center justify-center"
+                      >
+                        <span className="sm:hidden">
+                          <MascotAvatar
+                            mascotId={cloudSettings.avatar_mascot}
+                            size={76}
+                            peel
+                          />
+                        </span>
+                        <span className="hidden sm:inline-flex">
+                          <MascotAvatar
+                            mascotId={cloudSettings.avatar_mascot}
+                            size={92}
+                            peel
+                          />
+                        </span>
+                      </motion.button>
+                    </div>
+                  ) : cloudSettings.avatar_url ? (
+                    <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-[12px] zine-border zine-shadow-sm bg-card-surface p-1 rotate-2 hover:-rotate-1 transition-transform shrink-0">
+                      <span
+                        aria-hidden="true"
+                        className="washi-tape w-8 h-2.5 -top-1.5 left-1/2 -translate-x-1/2 -rotate-2 pointer-events-none"
+                      />
+                      <img
+                        src={cloudSettings.avatar_url}
+                        alt={firstName || "Profile"}
+                        className="w-full h-full object-cover rounded-[8px]"
+                      />
+                    </div>
+                  ) : null}
+                </div>
 
                 <p className="text-[14px] md:text-[15px] font-medium text-muted-ink">
                   {data?.today_has_entry
@@ -241,29 +368,29 @@ export default function HomePage() {
                 </p>
               </div>
 
-              {/* Right Action Block */}
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+              {/* Right Unified Dual-Action Container */}
+              <div className="w-full lg:w-auto flex flex-col sm:flex-row items-stretch rounded-[16px] border-[1.5px] border-[#232721] dark:border-[#333931] shadow-[2px_3px_0px_#232721] dark:shadow-[2px_3px_0px_#080907] overflow-hidden shrink-0">
                 <Link
                   href="/journal?record=1"
-                  className="group rounded-[14px] bg-forest text-on-forest zine-border zine-shadow-sm px-4 py-2.5 flex items-center gap-3 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+                  className="group w-full sm:w-auto bg-[#2D533E] dark:bg-[#3D7356] text-white px-4 py-3 flex items-center justify-start gap-3 hover:brightness-105 transition-all"
                 >
                   <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-marigold text-on-marigold zine-border shrink-0">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-marigold opacity-40" />
                     <SolarDuotone.Mic className="relative w-4 h-4" />
                   </span>
-                  <div className="flex flex-col text-left">
+                  <div className="flex-1 min-w-0 flex flex-col text-left">
                     <span className="text-[13px] font-bold leading-tight">
                       Talk About Your Day
                     </span>
-                    <span className="text-[11px] opacity-90 leading-tight">
-                      Speak for 30s — we&apos;ll write &amp; log your day for you
+                    <span className="text-[11px] opacity-90 leading-snug">
+                      Speak for 30s — we&apos;ll write & log your day for you.
                     </span>
                   </div>
                 </Link>
 
                 <Link
                   href="/journal"
-                  className="inline-flex items-center gap-1.5 rounded-[14px] bg-card-surface text-ink zine-border zine-shadow-sm px-4 py-3 text-[13px] font-bold hover:bg-rail-butter active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-colors"
+                  className="bg-[#FFFDF9] dark:bg-[#1C1F1B] text-ink border-t-[1.5px] sm:border-t-0 sm:border-l-[1.5px] border-[#232721] dark:border-[#333931] px-4 py-3 flex items-center justify-center gap-2 text-[13px] font-bold hover:bg-rail-butter/70 dark:hover:bg-[#262A24] transition-colors whitespace-nowrap"
                 >
                   {data?.today_has_entry ? (
                     <>

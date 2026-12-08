@@ -6,28 +6,7 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Highlight from "@tiptap/extension-highlight";
 import Placeholder from "@tiptap/extension-placeholder";
-import {
-  Sun,
-  Moon,
-  PenTool,
-  ChevronUp,
-  ChevronDown,
-  X,
-  Loader2,
-  Bold,
-  Italic,
-  Underline as UnderlineIcon,
-  Highlighter,
-  List,
-  ListOrdered,
-  Quote,
-  Undo2,
-  Redo2,
-  Heart,
-  Star,
-  Bookmark,
-  Sparkles,
-} from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 export interface DiarySectionsData {
@@ -250,43 +229,43 @@ export function PhysicalDiaryBook({
   const toolbarButtons = [
     {
       label: "Bold",
-      Icon: Bold,
+      Icon: SolarLinear.Bold,
       active: editor?.isActive("bold") ?? false,
       action: () => editor?.chain().focus().toggleBold().run(),
     },
     {
       label: "Italic",
-      Icon: Italic,
+      Icon: SolarLinear.Italic,
       active: editor?.isActive("italic") ?? false,
       action: () => editor?.chain().focus().toggleItalic().run(),
     },
     {
       label: "Underline",
-      Icon: UnderlineIcon,
+      Icon: SolarLinear.Underline,
       active: editor?.isActive("underline") ?? false,
       action: () => editor?.chain().focus().toggleUnderline().run(),
     },
     {
       label: "Highlight",
-      Icon: Highlighter,
+      Icon: SolarLinear.Highlighter,
       active: editor?.isActive("highlight") ?? false,
       action: () => editor?.chain().focus().toggleHighlight().run(),
     },
     {
       label: "Bullet List",
-      Icon: List,
+      Icon: SolarLinear.List,
       active: editor?.isActive("bulletList") ?? false,
       action: () => editor?.chain().focus().toggleBulletList().run(),
     },
     {
       label: "Numbered List",
-      Icon: ListOrdered,
+      Icon: SolarLinear.ListOrdered,
       active: editor?.isActive("orderedList") ?? false,
       action: () => editor?.chain().focus().toggleOrderedList().run(),
     },
     {
       label: "Quote",
-      Icon: Quote,
+      Icon: SolarLinear.Quote,
       active: editor?.isActive("blockquote") ?? false,
       action: () => editor?.chain().focus().toggleBlockquote().run(),
     },
@@ -481,20 +460,18 @@ export function PhysicalDiaryBook({
             {/* Collapsible Diary Header (Static Sun/Moon icon, button always on same line as date) */}
             <header className="flex items-center justify-between gap-2 pb-3 border-b border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)]">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <span className="w-8 h-8 rounded-[10px] zine-border bg-rail-butter flex items-center justify-center shrink-0">
-                  {isEvening ? (
-                    <Moon className="w-4 h-4 text-[#8B6B16]" />
-                  ) : (
-                    <Sun className="w-4 h-4 text-[#D99B16]" />
-                  )}
-                </span>
+                {isEvening ? (
+                  <SolarDuotone.Moon className="w-6 h-6 text-[#8B6B16] shrink-0" />
+                ) : (
+                  <SolarDuotone.Sun className="w-6 h-6 text-[#D99B16] shrink-0" />
+                )}
                 <div className="flex flex-col min-w-0">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink tabular-nums truncate">
                     {displayDate}
                   </span>
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-ink whitespace-nowrap">
                     <span className="inline-flex items-center gap-1 text-ink font-bold">
-                      <PenTool className="w-3 h-3 text-[#2D533E] dark:text-[#A8C98E]" />
+                      <SolarLinear.Pen className="w-3.5 h-3.5 text-[#2D533E] dark:text-[#A8C98E]" />
                       {saveState === "saving"
                         ? "Writing..."
                         : saveState === "saved"
@@ -515,9 +492,9 @@ export function PhysicalDiaryBook({
               >
                 <span>{isCollapsed ? "Open Diary" : "Collapse"}</span>
                 {isCollapsed ? (
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <SolarLinear.ChevronDown className="w-3.5 h-3.5" />
                 ) : (
-                  <ChevronUp className="w-3.5 h-3.5" />
+                  <SolarLinear.ChevronUp className="w-3.5 h-3.5" />
                 )}
               </button>
             </header>
@@ -613,7 +590,7 @@ export function PhysicalDiaryBook({
                         aria-label="Dismiss question"
                         className="text-muted-ink hover:text-ink shrink-0"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <SolarLinear.Close className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   )}
@@ -683,7 +660,7 @@ export function PhysicalDiaryBook({
                         onClick={() => editor?.chain().focus().undo().run()}
                         className="w-6 h-6 rounded-[6px] flex items-center justify-center text-ink hover:bg-rail-butter/70 disabled:opacity-35"
                       >
-                        <Undo2 className="w-3.5 h-3.5" />
+                        <SolarLinear.Undo className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
@@ -694,7 +671,7 @@ export function PhysicalDiaryBook({
                         onClick={() => editor?.chain().focus().redo().run()}
                         className="w-6 h-6 rounded-[6px] flex items-center justify-center text-ink hover:bg-rail-butter/70 disabled:opacity-35"
                       >
-                        <Redo2 className="w-3.5 h-3.5" />
+                        <SolarLinear.Redo className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
@@ -738,9 +715,9 @@ export function PhysicalDiaryBook({
                         className="inline-flex items-center gap-1.5 rounded-full zine-border zine-shadow-sm bg-marigold text-on-marigold px-3 py-1 text-[11px] font-bold hover:opacity-90 disabled:opacity-60"
                       >
                         {isCleaningUp ? (
-                          <Loader2 className="w-3 h-3 animate-spin" />
+                          <SolarLinear.Spinner className="w-3.5 h-3.5 animate-spin" />
                         ) : (
-                          <Sparkles className="w-3 h-3" />
+                          <SolarDuotone.Sparkles className="w-3.5 h-3.5" />
                         )}
                         <span>{isCleaningUp ? "Tidying..." : "Tidy Writing"}</span>
                       </button>
@@ -750,12 +727,7 @@ export function PhysicalDiaryBook({
                   {/* Section 2: Grateful For (3 Numbered 32px Ruled Lines) */}
                   <div className="pt-3 border-t border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)] flex flex-col gap-1.5">
                     <div className="flex items-center gap-2">
-                      <span
-                        style={{ backgroundColor: "#FCE4EC" }}
-                        className="w-6 h-6 rounded-[7px] zine-border flex items-center justify-center shrink-0"
-                      >
-                        <Heart className="w-3.5 h-3.5 text-[#D94D7A]" />
-                      </span>
+                      <SolarDuotone.Heart className="w-5 h-5 text-[#D94D7A] shrink-0" />
                       <h3 className="text-[12px] font-bold uppercase tracking-wider text-ink">
                         I&apos;m Grateful For
                       </h3>
@@ -792,12 +764,7 @@ export function PhysicalDiaryBook({
                   <div className="pt-3 border-t border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)] grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center gap-2">
-                        <span
-                          style={{ backgroundColor: "#FEF5CC" }}
-                          className="w-6 h-6 rounded-[7px] zine-border flex items-center justify-center shrink-0"
-                        >
-                          <Star className="w-3.5 h-3.5 text-[#D99B16]" />
-                        </span>
+                        <SolarDuotone.Star className="w-5 h-5 text-[#D99B16] shrink-0" />
                         <h3 className="text-[12px] font-bold uppercase tracking-wider text-ink">
                           Today&apos;s Win
                         </h3>
@@ -818,12 +785,7 @@ export function PhysicalDiaryBook({
 
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center gap-2">
-                        <span
-                          style={{ backgroundColor: "#FFE8DE" }}
-                          className="w-6 h-6 rounded-[7px] zine-border flex items-center justify-center shrink-0"
-                        >
-                          <Bookmark className="w-3.5 h-3.5 text-[#EA6B3D]" />
-                        </span>
+                        <SolarDuotone.Bookmark className="w-5 h-5 text-[#EA6B3D] shrink-0" />
                         <h3 className="text-[12px] font-bold uppercase tracking-wider text-ink">
                           Memories from Today
                         </h3>

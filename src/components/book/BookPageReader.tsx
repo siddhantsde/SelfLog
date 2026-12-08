@@ -3,25 +3,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  Star,
-  Moon,
-  Smartphone,
-  Zap,
-  Heart,
-  Bookmark,
-  Play,
-  Pause,
-  ArrowRight,
-  PenLine,
-  Check,
-} from "lucide-react";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { BookEntryItem } from "./types";
 import {
   BOOK_MOOD_META,
   BOOK_SCORE_SPECTRUM,
   EMOTION_LABELS,
-  ENERGY_LABELS,
   MoodFaceSvg,
   normalizeBookMood,
 } from "./MoodFaceSvg";
@@ -107,7 +94,7 @@ export function BookPageReader({
         </span>
 
         <div className="w-12 h-12 rounded-full bg-rail-mint zine-border flex items-center justify-center">
-          <PenLine className="w-5 h-5 text-[#2D533E] dark:text-[#A8C98E]" />
+          <SolarLinear.Pen className="w-5 h-5 text-[#2D533E] dark:text-[#A8C98E]" />
         </div>
 
         <div className="flex flex-col gap-1">
@@ -124,7 +111,7 @@ export function BookPageReader({
           className="inline-flex items-center gap-2 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm px-5 py-2.5 text-[13px] font-bold hover:opacity-95"
         >
           <span>Write for This Day</span>
-          <ArrowRight className="w-4 h-4" />
+          <SolarLinear.ArrowRight className="w-4 h-4" />
         </Link>
       </div>
     );
@@ -136,9 +123,6 @@ export function BookPageReader({
     entry.day_score && BOOK_SCORE_SPECTRUM[entry.day_score]
       ? BOOK_SCORE_SPECTRUM[entry.day_score]
       : null;
-  const energyMeta = entry.energy_level
-    ? ENERGY_LABELS[entry.energy_level]
-    : null;
 
   const diaryBody = (entry.cleaned_content || entry.raw_content || "").trim();
   const gratefulItems = (entry.diary_sections?.grateful ?? []).filter(
@@ -196,7 +180,7 @@ export function BookPageReader({
               : "bg-paper-bg text-muted-ink hover:text-ink"
           }`}
         >
-          <Star className={`w-4 h-4 ${isFav ? "fill-current" : ""}`} />
+          <SolarDuotone.Star className="w-4 h-4" />
         </motion.button>
       </div>
 
@@ -205,7 +189,6 @@ export function BookPageReader({
         scoreSpec ||
         entry.sleep_hours !== null ||
         entry.screen_time_min !== null ||
-        energyMeta ||
         (entry.emotions && entry.emotions.length > 0)) && (
         <div className="flex flex-wrap items-center gap-1.5">
           {moodMeta && canonMood && (
@@ -229,27 +212,19 @@ export function BookPageReader({
 
           {entry.sleep_hours !== null && (
             <span className="inline-flex items-center gap-1 rounded-full bg-rail-sky border border-[#232721]/30 px-2.5 py-1 text-[11.5px] font-bold text-ink tabular-nums">
-              <Moon className="w-3 h-3 text-[#4A6CF7]" />
+              <SolarDuotone.Moon className="w-3 h-3 text-[#4A6CF7]" />
               {entry.sleep_hours}h sleep
             </span>
           )}
 
           {entry.screen_time_min !== null && (
             <span className="inline-flex items-center gap-1 rounded-full bg-paper-bg border border-[#232721]/30 px-2.5 py-1 text-[11.5px] font-bold text-ink tabular-nums">
-              <Smartphone className="w-3 h-3 text-[#8E54D1]" />
+              <SolarDuotone.Smartphone className="w-3 h-3 text-[#8E54D1]" />
               {formatScreenMin(entry.screen_time_min)}
             </span>
           )}
 
-          {energyMeta && (
-            <span
-              style={{ backgroundColor: energyMeta.tint }}
-              className="inline-flex items-center gap-1 rounded-full border border-[#232721]/30 px-2.5 py-1 text-[11.5px] font-bold text-[#232721]"
-            >
-              <Zap className="w-3 h-3 text-[#D97706]" />
-              {energyMeta.label}
-            </span>
-          )}
+
 
           {entry.emotions?.map((em) => {
             const meta = EMOTION_LABELS[em];
@@ -274,7 +249,7 @@ export function BookPageReader({
               key={`${h.name}-${i}`}
               className="inline-flex items-center gap-1.5 rounded-full bg-rail-mint border border-[#232721]/30 px-2.5 py-0.5 text-[11px] font-bold text-ink"
             >
-              <Check className="w-3 h-3 text-[#2D533E] dark:text-[#A8C98E]" />
+              <SolarLinear.Check className="w-3 h-3 text-[#2D533E] dark:text-[#A8C98E]" />
               <HabitIcon value={h.emoji} className="w-3 h-3" />
               <span>{h.name}</span>
             </span>
@@ -283,69 +258,70 @@ export function BookPageReader({
       )}
 
       {/* Playable Inline Voice Player (Pauses Desk Sounds automatically) */}
-      {entry.audio_url && (
-        <div className="rounded-full bg-rail-blush zine-border px-3.5 py-2 flex items-center gap-3">
-          <audio
-            ref={audioRef}
-            src={entry.audio_url}
-            preload="metadata"
-            onLoadedMetadata={(e) => {
-              const d = e.currentTarget.duration;
-              if (Number.isFinite(d) && d > 0) setDuration(Math.round(d));
-            }}
-            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-            onEnded={() => {
-              setIsPlaying(false);
-              setCurrentTime(0);
-            }}
-          />
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
-            className="w-8 h-8 rounded-full zine-border bg-card-surface text-ink flex items-center justify-center shrink-0 hover:opacity-85"
-          >
-            {isPlaying ? (
-              <Pause className="w-3.5 h-3.5 fill-current" />
-            ) : (
-              <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-            )}
-          </button>
+      {entry.audio_url && (() => {
+        const pct =
+          duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+        return (
+          <div className="rounded-full border-[1.5px] border-[#232721] dark:border-[#3B4239] bg-[#F4EFE6] dark:bg-[#252823] px-3.5 py-2 flex items-center gap-3">
+            <audio
+              ref={audioRef}
+              src={entry.audio_url}
+              preload="metadata"
+              onLoadedMetadata={(e) => {
+                const d = e.currentTarget.duration;
+                if (Number.isFinite(d) && d > 0) setDuration(Math.round(d));
+              }}
+              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+              onEnded={() => {
+                setIsPlaying(false);
+                setCurrentTime(0);
+              }}
+            />
+            <button
+              type="button"
+              onClick={togglePlay}
+              aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
+              className="w-8 h-8 rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-[#FFFDF9] dark:text-[#F7F8F5] flex items-center justify-center shrink-0 transition-transform hover:scale-[1.04]"
+            >
+              {isPlaying ? (
+                <SolarLinear.Pause className="w-3.5 h-3.5 fill-current" />
+              ) : (
+                <SolarLinear.Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+              )}
+            </button>
 
-          <div className="flex-1 relative h-2 rounded-full bg-paper-grid overflow-hidden">
-            <div
-              className="h-full rounded-full bg-forest transition-all"
-              style={{
-                width: `${
-                  duration > 0
-                    ? Math.min(100, (currentTime / duration) * 100)
-                    : 0
-                }%`,
-              }}
-            />
-            <input
-              type="range"
-              min={0}
-              max={Math.max(1, duration)}
-              step={0.1}
-              value={currentTime}
-              onChange={(e) => {
-                const next = Number(e.target.value);
-                setCurrentTime(next);
-                if (audioRef.current) audioRef.current.currentTime = next;
-              }}
-              aria-label="Seek voice recording"
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-            />
+            <div className="flex-1 relative h-2 rounded-full bg-[#D8D1C5] dark:bg-[#3F453D]">
+              <div
+                className="h-full rounded-full bg-[#2D533E] dark:bg-[#E2BE5C] transition-[width] duration-75"
+                style={{ width: `${pct}%` }}
+              />
+              <span
+                aria-hidden="true"
+                style={{ left: `calc(${pct}% - 7px)` }}
+                className="pointer-events-none absolute top-1/2 -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-[#FFFDF9] border-2 border-[#232721] dark:bg-[#E2BE5C] dark:border-[#121411] shadow-xs"
+              />
+              <input
+                type="range"
+                min={0}
+                max={Math.max(1, duration)}
+                step={0.1}
+                value={currentTime}
+                onChange={(e) => {
+                  const next = Number(e.target.value);
+                  setCurrentTime(next);
+                  if (audioRef.current) audioRef.current.currentTime = next;
+                }}
+                aria-label="Seek voice recording"
+                className="absolute -inset-y-1.5 inset-x-0 w-full h-5 opacity-0 cursor-pointer"
+              />
+            </div>
+
+            <span className="text-[12px] font-bold tabular-nums text-[#232721] dark:text-[#F1EFE9] shrink-0">
+              {formatDurationSec(currentTime)} / {formatDurationSec(duration)}
+            </span>
           </div>
-
-          <span className="text-[11.5px] font-bold tabular-nums text-ink shrink-0">
-            {isPlaying
-              ? formatDurationSec(currentTime)
-              : formatDurationSec(duration)}
-          </span>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Photos & Selfie Collage */}
       {allPhotos.length > 0 && (
@@ -390,7 +366,7 @@ export function BookPageReader({
           {gratefulItems.length > 0 && (
             <div className="rounded-[10px] bg-paper-bg/85 border border-paper-grid p-3 flex flex-col gap-1">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink">
-                <Heart className="w-3 h-3 text-[#D94D7A]" />
+                <SolarDuotone.Heart className="w-3 h-3 text-[#D94D7A]" />
                 I&apos;m Grateful For
               </span>
               <ol className="list-decimal pl-4 text-[12.5px] leading-[20px] text-ink space-y-0.5">
@@ -404,7 +380,7 @@ export function BookPageReader({
           {winText && (
             <div className="rounded-[10px] bg-rail-butter/45 border border-paper-grid p-3 flex flex-col gap-1">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink">
-                <Star className="w-3 h-3 text-[#D99B16]" />
+                <SolarDuotone.Star className="w-3 h-3 text-[#D99B16]" />
                 Today&apos;s Win
               </span>
               <p className="text-[12.5px] leading-[19px] text-ink">{winText}</p>
@@ -414,7 +390,7 @@ export function BookPageReader({
           {memoriesText && (
             <div className="rounded-[10px] bg-rail-blush/45 border border-paper-grid p-3 flex flex-col gap-1">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink">
-                <Bookmark className="w-3 h-3 text-[#EA6B3D]" />
+                <SolarDuotone.Bookmark className="w-3 h-3 text-[#EA6B3D]" />
                 Memories from Today
               </span>
               <p className="text-[12.5px] leading-[19px] text-ink">
@@ -432,7 +408,7 @@ export function BookPageReader({
           className="inline-flex items-center gap-1.5 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm px-4 py-2 text-[12px] font-bold hover:opacity-95"
         >
           <span>Edit in Journal</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <SolarLinear.ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
     </motion.article>

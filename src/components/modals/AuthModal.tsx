@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Lock, Mail, ArrowRight } from "lucide-react";
+import { SolarLinear } from "@/components/icons/SolarIcons";
 import { authClient } from "@/lib/auth-client";
 
 interface AuthModalProps {
@@ -114,7 +114,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                 aria-label="Close sign in dialog"
                 className="w-9 h-9 rounded-full zine-border zine-shadow-sm bg-paper-bg flex items-center justify-center text-ink hover:opacity-80 transition-opacity"
               >
-                <X className="w-4 h-4" />
+                <SolarLinear.Close className="w-4 h-4" />
               </button>
             </div>
 
@@ -173,7 +173,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                   Email address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-muted-ink absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <SolarLinear.Mail className="w-4 h-4 text-muted-ink absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="auth-email"
                     type="email"
@@ -194,7 +194,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-muted-ink absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <SolarLinear.Lock className="w-4 h-4 text-muted-ink absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="auth-password"
                     type="password"
@@ -226,7 +226,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     ? "Sign In"
                     : "Create Private Book"}
                 </span>
-                <ArrowRight className="w-4 h-4" />
+                <SolarLinear.ArrowRight className="w-4 h-4" />
               </button>
             </form>
 
