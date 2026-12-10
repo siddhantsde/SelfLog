@@ -469,8 +469,8 @@ export function PhysicalDiaryBook({
                   <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink tabular-nums truncate">
                     {displayDate}
                   </span>
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-ink whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1 text-ink font-bold">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-ink whitespace-nowrap min-w-0">
+                    <span className="inline-flex items-center gap-1 text-ink font-bold shrink-0">
                       <SolarLinear.Pen className="w-3.5 h-3.5 text-[#2D533E] dark:text-[#A8C98E]" />
                       {saveState === "saving"
                         ? "Writing..."
@@ -479,7 +479,15 @@ export function PhysicalDiaryBook({
                         : "My Diary"}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{wordCount} words</span>
+                    <span className="tabular-nums shrink-0">{wordCount} words</span>
+                    {isCollapsed && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="truncate opacity-75">
+                          {chapterTitle.trim() || "Tap to open today's page"}
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -491,24 +499,26 @@ export function PhysicalDiaryBook({
                 className="inline-flex items-center gap-1 rounded-full bg-card-surface zine-border px-3 py-1 text-[11px] font-bold text-ink hover:bg-rail-butter transition-colors whitespace-nowrap shrink-0"
               >
                 <span>{isCollapsed ? "Open Diary" : "Collapse"}</span>
-                {isCollapsed ? (
-                  <SolarLinear.ChevronDown className="w-3.5 h-3.5" />
-                ) : (
-                  <SolarLinear.ChevronUp className="w-3.5 h-3.5" />
-                )}
+                <SolarLinear.ChevronUp
+                  className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                    isCollapsed ? "rotate-180" : "rotate-0"
+                  }`}
+                />
               </button>
             </header>
 
-            <AnimatePresence initial={false} mode="wait">
-              {isCollapsed ? (
-                <motion.button
-                  key="diary-collapsed-prompt"
+            {/* 1. Synchronized Collapsed Prompt Wrapper */}
+            <div
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isCollapsed
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0 pointer-events-none"
+              }`}
+            >
+              <div className="overflow-hidden min-h-0">
+                <button
                   type="button"
                   onClick={() => setIsCollapsed(false)}
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16, ease: SILKY_EASE }}
                   className="w-full text-left rounded-[12px] bg-card-surface/75 hover:bg-rail-butter/45 zine-dashed px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors group"
                 >
                   <div className="flex flex-col gap-0.5 min-w-0">
@@ -520,7 +530,6 @@ export function PhysicalDiaryBook({
                     </span>
                   </div>
 
-                  {/* Curved arrow pointing up-right toward Open Diary button */}
                   <svg
                     width="34"
                     height="28"
@@ -544,16 +553,19 @@ export function PhysicalDiaryBook({
                       strokeLinejoin="round"
                     />
                   </svg>
-                </motion.button>
-              ) : (
-                <motion.div
-                  key="diary-interior"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.26, ease: SILKY_EASE }}
-                  className="overflow-hidden flex flex-col gap-4"
-                >
+                </button>
+              </div>
+            </div>
+
+            {/* 2. Synchronized Open Diary Body Wrapper */}
+            <div
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isCollapsed
+                  ? "grid-rows-[0fr] opacity-0 pointer-events-none"
+                  : "grid-rows-[1fr] opacity-100"
+              }`}
+            >
+              <div className="overflow-hidden min-h-0 flex flex-col gap-4">
                   {/* Page Title */}
                   <div className="flex flex-col gap-1.5">
                     <input
@@ -804,9 +816,8 @@ export function PhysicalDiaryBook({
                       />
                     </div>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+              </div>
+            </div>
           </div>
         </div>
       </div>

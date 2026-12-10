@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useAppContext } from "@/components/providers/AppProviders";
 import {
   NoriCoffeeSticker,
   NoriHeadphonesSticker,
@@ -75,8 +76,16 @@ export function MascotAvatar({
   peel?: boolean;
   className?: string;
 }) {
+  const { resolvedTheme } = useAppContext();
   const entry = MASCOT_MAP[mascotId];
   if (!entry) return null;
   const Comp = entry.Component;
-  return <Comp size={size} peel={peel} className={className} />;
+  return (
+    <Comp
+      key={`${mascotId}-${resolvedTheme}`}
+      size={size}
+      peel={peel}
+      className={className}
+    />
+  );
 }

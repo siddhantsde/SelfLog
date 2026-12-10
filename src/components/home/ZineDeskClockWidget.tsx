@@ -50,7 +50,7 @@ function FlipTile({
       : "bg-[#232721] dark:bg-[#141713] text-[#FFFDF9] dark:text-[#F1EFE9]";
   return (
     <div
-      className={`relative w-[46px] h-[50px] sm:w-[50px] sm:h-[54px] rounded-[10px] border-[1.5px] border-[#232721] dark:border-[#3A4138] shadow-[1px_2px_0px_rgba(35,39,33,0.35)] flex items-center justify-center overflow-hidden select-none ${toneClass}`}
+      className={`relative min-w-[68px] sm:min-w-[78px] py-2.5 sm:py-3 px-3 rounded-[12px] border-[1.5px] border-[#232721] dark:border-[#3A4138] shadow-[1px_2px_0px_rgba(35,39,33,0.35)] flex items-center justify-center overflow-hidden select-none ${toneClass}`}
     >
       {/* Subtle center fold hairline */}
       <span
@@ -61,7 +61,7 @@ function FlipTile({
             : "bg-black/45 dark:bg-black/65"
         }`}
       />
-      <span className="font-headline text-[26px] sm:text-[28px] leading-none font-bold tabular-nums tracking-tight">
+      <span className="font-headline text-4xl sm:text-[46px] leading-none font-bold tabular-nums tracking-tight">
         {value}
       </span>
     </div>
@@ -116,13 +116,13 @@ export function ZineDeskClockWidget() {
   return (
     <section
       aria-label="Living day progress"
-      className="w-full min-h-[214px] rounded-[14px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col justify-between gap-3.5"
+      className="w-full h-full min-h-[214px] rounded-[14px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col justify-between gap-3"
     >
-      {/* Top Row: Time-of-day icon + greeting on left, Flip-style HH:MM + side SS/AMPM on right */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+      {/* Top Row: Time of Day + Date */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <motion.div
-            animate={{ y: [0, -2.5, 0] }}
+            animate={{ y: [0, -2, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
             className="relative flex items-center justify-center shrink-0"
           >
@@ -131,39 +131,40 @@ export function ZineDeskClockWidget() {
               className="absolute inset-0 rounded-full blur-md pointer-events-none"
               style={{ backgroundColor: scene.glowBg }}
             />
-            <SceneIcon className={`relative w-7 h-7 sm:w-8 sm:h-8 ${scene.iconColor}`} />
+            <SceneIcon
+              className={`relative w-6 h-6 sm:w-[26px] sm:h-[26px] ${scene.iconColor}`}
+            />
           </motion.div>
 
-          <div className="flex flex-col min-w-0">
-            <span className="font-headline text-[17px] sm:text-[18px] leading-tight font-semibold tracking-[-0.02em] text-ink truncate">
-              {scene.label}
-            </span>
-            <span className="text-[11px] font-semibold text-muted-ink tabular-nums">
-              {shortDate}
-            </span>
-          </div>
+          <span className="font-headline text-base sm:text-[17px] leading-tight font-semibold tracking-[-0.02em] text-ink truncate">
+            {scene.label}
+          </span>
         </div>
 
-        {/* Retro Flip-Style Hours & Minutes + Small Side Seconds/AMPM */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <FlipTile value={hStr} variant="dark" />
-          <span className="font-headline text-[22px] font-bold text-ink leading-none select-none">
-            :
+        <span className="text-xs sm:text-sm font-medium opacity-75 tabular-nums shrink-0">
+          {shortDate}
+        </span>
+      </div>
+
+      {/* Center Hero Clock: Bigger Flip-Style Hours & Minutes + Side Seconds/AMPM */}
+      <div className="flex items-center justify-center gap-2 sm:gap-2.5 my-1">
+        <FlipTile value={hStr} variant="dark" />
+        <span className="font-headline text-3xl sm:text-4xl font-bold text-ink leading-none select-none">
+          :
+        </span>
+        <FlipTile value={mStr} variant="yellow" />
+        <div className="flex flex-col items-start justify-center pl-1 leading-tight">
+          <span className="text-sm sm:text-[15px] font-mono font-semibold tabular-nums text-ink">
+            {sStr}
           </span>
-          <FlipTile value={mStr} variant="yellow" />
-          <div className="flex flex-col items-start justify-center pl-1 leading-tight">
-            <span className="text-[11px] font-bold font-mono tabular-nums text-ink">
-              {sStr}
-            </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-ink">
-              {ampm}
-            </span>
-          </div>
+          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-ink">
+            {ampm}
+          </span>
         </div>
       </div>
 
       {/* Bottom Section: Today's Progress */}
-      <div className="flex flex-col gap-2 pt-2 border-t border-paper-grid">
+      <div className="flex flex-col gap-1.5 pt-2 border-t border-paper-grid">
         <div className="flex items-center justify-between gap-2 text-[12px]">
           <span className="font-semibold text-muted-ink">
             Today&apos;s progress

@@ -120,31 +120,31 @@ export function DailyMediaRow({
       <div
         className={
           bothVisible
-            ? "grid grid-cols-2 gap-3 sm:gap-4 items-stretch"
+            ? "grid grid-cols-2 gap-3.5 items-stretch"
             : "max-w-sm mx-auto w-full"
         }
       >
         {/* LEFT BOX: DAILY SELFIE */}
         {showSelfie && (
-          <section className="relative rounded-[14px] bg-card-surface zine-border zine-shadow p-3 sm:p-4 flex flex-col gap-2.5 min-h-[240px] sm:min-h-[280px]">
+          <section className="relative rounded-[14px] bg-card-surface zine-border zine-shadow p-3 sm:p-4 flex flex-col gap-2.5">
             {/* Tiny Washi Tape Accent */}
             <div
               className="washi-tape w-12 h-3 mx-auto -mt-5 mb-0 -rotate-[1deg] pointer-events-none"
               aria-hidden="true"
             />
 
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <SolarDuotone.Camera className="w-6 h-6 text-[#E05A7A] shrink-0" />
-                <span className="text-[12px] sm:text-[13px] font-bold text-ink truncate">
-                  Daily Selfie
+            <div className="min-h-[28px] flex items-center justify-between gap-2 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <SolarDuotone.Camera className="w-5 h-5 text-[#E05A7A] shrink-0" />
+                <span className="text-sm font-semibold text-ink whitespace-nowrap">
+                  Selfie
                 </span>
               </div>
             </div>
 
-            <div className="relative flex-1 rounded-[10px] overflow-hidden">
+            <div className="relative aspect-square w-full rounded-[14px] border-[1.5px] border-[#232721]/20 dark:border-[#333931] bg-[#F5F2EA] dark:bg-[#161915] p-1.5 overflow-hidden">
               {isUploadingSelfie ? (
-                <div className="w-full h-full min-h-[175px] rounded-[10px] zine-dashed bg-paper-bg flex flex-col items-center justify-center gap-2 text-muted-ink">
+                <div className="w-full h-full rounded-[9px] zine-dashed bg-paper-bg flex flex-col items-center justify-center gap-2 text-muted-ink">
                   <SolarLinear.Spinner className="w-6 h-6 animate-spin text-[#E05A7A]" />
                   <span className="text-[11px] font-bold">Saving selfie...</span>
                 </div>
@@ -152,13 +152,13 @@ export function DailyMediaRow({
                 <button
                   type="button"
                   onClick={() => setSelfieLightboxOpen(true)}
-                  className="relative w-full h-full min-h-[175px] rounded-[10px] zine-border overflow-hidden group block"
+                  className="relative w-full h-full rounded-[9px] overflow-hidden border-[1.5px] border-[#232721]/20 dark:border-[#3D443B] bg-black/5 group block"
                   aria-label="View daily selfie"
                 >
                   <img
                     src={selfieUrl}
                     alt={`Daily selfie for ${displayDate}`}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    className="w-full h-full object-cover block group-hover:scale-[1.02] transition-transform duration-300"
                   />
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-2.5 py-2 text-left">
                     <span className="font-handwritten text-[15px] font-semibold text-white">
@@ -170,9 +170,9 @@ export function DailyMediaRow({
                 <button
                   type="button"
                   onClick={triggerSelfiePick}
-                  className="w-full h-full min-h-[175px] rounded-[10px] zine-dashed bg-paper-bg flex flex-col items-center justify-center gap-2 p-3 text-center hover:bg-rail-blush/40 transition-colors cursor-pointer"
+                  className="w-full h-full rounded-[9px] zine-dashed bg-paper-bg flex flex-col items-center justify-center gap-2 p-3 text-center hover:bg-rail-blush/40 transition-colors cursor-pointer"
                 >
-                  <SolarDuotone.Camera className="w-9 h-9 text-[#E05A7A]" />
+                  <SolarDuotone.Camera className="w-8 h-8 text-[#E05A7A]" />
                   <span className="text-[12px] font-bold text-ink">
                     Tap to add today&apos;s selfie
                   </span>
@@ -184,12 +184,15 @@ export function DailyMediaRow({
 
         {/* RIGHT BOX: DAY PHOTOS COLLAGE */}
         {showPhotos && (
-          <section className="relative rounded-[14px] bg-card-surface zine-border zine-shadow p-3 sm:p-4 flex flex-col gap-2.5 min-h-[240px] sm:min-h-[280px]">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <SolarDuotone.Gallery className="w-6 h-6 text-[#EA7C30] shrink-0" />
-                <span className="text-[12px] sm:text-[13px] font-bold text-ink whitespace-nowrap tabular-nums">
-                  Photos ({photos.length}/4)
+          <section className="relative rounded-[14px] bg-card-surface zine-border zine-shadow p-3 sm:p-4 flex flex-col gap-2.5">
+            <div className="min-h-[28px] flex items-center justify-between gap-2 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <SolarDuotone.Gallery className="w-5 h-5 text-[#EA7C30] shrink-0" />
+                <span className="text-sm font-semibold text-ink whitespace-nowrap">
+                  Photos
+                </span>
+                <span className="text-xs tabular-nums opacity-65 shrink-0">
+                  {photos.length}/4
                 </span>
               </div>
 
@@ -197,7 +200,7 @@ export function DailyMediaRow({
                 <button
                   type="button"
                   onClick={() => photosInputRef.current?.click()}
-                  className="inline-flex items-center gap-1 rounded-full bg-marigold text-on-marigold zine-border px-2.5 py-0.5 text-xs font-bold hover:opacity-90 shrink-0 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 rounded-full bg-marigold text-on-marigold zine-border px-2.5 py-1 text-xs font-medium hover:opacity-90 shrink-0 whitespace-nowrap"
                 >
                   <SolarLinear.Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -205,9 +208,9 @@ export function DailyMediaRow({
               )}
             </div>
 
-            <div className="relative flex-1 rounded-[10px] overflow-hidden">
+            <div className="relative aspect-square w-full rounded-[14px] border-[1.5px] border-[#232721]/20 dark:border-[#333931] bg-[#F5F2EA] dark:bg-[#161915] p-1.5 overflow-hidden">
               {isUploadingPhoto && (
-                <div className="absolute inset-0 z-20 bg-card-surface/80 backdrop-blur-xs flex flex-col items-center justify-center gap-2 rounded-[10px]">
+                <div className="absolute inset-0 z-20 bg-card-surface/80 backdrop-blur-xs flex flex-col items-center justify-center gap-2 rounded-[12px]">
                   <SolarLinear.Spinner className="w-6 h-6 animate-spin text-[#EA7C30]" />
                   <span className="text-[11px] font-bold text-ink">
                     Saving photos...
@@ -219,9 +222,9 @@ export function DailyMediaRow({
                 <button
                   type="button"
                   onClick={() => photosInputRef.current?.click()}
-                  className="w-full h-full min-h-[175px] rounded-[10px] zine-dashed bg-paper-bg flex flex-col items-center justify-center gap-2 p-3 text-center hover:bg-rail-butter/45 transition-colors cursor-pointer"
+                  className="w-full h-full rounded-[9px] zine-dashed bg-paper-bg flex flex-col items-center justify-center gap-2 p-3 text-center hover:bg-rail-butter/45 transition-colors cursor-pointer"
                 >
-                  <SolarDuotone.Gallery className="w-9 h-9 text-[#EA7C30]" />
+                  <SolarDuotone.Gallery className="w-8 h-8 text-[#EA7C30]" />
                   <span className="text-[12px] font-bold text-ink">
                     Add up to 4 photos of your day
                   </span>
@@ -230,42 +233,42 @@ export function DailyMediaRow({
                 <button
                   type="button"
                   onClick={() => setGalleryIndex(0)}
-                  className="w-full h-full min-h-[175px] rounded-[10px] zine-border overflow-hidden block group"
+                  className="relative w-full h-full rounded-[9px] overflow-hidden border-[1.5px] border-[#232721]/20 dark:border-[#3D443B] bg-black/5 block group"
                 >
                   <img
                     src={photos[0].url}
                     alt={photos[0].caption || "Day photo 1"}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    className="w-full h-full object-cover block group-hover:scale-[1.02] transition-transform duration-300"
                   />
                 </button>
               ) : photos.length === 2 ? (
-                <div className="w-full h-full min-h-[175px] grid grid-cols-2 gap-1.5">
+                <div className="w-full h-full grid grid-cols-2 gap-1.5">
                   {photos.slice(0, 2).map((p, idx) => (
                     <button
                       key={p.key}
                       type="button"
                       onClick={() => setGalleryIndex(idx)}
-                      className="w-full h-full rounded-[8px] zine-border overflow-hidden group"
+                      className="relative w-full h-full rounded-[9px] overflow-hidden border-[1.5px] border-[#232721]/20 dark:border-[#3D443B] bg-black/5 group block"
                     >
                       <img
                         src={p.url}
                         alt={p.caption || `Day photo ${idx + 1}`}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                        className="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     </button>
                   ))}
                 </div>
               ) : photos.length === 3 ? (
-                <div className="w-full h-full min-h-[175px] grid grid-cols-2 grid-rows-2 gap-1.5">
+                <div className="w-full h-full grid grid-cols-2 grid-rows-2 gap-1.5">
                   <button
                     type="button"
                     onClick={() => setGalleryIndex(0)}
-                    className="row-span-2 w-full h-full rounded-[8px] zine-border overflow-hidden group"
+                    className="row-span-2 relative w-full h-full rounded-[9px] overflow-hidden border-[1.5px] border-[#232721]/20 dark:border-[#3D443B] bg-black/5 group block"
                   >
                     <img
                       src={photos[0].url}
                       alt={photos[0].caption || "Day photo 1"}
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      className="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-300"
                     />
                   </button>
                   {photos.slice(1, 3).map((p, idx) => (
@@ -273,29 +276,29 @@ export function DailyMediaRow({
                       key={p.key}
                       type="button"
                       onClick={() => setGalleryIndex(idx + 1)}
-                      className="w-full h-full rounded-[8px] zine-border overflow-hidden group"
+                      className="relative w-full h-full rounded-[9px] overflow-hidden border-[1.5px] border-[#232721]/20 dark:border-[#3D443B] bg-black/5 group block"
                     >
                       <img
                         src={p.url}
                         alt={p.caption || `Day photo ${idx + 2}`}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                        className="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     </button>
                   ))}
                 </div>
               ) : (
-                <div className="w-full h-full min-h-[175px] grid grid-cols-2 grid-rows-2 gap-1.5">
+                <div className="w-full h-full grid grid-cols-2 grid-rows-2 gap-1.5">
                   {photos.slice(0, 4).map((p, idx) => (
                     <button
                       key={p.key}
                       type="button"
                       onClick={() => setGalleryIndex(idx)}
-                      className="w-full h-full rounded-[8px] zine-border overflow-hidden group"
+                      className="relative w-full h-full rounded-[9px] overflow-hidden border-[1.5px] border-[#232721]/20 dark:border-[#3D443B] bg-black/5 group block"
                     >
                       <img
                         src={p.url}
                         alt={p.caption || `Day photo ${idx + 1}`}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                        className="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     </button>
                   ))}
@@ -349,7 +352,7 @@ export function DailyMediaRow({
                 className="w-full rounded-[12px] zine-border zine-shadow-sm bg-forest text-on-forest px-4 py-3 text-[14px] font-bold flex items-center justify-center gap-2.5"
               >
                 <SolarLinear.Camera className="w-4 h-4" />
-                <span>📸 Take Live Photo</span>
+                <span>Take Live Photo</span>
               </button>
 
               <button
@@ -361,7 +364,7 @@ export function DailyMediaRow({
                 className="w-full rounded-[12px] zine-border zine-shadow-sm bg-paper-bg text-ink px-4 py-3 text-[14px] font-bold flex items-center justify-center gap-2.5"
               >
                 <SolarLinear.Gallery className="w-4 h-4" />
-                <span>🖼️ Choose from Gallery</span>
+                <span>Choose from Gallery</span>
               </button>
             </motion.div>
           </motion.div>

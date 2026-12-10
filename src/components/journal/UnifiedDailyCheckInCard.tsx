@@ -360,6 +360,9 @@ export function UnifiedDailyCheckInCard({
 }: UnifiedDailyCheckInCardProps) {
   const [draftSleep, setDraftSleep] = useState<number>(sleepHours ?? 7.5);
   const [draftScreen, setDraftScreen] = useState<number>(screenTimeMin ?? 180);
+  const [scrubScore, setScrubScore] = useState<number | null>(null);
+  const [isScrubbing, setIsScrubbing] = useState(false);
+  const meterRef = useRef<HTMLDivElement | null>(null);
 
   const sleepDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const screenDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -470,53 +473,131 @@ export function UnifiedDailyCheckInCard({
         </div>
       )}
 
-      {/* 2. DAY SCORE (1-10 Semantic Spectrum) */}
-      {showDayScore && (
-        <div className={`py-5 first:pt-0 last:pb-0 flex flex-col gap-3.5 ${ringClass("day_score")}`}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <SolarDuotone.Star className="w-6 h-6 text-[#1E9B71] shrink-0" />
-              <h2 className="text-[14px] font-bold text-ink">Day Score</h2>
+      {/* 2. DAY RATING (Tactile Color-Spectrum Rating Slider) */}
+      {showDayScore && (() => {
+        const displayScore = isScrubbing ? scrubScore : dayScore;
+        const getRatingTier = (s: number | null) => {
+          if (!s) return { label: "Slide to rate", color: "#6B675E" };
+          if (s <= 2) return { label: "Tough day", color: "#E05A5A" };
+          if (s <= 4) return { label: "Rough day", color: "#F08C3A" };
+          if (s <= 6) return { label: "Steady day", color: "#EAB308" };
+          if (s <= 8) return { label: "Great day", color: "#559E2F" };
+          return { label: "Amazing day", color: "#1E8752" };
+        };
+        const tier = getRatingTier(displayScore);
+        const calcScoreFromX = (clientX: number) => {
+          const el = meterRef.current;
+          if (!el) return 1;
+          const rect = el.getBoundingClientRect();
+          const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));
+          return Math.min(10, Math.max(1, Math.round(ratio * 9) + 1));
+        };
+        const fillPct = displayScore ? ((displayScore - 1) / 9) * 100 : 0;
+
+        return (
+          <div className={`py-5 first:pt-0 last:pb-0 flex flex-col gap-3 ${ringClass("day_score")}`}>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <SolarDuotone.Star className="w-[22px] h-[22px] text-[#1E9B71] shrink-0" />
+                <h2 className="text-[14px] font-bold text-ink">Day Rating</h2>
+              </div>
+
+              <span
+                style={{
+                  color: displayScore ? tier.color : undefined,
+                }}
+                className="rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold tabular-nums transition-colors"
+              >
+                {displayScore
+                  ? `${displayScore}/10 · ${tier.label}`
+                  : "Slide to rate"}
+              </span>
             </div>
 
-            <span className="rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold text-ink tabular-nums">
-              {dayScore ? `${dayScore} / 10 · ${getScoreText(dayScore)}` : "Tap 1–10"}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
-              const active = dayScore === num;
-              const spec = SCORE_SPECTRUM[num];
-              return (
-                <motion.button
-                  key={num}
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.92 }}
-                  animate={active ? { scale: [1, 1.1, 1] } : { scale: 1 }}
-                  transition={{ duration: 0.18, ease: SILKY_EASE }}
-                  type="button"
-                  onClick={() => onChangeDayScore(active ? null : num)}
-                  aria-pressed={active}
-                  style={
-                    {
-                      "--s-bg": active ? spec.solid : spec.tint,
-                      "--s-fg": active ? "#FFFFFF" : spec.text,
-                      "--s-dark-bg": active ? spec.solid : spec.darkTint,
-                      "--s-dark-fg": active ? "#FFFFFF" : spec.darkText,
-                    } as React.CSSProperties
+            <div className="px-3.5 pt-2 pb-1">
+              <div
+                ref={meterRef}
+                role="slider"
+                aria-label="Day rating from 1 to 10"
+                aria-valuemin={1}
+                aria-valuemax={10}
+                aria-valuenow={displayScore ?? 0}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  const next = calcScoreFromX(e.clientX);
+                  setIsScrubbing(true);
+                  setScrubScore(next);
+                }}
+                onPointerMove={(e) => {
+                  if (!isScrubbing) return;
+                  setScrubScore(calcScoreFromX(e.clientX));
+                }}
+                onPointerUp={() => {
+                  if (!isScrubbing) return;
+                  setIsScrubbing(false);
+                  if (scrubScore !== null) {
+                    onChangeDayScore(scrubScore);
                   }
-                  className={`h-10 rounded-[10px] zine-border text-[13px] font-bold tabular-nums transition-all bg-[var(--s-bg)] text-[var(--s-fg)] dark:bg-[var(--s-dark-bg)] dark:text-[var(--s-dark-fg)] ${
-                    active ? "zine-shadow-sm" : "hover:brightness-95"
-                  }`}
-                >
-                  {num}
-                </motion.button>
-              );
-            })}
+                }}
+                onPointerCancel={() => {
+                  setIsScrubbing(false);
+                  setScrubScore(null);
+                }}
+                className="relative w-full h-3 rounded-full bg-[#EAE6DC] dark:bg-[#272B25] cursor-pointer touch-none select-none flex items-center"
+              >
+                {/* Active Filled Track */}
+                {displayScore !== null && (
+                  <div
+                    className="absolute left-0 top-0 bottom-0 rounded-full transition-[width,background-color] duration-100"
+                    style={{
+                      width: `${fillPct}%`,
+                      backgroundColor: tier.color,
+                    }}
+                  />
+                )}
+
+                {/* 10 Subtle Magnetic Snap Dots */}
+                <div className="relative z-10 w-full flex items-center justify-between pointer-events-none">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
+                    const passed = displayScore !== null && num <= displayScore;
+                    return (
+                      <span
+                        key={num}
+                        className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                          passed
+                            ? "bg-white/75"
+                            : "bg-[#232721]/25 dark:bg-white/25"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+
+                {/* Live Numbered Tactile Thumb */}
+                {displayScore !== null && (
+                  <div
+                    style={{
+                      left: `${fillPct}%`,
+                      backgroundColor: tier.color,
+                    }}
+                    className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-20 w-7 h-7 rounded-full border-2 border-[#232721] dark:border-[#121411] shadow-sm flex items-center justify-center transition-[left,background-color] duration-100"
+                  >
+                    <span className="text-[12px] font-bold text-white tabular-nums leading-none">
+                      {displayScore}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex justify-between text-[11px] font-medium opacity-60 mt-1 tabular-nums">
+              <span>1 · Tough</span>
+              <span>5 · Steady</span>
+              <span>10 · Amazing</span>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* 3. SLEEP HOURS (Full-width stacked) */}
       {showSleep && (
