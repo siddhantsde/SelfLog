@@ -9,6 +9,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
 import { getLocalTodayKey } from "@/lib/date-utils";
+import { fetchSWR } from "@/lib/client-cache";
 import {
   SILKY_EASE,
   staggerContainerVariants,
@@ -94,20 +95,33 @@ export default function HomePage() {
 
   const loadOverview = useCallback(async (dateKey: string) => {
     try {
-      const res = await fetch(
-        `/api/home/overview?date=${encodeURIComponent(dateKey)}`
-      );
-      if (!res.ok) return;
-      const json = (await res.json()) as HomeOverviewPayload;
-      setData(json);
-      window.dispatchEvent(
-        new CustomEvent("selflog:streak-updated", {
-          detail: {
-            streak: json.current_streak,
-            freezes: json.streak_freezes_available,
+      await fetchSWR<HomeOverviewPayload>(
+        `home:overview:${dateKey}`,
+        async () => {
+          const res = await fetch(
+            `/api/home/overview?date=${encodeURIComponent(dateKey)}`
+          );
+          if (!res.ok) throw new Error("Failed");
+          return (await res.json()) as HomeOverviewPayload;
+        },
+        {
+          staleMs: 15_000,
+          onData: (json) => {
+            setData(json);
+            setIsLoading(false);
+            window.dispatchEvent(
+              new CustomEvent("selflog:streak-updated", {
+                detail: {
+                  streak: json.current_streak,
+                  freezes: json.streak_freezes_available,
+                },
+              })
+            );
           },
-        })
+        }
       );
+    } catch {
+      // ignore offline or temporary errors
     } finally {
       setIsLoading(false);
     }
@@ -115,12 +129,12 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!isDateInit || sessionPending) return;
-    if (!session?.user) {
+    if (!session?.user?.id) {
       setIsLoading(false);
       return;
     }
     loadOverview(todayKey);
-  }, [isDateInit, sessionPending, session?.user, todayKey, loadOverview]);
+  }, [isDateInit, sessionPending, session?.user?.id, todayKey, loadOverview]);
 
   const friendlyDateLabel = useMemo(() => {
     const [y, m, d] = todayKey.split("-").map(Number);

@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
 import { getLocalTodayKey } from "@/lib/date-utils";
+import { fetchSWR } from "@/lib/client-cache";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 import {
   AskPastSelfCard,
@@ -17,7 +19,6 @@ import { LifeProofHeroCard } from "@/components/analytics/LifeProofHeroCard";
 import { BestDayFormulaCard } from "@/components/analytics/BestDayFormulaCard";
 import { TimeReclaimedRow } from "@/components/analytics/TimeReclaimedRow";
 import { HallOfFameGrid } from "@/components/analytics/HallOfFameGrid";
-import { SmartSwitchableChart } from "@/components/analytics/SmartSwitchableChart";
 import { LifePixelsHeatmap } from "@/components/analytics/LifePixelsHeatmap";
 import { StreakHeroCard } from "@/components/analytics/StreakHeroCard";
 import { AchievementsTrophyCard } from "@/components/analytics/AchievementsTrophyCard";
@@ -26,6 +27,19 @@ import type {
   AnalyticsRange,
   AnalyticsTabId,
 } from "@/components/analytics/types";
+
+const SmartSwitchableChart = dynamic(
+  () =>
+    import("@/components/analytics/SmartSwitchableChart").then(
+      (m) => m.SmartSwitchableChart
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[325px] w-full rounded-[18px] bg-card-surface zine-border zine-shadow p-5 animate-pulse" />
+    ),
+  }
+);
 
 const STARTER_CHIPS = [
   "When was I happiest?",
@@ -43,9 +57,6 @@ export default function AnalyticsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [dashboard, setDashboard] =
     useState<AnalyticsDashboardPayload | null>(null);
-  const cacheRef = useRef<Map<AnalyticsRange, AnalyticsDashboardPayload>>(
-    new Map()
-  );
 
   const [letterIndex, setLetterIndex] = useState(0);
   const [isGeneratingLetter, setIsGeneratingLetter] = useState(false);
@@ -70,23 +81,29 @@ export default function AnalyticsPage() {
 
   const loadDashboard = useCallback(
     async (targetRange: AnalyticsRange, forceRefresh = false) => {
-      if (!forceRefresh && cacheRef.current.has(targetRange)) {
-        setDashboard(cacheRef.current.get(targetRange)!);
-        setIsLoading(false);
-        return;
-      }
       try {
         const today = getLocalTodayKey();
-        const res = await fetch(
-          `/api/analytics/dashboard?range=${targetRange}&today=${encodeURIComponent(
-            today
-          )}`
+        await fetchSWR<AnalyticsDashboardPayload>(
+          `analytics:${targetRange}:${today}`,
+          async () => {
+            const res = await fetch(
+              `/api/analytics/dashboard?range=${targetRange}&today=${encodeURIComponent(
+                today
+              )}`
+            );
+            if (!res.ok) throw new Error("Failed");
+            return (await res.json()) as AnalyticsDashboardPayload;
+          },
+          {
+            staleMs: 15_000,
+            force: forceRefresh,
+            onData: (data) => {
+              setDashboard(data);
+              setLetterIndex(0);
+              setIsLoading(false);
+            },
+          }
         );
-        if (!res.ok) return;
-        const data = (await res.json()) as AnalyticsDashboardPayload;
-        cacheRef.current.set(targetRange, data);
-        setDashboard(data);
-        setLetterIndex(0);
       } catch {
         showError("Could not load your analytics right now.");
       } finally {
@@ -98,12 +115,12 @@ export default function AnalyticsPage() {
 
   useEffect(() => {
     if (sessionPending) return;
-    if (!session?.user) {
+    if (!session?.user?.id) {
       setIsLoading(false);
       return;
     }
     loadDashboard(range);
-  }, [sessionPending, session?.user, range, loadDashboard]);
+  }, [sessionPending, session?.user?.id, range, loadDashboard]);
 
   const runAskQuery = async (text: string) => {
     const trimmed = text.trim();

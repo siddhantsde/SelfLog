@@ -268,6 +268,7 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
       {isOpen && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-xs"
+          data-lenis-prevent
           role="dialog"
           aria-modal="true"
           aria-labelledby="settings-drawer-title"

@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { MascotAvatar } from "@/components/profile/MascotAvatars";
@@ -18,6 +18,8 @@ import {
   useAmbientAudio,
 } from "@/components/providers/AmbientAudioProvider";
 import { useSession } from "@/lib/auth-client";
+import { getLocalMonthKey, getLocalTodayKey } from "@/lib/date-utils";
+import { prefetchJSON } from "@/lib/client-cache";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 export type AppTabId = "home" | "journal" | "calendar" | "analytics";
@@ -85,7 +87,35 @@ export function PersistentAppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const activeTab = getTabFromPath(pathname);
+
+  const handlePrefetchTab = (tabId: AppTabId, href: string) => {
+    router.prefetch(href);
+    const today = getLocalTodayKey();
+    if (tabId === "home") {
+      prefetchJSON(
+        `home:overview:${today}`,
+        `/api/home/overview?date=${encodeURIComponent(today)}`
+      );
+    } else if (tabId === "journal") {
+      prefetchJSON(
+        `journal:day:${today}`,
+        `/api/journal?date=${encodeURIComponent(today)}`
+      );
+    } else if (tabId === "calendar") {
+      const m = getLocalMonthKey();
+      prefetchJSON(
+        `calendar:month:${m}`,
+        `/api/book/calendar?month=${encodeURIComponent(m)}`
+      );
+    } else if (tabId === "analytics") {
+      prefetchJSON(
+        `analytics:month:${today}`,
+        `/api/analytics/dashboard?range=month&today=${encodeURIComponent(today)}`
+      );
+    }
+  };
 
   const [, setSlots] = useState<HeaderSlotState>({
     title: "",
@@ -255,6 +285,8 @@ export function PersistentAppShell({
                     key={item.id}
                     href={item.href}
                     prefetch={true}
+                    onMouseEnter={() => handlePrefetchTab(item.id, item.href)}
+                    onFocus={() => handlePrefetchTab(item.id, item.href)}
                     aria-current={isActive ? "page" : undefined}
                     aria-label={item.label}
                     className={`group relative h-[42px] flex items-center rounded-full text-[13px] font-bold tracking-[0.01em] transition-colors ${

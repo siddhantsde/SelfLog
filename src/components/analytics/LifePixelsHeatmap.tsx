@@ -21,7 +21,7 @@ function getPixelBgClass(p: HeatmapPixel): string {
   return "bg-[#CFE3BE] dark:bg-[#344D36]";
 }
 
-export function LifePixelsHeatmap({ pixels }: { pixels: HeatmapPixel[] }) {
+export const LifePixelsHeatmap = React.memo(function LifePixelsHeatmap({ pixels }: { pixels: HeatmapPixel[] }) {
   const router = useRouter();
   const [hovered, setHovered] = useState<HeatmapPixel | null>(null);
 
@@ -133,4 +133,4 @@ export function LifePixelsHeatmap({ pixels }: { pixels: HeatmapPixel[] }) {
       </div>
     </article>
   );
-}
+});

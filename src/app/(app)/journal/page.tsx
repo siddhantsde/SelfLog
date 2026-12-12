@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { SolarLinear } from "@/components/icons/SolarIcons";
 import { AppShell } from "@/components/shell/AppShell";
@@ -13,12 +14,35 @@ import {
   getLocalTodayKey,
   getWeekDatesForDateKey,
 } from "@/lib/date-utils";
-import { compressImageToWebp } from "@/lib/image-compress";
-import { JournalModuleCustomizer } from "@/components/journal/JournalModuleCustomizer";
 import {
-  PhysicalDiaryBook,
-  DiarySectionsData,
-} from "@/components/journal/PhysicalDiaryBook";
+  getCached,
+  invalidatePrefixes,
+  prefetchJSON,
+  setCached,
+} from "@/lib/client-cache";
+import { compressImageToWebp } from "@/lib/image-compress";
+import type { DiarySectionsData } from "@/components/journal/PhysicalDiaryBook";
+
+const JournalModuleCustomizer = dynamic(
+  () =>
+    import("@/components/journal/JournalModuleCustomizer").then(
+      (m) => m.JournalModuleCustomizer
+    ),
+  { ssr: false }
+);
+
+const PhysicalDiaryBook = dynamic(
+  () =>
+    import("@/components/journal/PhysicalDiaryBook").then(
+      (m) => m.PhysicalDiaryBook
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full min-h-[260px] rounded-[16px] bg-card-surface zine-border zine-shadow p-6 animate-pulse" />
+    ),
+  }
+);
 import { VoiceDayHeroCard } from "@/components/journal/VoiceDayHeroCard";
 import {
   DailyMediaRow,
@@ -276,6 +300,7 @@ export default function JournalPage() {
         if (!res.ok) return null;
         const json = (await res.json()) as JournalDayResponse;
         dayCacheRef.current.set(dateKey, json);
+        setCached(`journal:day:${dateKey}`, json);
         return json;
       } catch {
         return null;
@@ -286,8 +311,11 @@ export default function JournalPage() {
 
   const loadDate = useCallback(
     async (dateKey: string) => {
-      const cached = dayCacheRef.current.get(dateKey);
+      const cached =
+        dayCacheRef.current.get(dateKey) ??
+        getCached<JournalDayResponse>(`journal:day:${dateKey}`);
       if (cached) {
+        dayCacheRef.current.set(dateKey, cached);
         applyPayloadToState(cached);
         setIsInitialLoad(false);
       } else {
@@ -304,20 +332,30 @@ export default function JournalPage() {
       // Silent prefetch of adjacent dates
       const prevKey = addDaysToDateKey(dateKey, -1);
       const nextKey = addDaysToDateKey(dateKey, 1);
-      if (!dayCacheRef.current.has(prevKey)) fetchDayPayload(prevKey);
-      if (!dayCacheRef.current.has(nextKey)) fetchDayPayload(nextKey);
+      if (!dayCacheRef.current.has(prevKey)) {
+        prefetchJSON(
+          `journal:day:${prevKey}`,
+          `/api/journal?date=${encodeURIComponent(prevKey)}`
+        );
+      }
+      if (!dayCacheRef.current.has(nextKey)) {
+        prefetchJSON(
+          `journal:day:${nextKey}`,
+          `/api/journal?date=${encodeURIComponent(nextKey)}`
+        );
+      }
     },
     [applyPayloadToState, fetchDayPayload]
   );
 
   useEffect(() => {
     if (!isDateInitialized || sessionPending) return;
-    if (!session?.user) {
+    if (!session?.user?.id) {
       setIsInitialLoad(false);
       return;
     }
     loadDate(selectedDate);
-  }, [isDateInitialized, sessionPending, session?.user, selectedDate, loadDate]);
+  }, [isDateInitialized, sessionPending, session?.user?.id, selectedDate, loadDate]);
 
   const persistJournal = useCallback(
     async (
@@ -381,6 +419,12 @@ export default function JournalPage() {
           prev.includes(selectedDate) ? prev : [...prev, selectedDate]
         );
         showBadges(data.newly_unlocked_badges);
+        invalidatePrefixes([
+          "home:",
+          "analytics:",
+          "calendar:",
+          `journal:day:${selectedDate}`,
+        ]);
         fetchDayPayload(selectedDate);
       } catch {
         setSaveState("idle");

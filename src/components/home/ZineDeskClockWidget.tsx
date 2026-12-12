@@ -68,7 +68,7 @@ function FlipTile({
   );
 }
 
-export function ZineDeskClockWidget() {
+export const ZineDeskClockWidget = React.memo(function ZineDeskClockWidget() {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -198,4 +198,4 @@ export function ZineDeskClockWidget() {
       </div>
     </section>
   );
-}
+});

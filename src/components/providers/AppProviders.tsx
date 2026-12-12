@@ -9,13 +9,23 @@ import React, {
   useState,
 } from "react";
 import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { AuthModal } from "@/components/modals/AuthModal";
-import { SettingsDrawer } from "@/components/modals/SettingsDrawer";
-import { ProfileModal } from "@/components/modals/ProfileModal";
 import { PinLockShield } from "@/components/modals/PinLockShield";
 import { AmbientAudioProvider } from "@/components/providers/AmbientAudioProvider";
+import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { useSession } from "@/lib/auth-client";
+
+const SettingsDrawer = dynamic(
+  () =>
+    import("@/components/modals/SettingsDrawer").then((m) => m.SettingsDrawer),
+  { ssr: false }
+);
+const ProfileModal = dynamic(
+  () => import("@/components/modals/ProfileModal").then((m) => m.ProfileModal),
+  { ssr: false }
+);
 
 export type ThemeMode = "day" | "night";
 export type ResolvedTheme = "day" | "night";
@@ -308,7 +318,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         // keep optimistic local state
       }
     },
-    [session?.user]
+    [userId]
   );
 
   const setThemeMode = useCallback(
@@ -397,6 +407,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
     >
       <AppContext.Provider value={value}>
+        <SmoothScrollProvider />
         <AmbientAudioProvider>{children}</AmbientAudioProvider>
 
         <AnimatePresence>
@@ -414,8 +425,12 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           onClose={closeAuthModal}
           onSuccess={authCallback}
         />
-        <SettingsDrawer isOpen={isSettingsOpen} onClose={closeSettings} />
-        <ProfileModal isOpen={isProfileOpen} onClose={closeProfile} />
+        {isSettingsOpen && (
+          <SettingsDrawer isOpen={isSettingsOpen} onClose={closeSettings} />
+        )}
+        {isProfileOpen && (
+          <ProfileModal isOpen={isProfileOpen} onClose={closeProfile} />
+        )}
       </AppContext.Provider>
     </MotionConfig>
   );

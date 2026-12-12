@@ -16,6 +16,11 @@ import {
   getWeekDatesForDateKey,
   shiftMonthKey,
 } from "@/lib/date-utils";
+import {
+  getCached,
+  invalidatePrefixes,
+  setCached,
+} from "@/lib/client-cache";
 import { BookEntryItem, SelfieVaultItem } from "@/components/book/types";
 import {
   CalendarViewMode,
@@ -117,8 +122,13 @@ export default function MemoriesPage() {
   }, [searchQuery]);
 
   const loadCalendar = useCallback(async (targetMonth: string) => {
-    const cached = monthCacheRef.current.get(targetMonth);
+    const cached =
+      monthCacheRef.current.get(targetMonth) ??
+      getCached<{ total: number; entries: BookEntryItem[] }>(
+        `calendar:month:${targetMonth}`
+      );
     if (cached) {
+      monthCacheRef.current.set(targetMonth, cached);
       setTotalPages(cached.total);
       setCalendarEntries(cached.entries);
       setIsCalendarLoading(false);
@@ -135,7 +145,9 @@ export default function MemoriesPage() {
       };
       const entryList = data.entries ?? [];
       const total = data.total_pages_written ?? 0;
-      monthCacheRef.current.set(targetMonth, { total, entries: entryList });
+      const payload = { total, entries: entryList };
+      monthCacheRef.current.set(targetMonth, payload);
+      setCached(`calendar:month:${targetMonth}`, payload);
       setTotalPages(total);
       setCalendarEntries(entryList);
 
@@ -153,10 +165,12 @@ export default function MemoriesPage() {
           )
           .then((pData) => {
             if (pData?.entries) {
-              monthCacheRef.current.set(prevM, {
+              const pPayload = {
                 total: pData.total_pages_written ?? 0,
                 entries: pData.entries,
-              });
+              };
+              monthCacheRef.current.set(prevM, pPayload);
+              setCached(`calendar:month:${prevM}`, pPayload);
             }
           })
           .catch(() => {});
@@ -167,17 +181,30 @@ export default function MemoriesPage() {
   }, []);
 
   const loadSelfiesAndPhotos = useCallback(async () => {
-    setIsSelfiesLoading(true);
+    const cachedSelfies = getCached<{
+      selfies: SelfieVaultItem[];
+      allDayPhotos: Array<{ entry_date: string; url: string; caption: string }>;
+    }>("calendar:selfies");
+    if (cachedSelfies) {
+      setSelfies(cachedSelfies.selfies);
+      setAllDayPhotos(cachedSelfies.allDayPhotos);
+      setIsSelfiesLoading(false);
+    } else {
+      setIsSelfiesLoading(true);
+    }
     try {
       const [selfieRes, entriesRes] = await Promise.all([
         fetch("/api/calendar/selfies"),
         fetch("/api/book/entries?limit=100"),
       ]);
+      let nextSelfies = cachedSelfies?.selfies ?? [];
+      let nextPhotos = cachedSelfies?.allDayPhotos ?? [];
       if (selfieRes.ok) {
         const sData = (await selfieRes.json()) as {
           selfies?: SelfieVaultItem[];
         };
-        setSelfies(sData.selfies ?? []);
+        nextSelfies = sData.selfies ?? [];
+        setSelfies(nextSelfies);
       }
       if (entriesRes.ok) {
         const eData = (await entriesRes.json()) as {
@@ -197,20 +224,25 @@ export default function MemoriesPage() {
             });
           }
         }
+        nextPhotos = collected;
         setAllDayPhotos(collected);
       }
+      setCached("calendar:selfies", {
+        selfies: nextSelfies,
+        allDayPhotos: nextPhotos,
+      });
     } finally {
       setIsSelfiesLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (!isDateInit || sessionPending || !session?.user) {
-      if (!sessionPending && !session?.user) setIsCalendarLoading(false);
+    if (!isDateInit || sessionPending || !session?.user?.id) {
+      if (!sessionPending && !session?.user?.id) setIsCalendarLoading(false);
       return;
     }
     loadCalendar(monthKey);
-  }, [isDateInit, sessionPending, session?.user, monthKey, loadCalendar]);
+  }, [isDateInit, sessionPending, session?.user?.id, monthKey, loadCalendar]);
 
   useEffect(() => {
     if (!session?.user || view !== "selfies") return;
@@ -230,10 +262,12 @@ export default function MemoriesPage() {
     const targetM = dateKey.slice(0, 7);
     const cached = monthCacheRef.current.get(targetM);
     if (cached) {
-      monthCacheRef.current.set(targetM, {
+      const updated = {
         ...cached,
         entries: updateEntryFav(cached.entries, nextFav),
-      });
+      };
+      monthCacheRef.current.set(targetM, updated);
+      setCached(`calendar:month:${targetM}`, updated);
     }
 
     await fetch("/api/journal/favorite", {
@@ -241,6 +275,7 @@ export default function MemoriesPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ date: dateKey }),
     });
+    invalidatePrefixes(["analytics:"]);
   };
 
   const selectedEntry = useMemo(
@@ -732,6 +767,7 @@ export default function MemoriesPage() {
           >
             <motion.div
               key="mobile-day-sheet"
+              data-lenis-prevent
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}

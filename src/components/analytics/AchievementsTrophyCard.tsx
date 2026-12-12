@@ -71,7 +71,7 @@ function getBadgeIcon(key: string) {
   return <SolarDuotone.Trophy className="w-[26px] h-[26px] text-[#D9A438]" />;
 }
 
-export function AchievementsTrophyCard({
+export const AchievementsTrophyCard = React.memo(function AchievementsTrophyCard({
   achievements,
   closestNext,
 }: {
@@ -290,4 +290,4 @@ export function AchievementsTrophyCard({
       )}
     </section>
   );
-}
+});

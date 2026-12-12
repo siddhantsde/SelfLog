@@ -112,6 +112,11 @@ html.dark {
 html {
   overflow-y: scroll;
   scrollbar-gutter: stable;
+  overscroll-behavior-y: none;
+}
+
+body {
+  overscroll-behavior-y: none;
 }
 
 body {

@@ -42,7 +42,7 @@ const VIEW_MODES: Array<{
   { id: "score", label: "Score", color: "#1E9B71", Icon: SolarDuotone.Star },
 ];
 
-export function PhotoCalendarGrid({
+export const PhotoCalendarGrid = React.memo(function PhotoCalendarGrid({
   monthKey,
   monthDirection,
   selectedDate,
@@ -340,4 +340,4 @@ export function PhotoCalendarGrid({
       </div>
     </motion.div>
   );
-}
+});
