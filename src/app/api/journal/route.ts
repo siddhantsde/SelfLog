@@ -74,12 +74,20 @@ function parseDiarySections(raw: string | null | undefined) {
           )
           .slice(0, 12)
       : [];
+    const rawLoc = parsed.location_weather;
+    const locationWeather =
+      rawLoc &&
+      typeof rawLoc === "object" &&
+      typeof (rawLoc as { city?: unknown }).city === "string"
+        ? (rawLoc as Record<string, unknown>)
+        : null;
     return {
       grateful: g,
       win: typeof parsed.win === "string" ? parsed.win : "",
       memories_today: memoriesToday,
       font_style: font,
       prompt_answers: promptAnswers,
+      location_weather: locationWeather,
     };
   } catch {
     return empty;

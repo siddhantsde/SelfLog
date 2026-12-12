@@ -29,41 +29,41 @@ export const QUICK_MOOD_OPTIONS: Array<{
     value: "rough",
     canonical: "tough",
     label: "Rough",
-    fill: "#C94A3E",
-    bg: "#FCE2DF",
-    darkBg: "rgba(201, 74, 62, 0.22)",
+    fill: "#EA5B35",
+    bg: "#FCE4DD",
+    darkBg: "rgba(234, 91, 53, 0.22)",
   },
   {
     value: "bad",
     canonical: "low",
     label: "Bad",
-    fill: "#EE6352",
-    bg: "#FFE6E2",
-    darkBg: "rgba(238, 99, 82, 0.22)",
+    fill: "#F59B38",
+    bg: "#FDECD6",
+    darkBg: "rgba(245, 155, 56, 0.22)",
   },
   {
     value: "okay",
     canonical: "okay",
     label: "Okay",
-    fill: "#F7A859",
-    bg: "#FFF0DD",
-    darkBg: "rgba(247, 168, 89, 0.22)",
+    fill: "#F7CA24",
+    bg: "#FEF6D4",
+    darkBg: "rgba(247, 202, 36, 0.22)",
   },
   {
     value: "good",
     canonical: "good",
     label: "Good",
-    fill: "#94CDC4",
-    bg: "#E1F5F1",
-    darkBg: "rgba(148, 205, 196, 0.22)",
+    fill: "#B8C832",
+    bg: "#F2F5D4",
+    darkBg: "rgba(184, 200, 50, 0.22)",
   },
   {
     value: "amazing",
     canonical: "great",
     label: "Amazing",
-    fill: "#98D142",
-    bg: "#EAF7D5",
-    darkBg: "rgba(152, 209, 66, 0.22)",
+    fill: "#5DBB46",
+    bg: "#E3F5DE",
+    darkBg: "rgba(93, 187, 70, 0.22)",
   },
 ];
 
@@ -111,91 +111,92 @@ export function MoodFaceSvg({
   className?: string;
 }) {
   const id = normalizeBookMood(mood) ?? "okay";
-  // Arched-dome character shape: flat bottom (y=32), rounded semi-circular dome top (r=14, cy=18)
-  const domePath = "M4 32 V18 A14 14 0 0 1 32 18 V32 Z";
 
   switch (id) {
     case "tough":
       return (
-        <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
-          <path d={domePath} fill="#C94A3E" />
-          {/* White eyes cut by grumpy straight dark brow */}
-          <circle cx="12.5" cy="18.5" r="3.1" fill="#FFFFFF" />
-          <circle cx="23.5" cy="18.5" r="3.1" fill="#FFFFFF" />
-          <circle cx="12.5" cy="19.1" r="1.4" fill="#232721" />
-          <circle cx="23.5" cy="19.1" r="1.4" fill="#232721" />
-          <rect x="8.5" y="14.5" width="19" height="2.4" rx="1.2" fill="#232721" />
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+          <circle cx="20" cy="20" r="17" fill="#EA5B35" stroke="#232721" strokeWidth="1.8" />
           <path
-            d="M14 26.5c1.8-2.1 6.2-2.1 8 0"
+            d="M11.5 14.5l3.5 3.5m0-3.5l-3.5 3.5M25 14.5l3.5 3.5m0-3.5L25 18"
             fill="none"
             stroke="#232721"
-            strokeWidth="2"
+            strokeWidth="1.8"
             strokeLinecap="round"
+          />
+          <circle
+            cx="20"
+            cy="26"
+            r="2.6"
+            fill="none"
+            stroke="#232721"
+            strokeWidth="1.8"
           />
         </svg>
       );
     case "low":
       return (
-        <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
-          <path d={domePath} fill="#EE6352" />
-          <circle cx="12.5" cy="18" r="3.1" fill="#FFFFFF" />
-          <circle cx="23.5" cy="18" r="3.1" fill="#FFFFFF" />
-          <circle cx="12.5" cy="18.4" r="1.4" fill="#232721" />
-          <circle cx="23.5" cy="18.4" r="1.4" fill="#232721" />
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+          <circle cx="20" cy="20" r="17" fill="#F59B38" stroke="#232721" strokeWidth="1.8" />
+          <circle cx="14" cy="16.5" r="1.7" fill="#232721" />
+          <circle cx="26" cy="16.5" r="1.7" fill="#232721" />
           <path
-            d="M14.5 26c1.6-1.8 5.4-1.8 7 0"
+            d="M14.5 26.5c1.8-2.4 9.2-2.4 11 0"
             fill="none"
             stroke="#232721"
-            strokeWidth="2"
+            strokeWidth="1.8"
             strokeLinecap="round"
           />
         </svg>
       );
     case "okay":
       return (
-        <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
-          <path d={domePath} fill="#F7A859" />
-          <circle cx="12.5" cy="19" r="3.1" fill="#FFFFFF" />
-          <circle cx="23.5" cy="19" r="3.1" fill="#FFFFFF" />
-          <circle cx="12.5" cy="19" r="1.4" fill="#232721" />
-          <circle cx="23.5" cy="19" r="1.4" fill="#232721" />
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+          <circle cx="20" cy="20" r="17" fill="#F7CA24" stroke="#232721" strokeWidth="1.8" />
+          <circle cx="14" cy="16.5" r="1.7" fill="#232721" />
+          <circle cx="26" cy="16.5" r="1.7" fill="#232721" />
+          <line
+            x1="14.5"
+            y1="25"
+            x2="25.5"
+            y2="25"
+            stroke="#232721"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
         </svg>
       );
     case "good":
       return (
-        <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
-          <path d={domePath} fill="#94CDC4" />
-          <circle cx="12.5" cy="18" r="3.1" fill="#FFFFFF" />
-          <circle cx="23.5" cy="18" r="3.1" fill="#FFFFFF" />
-          <circle cx="12.5" cy="18" r="1.4" fill="#232721" />
-          <circle cx="23.5" cy="18" r="1.4" fill="#232721" />
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+          <circle cx="20" cy="20" r="17" fill="#B8C832" stroke="#232721" strokeWidth="1.8" />
+          <circle cx="14" cy="16.5" r="1.7" fill="#232721" />
+          <circle cx="26" cy="16.5" r="1.7" fill="#232721" />
           <path
-            d="M15 24.5c1.5 1.8 4.5 1.8 6 0"
+            d="M14.5 24c1.8 2.4 9.2 2.4 11 0"
             fill="none"
             stroke="#232721"
-            strokeWidth="2"
+            strokeWidth="1.8"
             strokeLinecap="round"
           />
         </svg>
       );
     case "great":
       return (
-        <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
-          <path d={domePath} fill="#98D142" />
-          {/* Joyful squinting arched white half-moon eyes */}
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+          <circle cx="20" cy="20" r="17" fill="#5DBB46" stroke="#232721" strokeWidth="1.8" />
           <path
-            d="M9.5 19.2c0-2.5 5.5-2.5 5.5 0z"
-            fill="#FFFFFF"
-          />
-          <path
-            d="M21 19.2c0-2.5 5.5-2.5 5.5 0z"
-            fill="#FFFFFF"
-          />
-          <path
-            d="M12.5 23.5c2 3.2 9 3.2 11 0"
+            d="M11.5 17c1.2-2.2 3.8-2.2 5 0M23.5 17c1.2-2.2 3.8-2.2 5 0"
             fill="none"
             stroke="#232721"
-            strokeWidth="2.1"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M13 23.2c2.2 3.6 11.8 3.6 14 0"
+            fill="none"
+            stroke="#232721"
+            strokeWidth="1.8"
             strokeLinecap="round"
           />
         </svg>

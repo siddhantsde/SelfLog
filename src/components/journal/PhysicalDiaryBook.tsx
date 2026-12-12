@@ -15,12 +15,27 @@ export interface DiaryPromptAnswer {
   answer: string;
 }
 
+export interface DiaryLocationWeather {
+  city: string;
+  region?: string;
+  country: string;
+  lat: number;
+  lon: number;
+  temp_c: number | null;
+  temp_max_c: number | null;
+  temp_min_c: number | null;
+  weather_code: number;
+  condition: string;
+  icon_key: string;
+}
+
 export interface DiarySectionsData {
   grateful: string[];
   win: string;
   memories_today: string;
   font_style?: "handwriting" | "book" | "clean";
   prompt_answers?: DiaryPromptAnswer[];
+  location_weather?: DiaryLocationWeather | null;
 }
 
 interface PhysicalDiaryBookProps {

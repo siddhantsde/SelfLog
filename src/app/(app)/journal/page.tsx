@@ -234,6 +234,17 @@ export default function JournalPage() {
     setIsDateInitialized(true);
   }, []);
 
+  useEffect(() => {
+    const onOpenCustomize = () => setIsCustomizing((prev) => !prev);
+    window.addEventListener("selflog:open-journal-customize", onOpenCustomize);
+    return () => {
+      window.removeEventListener(
+        "selflog:open-journal-customize",
+        onOpenCustomize
+      );
+    };
+  }, []);
+
   const showError = useCallback((msg: string) => {
     setToastError(msg);
     setTimeout(() => {
@@ -264,6 +275,7 @@ export default function JournalPage() {
       memories_today: ds?.memories_today ?? "",
       font_style: ds?.font_style ?? getSavedDiaryFont(),
       prompt_answers: Array.isArray(ds?.prompt_answers) ? ds.prompt_answers : [],
+      location_weather: ds?.location_weather ?? null,
     });
     setMood(e?.mood ?? null);
     setDayScore(e?.day_score ?? null);
@@ -829,25 +841,6 @@ export default function JournalPage() {
 
   return (
     <AppShell activeTab="journal" title="JOURNAL" bandVariant="journal">
-      {/* Mobile Top Bar (< md) */}
-      <header className="md:hidden flex items-center justify-between mb-3">
-        <h1 className="font-headline text-[28px] leading-[34px] font-bold text-ink">
-          Journal
-        </h1>
-        <div className="flex items-center gap-1.5">
-          {session?.user && cloudSettings.journal_setup_done === 1 && (
-            <button
-              type="button"
-              onClick={() => setIsCustomizing((prev) => !prev)}
-              aria-label="Customize modules"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
-            >
-              <SolarLinear.Sliders className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      </header>
-
       {/* Top Control Strip: Week + Month Header Row + 7-Day Date Cards */}
       {session?.user && !showSetupPicker && (
         <div className="flex flex-col gap-3 mb-6">
@@ -1028,6 +1021,7 @@ export default function JournalPage() {
         </div>
       ) : journalMode === "quick" ? (
         <QuickJournalView
+          selectedDate={selectedDate}
           displayDate={displayDate}
           mood={mood}
           emotions={emotions}
@@ -1035,6 +1029,7 @@ export default function JournalPage() {
           energyLevel={energyLevel}
           sleepHours={sleepHours}
           selfieUrl={selfieUrl}
+          locationWeather={diarySections.location_weather ?? null}
           isUploadingSelfie={isUploadingSelfie}
           onChangeMood={(next) => {
             setMood(next);
@@ -1058,6 +1053,14 @@ export default function JournalPage() {
           onCommitSleep={(next) => {
             setSleepHours(next);
             persistJournal({ sleep_hours: next });
+          }}
+          onChangeLocationWeather={(next) => {
+            const nextSections = {
+              ...diarySections,
+              location_weather: next,
+            };
+            setDiarySections(nextSections);
+            persistJournal({ diary_sections: nextSections });
           }}
           onUploadSelfie={handleUploadSelfieFile}
           onDeleteSelfie={handleDeleteSelfie}

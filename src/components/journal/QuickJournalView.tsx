@@ -12,31 +12,89 @@ import {
   EnergyBatteryIcon,
   normalizeEnergyLevel,
 } from "@/components/journal/EnergyBatteryIcon";
+import type { DiaryLocationWeather } from "@/components/journal/PhysicalDiaryBook";
 
-const QUICK_EMOTIONS: Array<{ id: string; label: string }> = [
-  { id: "loved", label: "Loved" },
-  { id: "calm", label: "Calm" },
-  { id: "excited", label: "Excited" },
-  { id: "grateful", label: "Grateful" },
-  { id: "confident", label: "Confident" },
-  { id: "tired", label: "Tired" },
-  { id: "anxious", label: "Anxious" },
-  { id: "frustrated", label: "Frustrated" },
-  { id: "lonely", label: "Lonely" },
-  { id: "sad", label: "Sad" },
-  { id: "overwhelmed", label: "Overwhelmed" },
-  { id: "confused", label: "Confused" },
+const QUICK_EMOTIONS: Array<{
+  id: string;
+  label: string;
+  color: string;
+  tint: string;
+  Icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+}> = [
+  { id: "loved", label: "Loved", color: "#E05A7A", tint: "rgba(224,90,122,0.14)", Icon: SolarDuotone.Heart },
+  { id: "calm", label: "Calm", color: "#4A9E96", tint: "rgba(74,158,150,0.14)", Icon: SolarDuotone.Leaf },
+  { id: "excited", label: "Excited", color: "#E59A2B", tint: "rgba(229,154,43,0.15)", Icon: SolarDuotone.Bolt },
+  { id: "grateful", label: "Grateful", color: "#D49B2A", tint: "rgba(212,155,42,0.15)", Icon: SolarDuotone.Sun },
+  { id: "confident", label: "Confident", color: "#3E925B", tint: "rgba(62,146,91,0.14)", Icon: SolarDuotone.Crown },
+  { id: "tired", label: "Tired", color: "#6E7BB8", tint: "rgba(110,123,184,0.15)", Icon: SolarDuotone.Sleeping },
+  { id: "anxious", label: "Anxious", color: "#DF7A3B", tint: "rgba(223,122,59,0.15)", Icon: SolarDuotone.Pulse },
+  { id: "frustrated", label: "Frustrated", color: "#D95548", tint: "rgba(217,85,72,0.14)", Icon: SolarDuotone.Fire },
+  { id: "lonely", label: "Lonely", color: "#6584A6", tint: "rgba(101,132,166,0.15)", Icon: SolarDuotone.CloudRain },
+  { id: "sad", label: "Sad", color: "#5489C7", tint: "rgba(84,137,199,0.15)", Icon: SolarDuotone.SadCircle },
+  { id: "overwhelmed", label: "Overwhelmed", color: "#8B6BBF", tint: "rgba(139,107,191,0.15)", Icon: SolarDuotone.CloudStorm },
+  { id: "confused", label: "Confused", color: "#B58C43", tint: "rgba(181,140,67,0.15)", Icon: SolarDuotone.QuestionCircle },
 ];
 
-function getScoreTier(score: number): { color: string; label: string } {
-  if (score <= 2) return { color: "#C94A3E", label: "Rough" };
-  if (score <= 4) return { color: "#EE6352", label: "Low" };
-  if (score <= 6) return { color: "#F7A859", label: "Steady" };
-  if (score <= 8) return { color: "#7EB89E", label: "Great" };
-  return { color: "#52A847", label: "Amazing" };
+const LAST_CITY_STORAGE_KEY = "selflog_last_city";
+
+interface CitySearchResult {
+  id: string;
+  name: string;
+  region: string;
+  country: string;
+  lat: number;
+  lon: number;
+}
+
+function getScoreLabel(score: number): string {
+  if (score <= 2) return "Tough";
+  if (score <= 4) return "Low";
+  if (score <= 6) return "Steady";
+  if (score <= 8) return "Great";
+  return "Amazing";
+}
+
+function WeatherConditionIcon({
+  iconKey,
+  className = "w-[34px] h-[34px]",
+}: {
+  iconKey: string;
+  className?: string;
+}) {
+  switch (iconKey) {
+    case "clear":
+      return <SolarDuotone.Sun className={`${className} text-[#E59A2B]`} />;
+    case "partly_cloudy":
+      return <SolarDuotone.CloudSun className={`${className} text-[#D49B2A]`} />;
+    case "cloudy":
+      return <SolarDuotone.Cloud className={`${className} text-[#6584A6]`} />;
+    case "fog":
+      return <SolarDuotone.Fog className={`${className} text-[#7A8494]`} />;
+    case "drizzle":
+      return <SolarDuotone.CloudWaterdrop className={`${className} text-[#5489C7]`} />;
+    case "rain":
+      return <SolarDuotone.CloudRain className={`${className} text-[#4A7EC7]`} />;
+    case "snow":
+      return <SolarDuotone.Snowflake className={`${className} text-[#5CA4D6]`} />;
+    case "storm":
+      return <SolarDuotone.CloudBolt className={`${className} text-[#8B6BBF]`} />;
+    default:
+      return <SolarDuotone.CloudSun className={`${className} text-[#D49B2A]`} />;
+  }
+}
+
+function getWeatherSurfaceClass(iconKey: string): string {
+  if (iconKey === "clear" || iconKey === "partly_cloudy") {
+    return "bg-[#FBF3DC] dark:bg-[#292418]";
+  }
+  if (iconKey === "cloudy" || iconKey === "rain" || iconKey === "drizzle") {
+    return "bg-[#EAF3FA] dark:bg-[#1A242E]";
+  }
+  return "bg-[#EEF1F6] dark:bg-[#1F2329]";
 }
 
 interface QuickJournalViewProps {
+  selectedDate: string;
   displayDate: string;
   mood: string | null;
   emotions: string[];
@@ -44,17 +102,20 @@ interface QuickJournalViewProps {
   energyLevel: string | null;
   sleepHours: number | null;
   selfieUrl: string | null;
+  locationWeather: DiaryLocationWeather | null;
   isUploadingSelfie: boolean;
   onChangeMood: (next: string | null) => void;
   onToggleEmotion: (emotionId: string) => void;
   onChangeDayScore: (next: number) => void;
   onChangeEnergy: (next: string | null) => void;
   onCommitSleep: (next: number) => void;
+  onChangeLocationWeather: (next: DiaryLocationWeather | null) => void;
   onUploadSelfie: (file: File) => Promise<void>;
   onDeleteSelfie: () => Promise<void>;
 }
 
 export function QuickJournalView({
+  selectedDate,
   displayDate,
   mood,
   emotions,
@@ -62,12 +123,14 @@ export function QuickJournalView({
   energyLevel,
   sleepHours,
   selfieUrl,
+  locationWeather,
   isUploadingSelfie,
   onChangeMood,
   onToggleEmotion,
   onChangeDayScore,
   onChangeEnergy,
   onCommitSleep,
+  onChangeLocationWeather,
   onUploadSelfie,
   onDeleteSelfie,
 }: QuickJournalViewProps) {
@@ -94,6 +157,102 @@ export function QuickJournalView({
   // Selfie input & lightbox
   const selfieInputRef = useRef<HTMLInputElement | null>(null);
   const [selfieLightboxOpen, setSelfieLightboxOpen] = useState(false);
+
+  // Location & Weather search state
+  const [cityQuery, setCityQuery] = useState("");
+  const [cityResults, setCityResults] = useState<CitySearchResult[]>([]);
+  const [isSearchingCity, setIsSearchingCity] = useState(false);
+  const [isLoadingWeather, setIsLoadingWeather] = useState(false);
+  const [lastCity, setLastCity] = useState<CitySearchResult | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem(LAST_CITY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as CitySearchResult;
+        if (parsed && typeof parsed.name === "string" && typeof parsed.lat === "number") {
+          setLastCity(parsed);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    const trimmed = cityQuery.trim();
+    if (trimmed.length < 2) {
+      setCityResults([]);
+      setIsSearchingCity(false);
+      return;
+    }
+    setIsSearchingCity(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/weather?q=${encodeURIComponent(trimmed)}`
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { results?: CitySearchResult[] };
+          setCityResults(data.results ?? []);
+        }
+      } catch {
+        setCityResults([]);
+      } finally {
+        setIsSearchingCity(false);
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [cityQuery]);
+
+  const handleSelectCity = async (city: CitySearchResult) => {
+    setCityQuery("");
+    setCityResults([]);
+    setIsLoadingWeather(true);
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(LAST_CITY_STORAGE_KEY, JSON.stringify(city));
+        setLastCity(city);
+      } catch {
+        // ignore
+      }
+    }
+    try {
+      const res = await fetch(
+        `/api/weather?lat=${city.lat}&lon=${city.lon}&date=${encodeURIComponent(
+          selectedDate
+        )}`
+      );
+      if (res.ok) {
+        const w = (await res.json()) as {
+          temp_c: number | null;
+          temp_max_c: number | null;
+          temp_min_c: number | null;
+          weather_code: number;
+          condition: string;
+          icon_key: string;
+        };
+        onChangeLocationWeather({
+          city: city.name,
+          region: city.region || undefined,
+          country: city.country,
+          lat: city.lat,
+          lon: city.lon,
+          temp_c: w.temp_c,
+          temp_max_c: w.temp_max_c,
+          temp_min_c: w.temp_min_c,
+          weather_code: w.weather_code,
+          condition: w.condition,
+          icon_key: w.icon_key,
+        });
+      }
+    } catch {
+      // ignore
+    } finally {
+      setIsLoadingWeather(false);
+    }
+  };
 
   const scoreFromClientX = (clientX: number): number => {
     const el = ratingTrackRef.current;
@@ -133,24 +292,22 @@ export function QuickJournalView({
   const sleepFillColor =
     draftSleep >= 7 ? "#4A90E2" : draftSleep >= 5 ? "#E5B822" : "#E0635A";
 
-  const activeTier = draftScore ? getScoreTier(draftScore) : null;
-
   return (
     <div className="max-w-3xl mx-auto w-full flex flex-col gap-5 animate-[modeIn_180ms_ease-out]">
-      {/* 1. MOOD (How are you feeling?) */}
-      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col gap-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-headline text-[16px] sm:text-[17px] font-semibold text-ink">
-            How are you feeling?
-          </h2>
-          {activeMood && (
-            <span className="text-[12px] font-bold text-muted-ink">
-              {
-                QUICK_MOOD_OPTIONS.find((m) => m.canonical === activeMood)
-                  ?.label
-              }
-            </span>
-          )}
+      {/* 1. MOOD */}
+      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <SolarDuotone.Smile className="w-5 h-5 text-[#E59A2B] shrink-0" />
+            <h2 className="font-headline text-[16px] font-semibold text-ink">
+              Mood
+            </h2>
+          </div>
+          <span className="text-xs opacity-60 font-medium">
+            {activeMood
+              ? QUICK_MOOD_OPTIONS.find((m) => m.canonical === activeMood)?.label
+              : "Tap one"}
+          </span>
         </div>
 
         <div className="grid grid-cols-5 gap-2">
@@ -164,15 +321,11 @@ export function QuickJournalView({
                 onClick={() =>
                   onChangeMood(selected ? null : opt.canonical)
                 }
-                style={
-                  selected
-                    ? { backgroundColor: opt.bg }
-                    : undefined
-                }
+                style={selected ? { backgroundColor: opt.bg } : undefined}
                 className={`group rounded-[14px] py-2.5 px-1 flex flex-col items-center justify-center gap-1.5 border-[1.5px] transition-all duration-150 ${
                   selected
-                    ? "scale-[1.08] border-[#232721] dark:border-[#E2BE5C] dark:!bg-white/10 zine-shadow-sm opacity-100"
-                    : "border-transparent bg-paper-bg/60 opacity-75 hover:opacity-100 hover:-translate-y-0.5"
+                    ? "scale-[1.07] border-[#232721] dark:border-[#E2BE5C] dark:!bg-white/10 zine-shadow-sm opacity-100"
+                    : "border-transparent bg-paper-bg/60 opacity-80 hover:opacity-100 hover:-translate-y-0.5"
                 }`}
               >
                 <MoodFaceSvg
@@ -194,61 +347,62 @@ export function QuickJournalView({
         </div>
       </section>
 
-      {/* 2. EMOTIONS (What emotions stood out?) */}
-      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col gap-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-headline text-[16px] sm:text-[17px] font-semibold text-ink">
-            What emotions stood out?
-          </h2>
-          {emotions.length > 0 && (
-            <span className="text-[11.5px] font-bold text-muted-ink tabular-nums">
-              {emotions.length} selected
-            </span>
-          )}
+      {/* 2. EMOTIONS */}
+      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <SolarDuotone.Heart className="w-5 h-5 text-[#E05A7A] shrink-0" />
+            <h2 className="font-headline text-[16px] font-semibold text-ink">
+              Emotions
+            </h2>
+          </div>
+          <span className="text-xs opacity-60 font-medium">
+            Pick as many as you felt
+          </span>
         </div>
 
         <div className="flex flex-wrap gap-2">
           {QUICK_EMOTIONS.map((em) => {
             const selected = emotions.includes(em.id);
+            const Icon = em.Icon;
             return (
               <button
                 key={em.id}
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onToggleEmotion(em.id)}
-                className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-bold border-[1.5px] transition-all duration-150 active:scale-95 ${
+                style={selected ? { backgroundColor: em.tint } : undefined}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold border-[1.5px] transition-all duration-150 active:scale-95 ${
                   selected
-                    ? "bg-[#A8C98E] dark:bg-[#3D7356] text-[#232721] dark:text-[#F1EFE9] border-[#232721] dark:border-[#7BA870] zine-shadow-sm"
-                    : "bg-paper-bg text-muted-ink border-[#232721]/15 dark:border-[#333931] hover:text-ink hover:border-[#232721]/40"
+                    ? "border-[#232721] dark:border-[#E2BE5C] text-ink zine-shadow-sm"
+                    : "bg-paper-bg text-muted-ink border-[#232721]/15 dark:border-[#333931] hover:text-ink hover:border-[#232721]/35"
                 }`}
               >
-                {em.label}
+                <Icon className="w-4 h-4 shrink-0" style={{ color: em.color }} />
+                <span>{em.label}</span>
               </button>
             );
           })}
         </div>
       </section>
 
-      {/* 3. OVERALL DAY RATING (1-10) */}
-      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col gap-3.5">
-        <div className="flex items-center justify-between gap-2">
+      {/* 3. CALM, LOW-CONTRAST DAY RATING */}
+      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
+        <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <SolarDuotone.Star className="w-5 h-5 text-[#F4CE65]" />
-            <h2 className="font-headline text-[16px] sm:text-[17px] font-semibold text-ink">
+            <SolarDuotone.Star className="w-5 h-5 text-[#2D533E] dark:text-[#7BA870] shrink-0" />
+            <h2 className="font-headline text-[16px] font-semibold text-ink">
               Day Rating
             </h2>
           </div>
 
-          {draftScore !== null && activeTier ? (
-            <span
-              style={{ color: activeTier.color }}
-              className="text-[14px] font-extrabold tabular-nums"
-            >
-              {draftScore} / 10 · {activeTier.label}
+          {draftScore !== null ? (
+            <span className="rounded-full bg-[#DDEBD8] dark:bg-[#243627] text-[#264634] dark:text-[#A9CFA0] px-2.5 py-0.5 text-[12px] font-bold tabular-nums">
+              {draftScore} / 10 · {getScoreLabel(draftScore)}
             </span>
           ) : (
-            <span className="text-[12px] font-medium text-muted-ink">
-              Tap or slide 1–10
+            <span className="text-xs opacity-60 font-medium">
+              Tap or slide
             </span>
           )}
         </div>
@@ -264,25 +418,20 @@ export function QuickJournalView({
           aria-valuemin={1}
           aria-valuemax={10}
           aria-valuenow={draftScore ?? undefined}
-          className="grid grid-cols-10 gap-1 sm:gap-1.5 p-1.5 rounded-[14px] bg-[#EAE6DC]/75 dark:bg-[#161915] border-[1.5px] border-[#232721]/15 dark:border-[#333931] touch-none select-none cursor-pointer"
+          className="grid grid-cols-10 gap-1 sm:gap-1.5 p-1 rounded-[14px] bg-[#F2EFE7] dark:bg-[#171A16] border border-[#232721]/12 dark:border-[#333931] touch-none select-none cursor-pointer"
         >
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
-            const isFilled = draftScore !== null && num <= draftScore;
+            const isFilled = draftScore !== null && num < draftScore;
             const isCurrent = draftScore === num;
             return (
               <div
                 key={num}
-                style={
-                  isFilled && activeTier
-                    ? { backgroundColor: activeTier.color }
-                    : undefined
-                }
-                className={`h-9 sm:h-10 rounded-[9px] flex items-center justify-center text-[13px] tabular-nums transition-all duration-100 ${
+                className={`h-9 sm:h-10 rounded-[10px] flex items-center justify-center text-[13px] tabular-nums transition-all duration-100 ${
                   isCurrent
-                    ? "scale-[1.06] font-extrabold text-white ring-2 ring-[#232721] dark:ring-white shadow-sm"
+                    ? "scale-[1.04] font-bold bg-[#2D533E] text-[#FFFDF9] dark:bg-[#5B8F63] dark:text-[#0F1410] shadow-xs"
                     : isFilled
-                    ? "font-bold text-white/95"
-                    : "font-semibold text-muted-ink bg-card-surface/70"
+                    ? "font-semibold bg-[#DDEBD8] text-[#264634] dark:bg-[#243627] dark:text-[#A9CFA0]"
+                    : "font-medium text-[#232721]/55 dark:text-[#F1EFE9]/45 hover:bg-black/5 dark:hover:bg-white/5"
                 }`}
               >
                 {num}
@@ -290,19 +439,28 @@ export function QuickJournalView({
             );
           })}
         </div>
+
+        <div className="text-[11px] opacity-55 mt-1.5 flex justify-between font-medium">
+          <span>1 · Tough</span>
+          <span>5 · Steady</span>
+          <span>10 · Amazing</span>
+        </div>
       </section>
 
-      {/* 4. ENERGY LEVELS (Vertical Segmented Battery SVGs) */}
-      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col gap-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-headline text-[16px] sm:text-[17px] font-semibold text-ink">
-            Energy Level
-          </h2>
-          {activeEnergy && (
-            <span className="text-[12px] font-bold text-muted-ink">
-              {ENERGY_OPTIONS.find((e) => e.value === activeEnergy)?.label}
-            </span>
-          )}
+      {/* 4. ENERGY LEVEL */}
+      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <SolarDuotone.BatteryCharge className="w-5 h-5 text-[#3E925B] dark:text-[#7BA870] shrink-0" />
+            <h2 className="font-headline text-[16px] font-semibold text-ink">
+              Energy Level
+            </h2>
+          </div>
+          <span className="text-xs opacity-60 font-medium">
+            {activeEnergy
+              ? ENERGY_OPTIONS.find((e) => e.value === activeEnergy)?.label
+              : "Tap one"}
+          </span>
         </div>
 
         <div className="grid grid-cols-5 gap-2">
@@ -341,18 +499,18 @@ export function QuickJournalView({
         </div>
       </section>
 
-      {/* 5 & 6. SLEEP DURATION + DAILY SELFIE */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+      {/* 5. SLEEP DURATION + 6. COMPACT DAILY SELFIE */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
         {/* 5. SLEEP DURATION */}
-        <section className="md:col-span-7 rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col gap-3.5">
+        <section className="md:col-span-6 rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <SolarDuotone.Moon className="w-6 h-6 text-[#5B7CFA] shrink-0" />
-              <h2 className="font-headline text-[16px] sm:text-[17px] font-semibold text-ink">
+            <div className="flex items-center gap-2 min-w-0">
+              <SolarDuotone.Moon className="w-5 h-5 text-[#5B7CFA] shrink-0" />
+              <h2 className="font-headline text-[16px] font-semibold text-ink">
                 Sleep Duration
               </h2>
             </div>
-            <span className="font-headline text-[20px] font-bold text-ink tabular-nums whitespace-nowrap shrink-0">
+            <span className="font-headline text-[19px] font-bold text-ink tabular-nums whitespace-nowrap shrink-0">
               {draftSleep} hrs
             </span>
           </div>
@@ -422,8 +580,8 @@ export function QuickJournalView({
           </div>
         </section>
 
-        {/* 6. DAILY SELFIE */}
-        <section className="md:col-span-5 rounded-[16px] bg-card-surface zine-border zine-shadow p-4 flex flex-col gap-2.5">
+        {/* 6. COMPACT HORIZONTAL DAILY SELFIE CARD */}
+        <section className="md:col-span-6 rounded-[16px] bg-card-surface border-[1.5px] border-[#232721] dark:border-[#333931] zine-shadow p-3.5 flex items-center gap-4">
           <input
             ref={selfieInputRef}
             type="file"
@@ -437,68 +595,206 @@ export function QuickJournalView({
             }}
           />
 
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <SolarDuotone.Camera className="w-5 h-5 text-[#E05A7A] shrink-0" />
-              <h2 className="font-headline text-[15px] font-semibold text-ink">
-                Daily Selfie
-              </h2>
-            </div>
-            {selfieUrl && !isUploadingSelfie && (
-              <button
-                type="button"
-                onClick={onDeleteSelfie}
-                aria-label="Delete selfie"
-                className="text-[11px] font-bold text-muted-ink hover:text-[#C94A3E] transition-colors"
-              >
-                Remove
-              </button>
-            )}
-          </div>
-
-          <div className="relative aspect-square max-w-[240px] mx-auto w-full rounded-[12px] border-[1.5px] border-[#232721]/20 dark:border-[#333931] bg-[#F5F2EA] dark:bg-[#161915] p-1.5 overflow-hidden">
+          {/* Left Square Frame */}
+          <div className="shrink-0 w-[104px] h-[104px] sm:w-[116px] sm:h-[116px] aspect-square rounded-[12px] overflow-hidden border-[1.5px] border-[#232721]/25 dark:border-[#333931] bg-[#F5F2EA] dark:bg-[#161915]">
             {isUploadingSelfie ? (
-              <div className="w-full h-full flex flex-col items-center justify-center gap-2">
+              <div className="w-full h-full flex items-center justify-center">
                 <SolarLinear.Spinner className="w-6 h-6 animate-spin text-[#E05A7A]" />
-                <span className="text-[11px] font-bold text-ink">
-                  Saving selfie...
-                </span>
               </div>
             ) : selfieUrl ? (
               <button
                 type="button"
                 onClick={() => setSelfieLightboxOpen(true)}
-                className="relative w-full h-full rounded-[9px] overflow-hidden group block"
                 aria-label="View daily selfie"
+                className="w-full h-full block group"
               >
                 <img
                   src={selfieUrl}
                   alt={`Daily selfie for ${displayDate}`}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover block group-hover:scale-[1.02] transition-transform duration-200"
+                  className="object-cover w-full h-full group-hover:scale-[1.03] transition-transform duration-200"
                 />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent px-2.5 py-1.5 text-left">
-                  <span className="font-handwriting text-[14px] font-semibold text-white">
-                    {displayDate}
-                  </span>
-                </span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => selfieInputRef.current?.click()}
-                className="w-full h-full rounded-[9px] zine-dashed bg-paper-bg flex flex-col items-center justify-center gap-2 p-3 text-center hover:bg-rail-blush/40 transition-colors cursor-pointer"
+                aria-label="Upload daily selfie"
+                className="w-full h-full flex flex-col items-center justify-center gap-1 hover:bg-rail-blush/35 transition-colors cursor-pointer"
               >
-                <SolarDuotone.Camera className="w-8 h-8 text-[#E05A7A]" />
-                <span className="text-[12px] font-bold text-ink">
-                  Tap to add today&apos;s selfie
-                </span>
+                <SolarDuotone.Camera className="w-7 h-7 text-[#E05A7A]" />
               </button>
             )}
           </div>
+
+          {/* Right Compact Controls */}
+          <div className="flex-1 min-w-0 flex flex-col justify-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <SolarDuotone.Camera className="w-[18px] h-[18px] text-[#E05A7A] shrink-0" />
+              <h2 className="font-semibold text-sm text-ink">Daily Selfie</h2>
+            </div>
+
+            <p className="text-xs opacity-65 leading-snug">
+              {selfieUrl
+                ? "Captured for today"
+                : "Snap one photo of yourself today"}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {selfieUrl ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => selfieInputRef.current?.click()}
+                    className="rounded-full zine-border bg-paper-bg px-3 py-1 text-[11.5px] font-bold text-ink hover:bg-marigold/30 transition-colors"
+                  >
+                    Replace
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onDeleteSelfie}
+                    className="text-[11.5px] font-semibold text-muted-ink hover:text-[#C94A3E] transition-colors"
+                  >
+                    Remove
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => selfieInputRef.current?.click()}
+                  className="rounded-full zine-border bg-marigold text-on-marigold px-3.5 py-1 text-[11.5px] font-bold hover:opacity-90 transition-opacity"
+                >
+                  Upload Selfie
+                </button>
+              )}
+            </div>
+          </div>
         </section>
       </div>
+
+      {/* 7. GLOBAL LOCATION & DAY WEATHER */}
+      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
+        <div className="flex items-center justify-between mb-2.5">
+          <div className="flex items-center gap-2">
+            <SolarDuotone.MapPoint className="w-5 h-5 text-[#E05A7A] shrink-0" />
+            <h2 className="font-headline text-[16px] font-semibold text-ink">
+              Location &amp; Weather
+            </h2>
+          </div>
+
+          {locationWeather ? (
+            <button
+              type="button"
+              onClick={() => onChangeLocationWeather(null)}
+              className="text-xs font-semibold text-muted-ink hover:text-ink transition-colors"
+            >
+              Change ×
+            </button>
+          ) : (
+            <span className="text-xs opacity-60 font-medium">Optional</span>
+          )}
+        </div>
+
+        {isLoadingWeather ? (
+          <div className="h-[68px] rounded-[12px] bg-paper-bg/70 zine-border flex items-center justify-center gap-2 text-xs font-semibold text-muted-ink">
+            <SolarLinear.Spinner className="w-4 h-4 animate-spin" />
+            <span>Checking sky for {displayDate}...</span>
+          </div>
+        ) : locationWeather ? (
+          <div
+            className={`rounded-[14px] border-[1.5px] border-[#232721] dark:border-[#333931] px-4 py-3 flex items-center justify-between gap-3 ${getWeatherSurfaceClass(
+              locationWeather.icon_key
+            )}`}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <WeatherConditionIcon
+                iconKey={locationWeather.icon_key}
+                className="w-[34px] h-[34px] shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-[14px] font-bold text-ink truncate">
+                  {locationWeather.city}
+                  {locationWeather.country ? `, ${locationWeather.country}` : ""}
+                </p>
+                <p className="text-[12px] font-medium text-muted-ink">
+                  {locationWeather.condition}
+                </p>
+              </div>
+            </div>
+
+            <div className="text-right shrink-0 tabular-nums">
+              <p className="font-headline text-[22px] font-bold text-ink leading-tight">
+                {locationWeather.temp_c !== null
+                  ? `${locationWeather.temp_c}°C`
+                  : "—"}
+              </p>
+              {locationWeather.temp_max_c !== null &&
+                locationWeather.temp_min_c !== null && (
+                  <p className="text-[11px] font-semibold text-muted-ink">
+                    H: {locationWeather.temp_max_c}° · L:{" "}
+                    {locationWeather.temp_min_c}°
+                  </p>
+                )}
+            </div>
+          </div>
+        ) : (
+          <div className="relative flex flex-col gap-2">
+            <div className="flex items-center gap-2 rounded-[12px] bg-paper-bg zine-border px-3 py-2">
+              <SolarLinear.Search className="w-4 h-4 text-muted-ink shrink-0" />
+              <input
+                type="text"
+                value={cityQuery}
+                onChange={(e) => setCityQuery(e.target.value)}
+                placeholder="Search any city in the world..."
+                className="flex-1 bg-transparent text-[13px] text-ink placeholder:text-muted-ink/65 focus:outline-none"
+              />
+              {isSearchingCity && (
+                <SolarLinear.Spinner className="w-4 h-4 animate-spin text-muted-ink shrink-0" />
+              )}
+            </div>
+
+            {cityResults.length > 0 && (
+              <div className="rounded-[12px] bg-card-surface zine-border zine-shadow-sm overflow-hidden divide-y divide-paper-grid">
+                {cityResults.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => handleSelectCity(c)}
+                    className="w-full px-3.5 py-2 text-left text-[12.5px] hover:bg-marigold/25 flex items-center justify-between gap-2 transition-colors"
+                  >
+                    <span className="font-semibold text-ink truncate">
+                      {c.name}
+                      {c.region ? `, ${c.region}` : ""}
+                      {c.country ? `, ${c.country}` : ""}
+                    </span>
+                    <span className="text-[11px] text-muted-ink shrink-0">
+                      Select
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {lastCity && cityQuery.trim().length < 2 && (
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-muted-ink">Recent:</span>
+                <button
+                  type="button"
+                  onClick={() => handleSelectCity(lastCity)}
+                  className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11.5px] font-semibold text-ink hover:bg-marigold/30 transition-colors"
+                >
+                  <SolarDuotone.MapPoint className="w-3 h-3 text-[#E05A7A]" />
+                  <span>
+                    {lastCity.name}
+                    {lastCity.country ? `, ${lastCity.country}` : ""}
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
 
       {/* Selfie Lightbox */}
       {selfieLightboxOpen && selfieUrl && (

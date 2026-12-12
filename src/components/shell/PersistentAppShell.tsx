@@ -417,17 +417,23 @@ export function PersistentAppShell({
           <div className="max-w-[1080px] mx-auto w-full">
             {/* Persistent Mobile Top Header Bar (< md) — Available on Every Page */}
             <header className="md:hidden flex items-center justify-between mb-4">
-              <Link href="/home" className="flex items-center gap-2">
-                <span
-                  className="w-6 h-6 rounded-full bg-marigold zine-border flex items-center justify-center zine-shadow-sm"
-                  aria-hidden="true"
-                >
-                  <span className="w-2 h-2 rounded-full bg-ink" />
+              {activeTab === "journal" ? (
+                <span className="font-headline text-[23px] leading-[28px] font-semibold text-ink tracking-[-0.025em]">
+                  Journal
                 </span>
-                <span className="font-headline text-[21px] leading-[26px] font-semibold text-ink tracking-[-0.025em]">
-                  Selflog
-                </span>
-              </Link>
+              ) : (
+                <Link href="/home" className="flex items-center gap-2">
+                  <span
+                    className="w-6 h-6 rounded-full bg-marigold zine-border flex items-center justify-center zine-shadow-sm"
+                    aria-hidden="true"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-ink" />
+                  </span>
+                  <span className="font-headline text-[21px] leading-[26px] font-semibold text-ink tracking-[-0.025em]">
+                    Selflog
+                  </span>
+                </Link>
+              )}
 
               <div className="flex items-center gap-1.5">
                 <button
@@ -450,31 +456,47 @@ export function PersistentAppShell({
                 >
                   <SolarLinear.Settings className="w-4 h-4" />
                 </button>
-                {session?.user && (
+                {activeTab === "journal" ? (
                   <button
                     type="button"
-                    onClick={openProfile}
-                    aria-label="Open profile"
-                    className="w-9 h-9 rounded-full zine-border zine-shadow-sm bg-card-surface overflow-hidden flex items-center justify-center shrink-0 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent("selflog:open-journal-customize")
+                      )
+                    }
+                    aria-label="Customize Journal"
+                    title="Customize Journal"
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
                   >
-                    {cloudSettings.avatar_url ? (
-                      <img
-                        src={cloudSettings.avatar_url}
-                        alt={firstName}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span
-                        style={{
-                          backgroundColor:
-                            cloudSettings.avatar_color || "#2D533E",
-                        }}
-                        className="w-full h-full flex items-center justify-center text-[13px] font-bold text-white"
-                      >
-                        {firstName.charAt(0).toUpperCase()}
-                      </span>
-                    )}
+                    <SolarLinear.Sliders className="w-4 h-4" />
                   </button>
+                ) : (
+                  session?.user && (
+                    <button
+                      type="button"
+                      onClick={openProfile}
+                      aria-label="Open profile"
+                      className="w-9 h-9 rounded-full zine-border zine-shadow-sm bg-card-surface overflow-hidden flex items-center justify-center shrink-0 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+                    >
+                      {cloudSettings.avatar_url ? (
+                        <img
+                          src={cloudSettings.avatar_url}
+                          alt={firstName}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span
+                          style={{
+                            backgroundColor:
+                              cloudSettings.avatar_color || "#2D533E",
+                          }}
+                          className="w-full h-full flex items-center justify-center text-[13px] font-bold text-white"
+                        >
+                          {firstName.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </button>
+                  )
                 )}
               </div>
             </header>
