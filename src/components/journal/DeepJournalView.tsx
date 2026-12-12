@@ -37,6 +37,28 @@ const DEEP_PROMPTS: Array<{ id: string; text: string }> = [
   },
 ];
 
+const FONT_OPTIONS: Array<{
+  id: "handwriting" | "book" | "clean";
+  label: string;
+  editorClass: string;
+}> = [
+  {
+    id: "handwriting",
+    label: "Handwriting",
+    editorClass: "font-handwriting text-[18px] tracking-[0.01em]",
+  },
+  {
+    id: "book",
+    label: "Book",
+    editorClass: "font-headline text-[16.5px]",
+  },
+  {
+    id: "clean",
+    label: "Clean",
+    editorClass: "font-sans text-[15.5px]",
+  },
+];
+
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
 }
@@ -231,16 +253,11 @@ export function DeepJournalView({
       }),
       Highlight.configure({ multicolor: false }),
       Placeholder.configure({
-        placeholder: "Write freely about your day...",
+        placeholder:
+          "Write freely about your day — whatever's on your mind or just speak about it...",
       }),
     ],
     content: normalizeInitialHtml(rawContent),
-    editorProps: {
-      attributes: {
-        class:
-          "diary-ruled-surface font-handwriting text-[18px] tracking-[0.01em] text-ink focus:outline-none min-h-[256px] px-1 py-0",
-      },
-    },
     onUpdate: ({ editor: ed }) => {
       if (isSyncingRef.current) return;
       const html = ed.getHTML();
@@ -251,7 +268,7 @@ export function DeepJournalView({
     },
   });
 
-  // Sync Tiptap on date change or external hydration (e.g. Voice Journal AI auto-fill)
+  // Sync Tiptap on date change or external hydration (e.g. Voice Auto-Fill)
   useEffect(() => {
     if (!editor) return;
     const normalized = normalizeInitialHtml(rawContent);
@@ -512,6 +529,20 @@ export function DeepJournalView({
     return plain ? plain.split(/\s+/).filter(Boolean).length : 0;
   }, [rawContent]);
 
+  const activeFontId = diarySections.font_style ?? "handwriting";
+  const activeFont =
+    FONT_OPTIONS.find((f) => f.id === activeFontId) ?? FONT_OPTIONS[0];
+
+  const handleSelectFont = (fontId: "handwriting" | "book" | "clean") => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("selflog_diary_font", fontId);
+    }
+    onChangeDiarySections({
+      ...diarySections,
+      font_style: fontId,
+    });
+  };
+
   const promptAnswers: DiaryPromptAnswer[] = diarySections.prompt_answers ?? [];
   const addedPromptIds = useMemo(
     () => new Set(promptAnswers.map((p) => p.id)),
@@ -555,7 +586,7 @@ export function DeepJournalView({
     }
   }, [activeGalleryPhoto]);
 
-  const formattingButtons = [
+  const toolbarButtons = [
     {
       label: "Bold",
       Icon: SolarLinear.Bold,
@@ -598,19 +629,10 @@ export function DeepJournalView({
       active: editor?.isActive("blockquote") ?? false,
       action: () => editor?.chain().focus().toggleBlockquote().run(),
     },
-    {
-      label: "Undo",
-      Icon: SolarLinear.Undo,
-      active: false,
-      action: () => editor?.chain().focus().undo().run(),
-    },
-    {
-      label: "Redo",
-      Icon: SolarLinear.Redo,
-      active: false,
-      action: () => editor?.chain().focus().redo().run(),
-    },
   ];
+
+  const hour = new Date().getHours();
+  const isEvening = hour >= 18 || hour < 5;
 
   const displayDuration = totalDuration > 0 ? totalDuration : audioDurationSec || 0;
   const audioProgressPct =
@@ -618,11 +640,11 @@ export function DeepJournalView({
 
   return (
     <div className="w-full flex flex-col gap-5 animate-[modeIn_180ms_ease-out]">
-      {/* 1. HERO VOICE JOURNAL CARD (Deep Forest Spotlight) */}
+      {/* 1. CLASSIC "TALK ABOUT YOUR DAY" VOICE AUTO-FILL CARD */}
       <section
-        aria-label="Voice Journal"
-        className={`w-full rounded-[16px] border-[1.5px] border-[#232721] dark:border-[#3A5947] bg-[#2D533E] dark:bg-[#213B2D] text-[#FFFDF9] shadow-[2px_3px_0px_#232721] dark:shadow-[2px_3px_0px_#080907] p-4 sm:p-5 flex flex-col gap-3.5 ${
-          recordPromptActive ? "ring-2 ring-[#F4CE65]" : ""
+        aria-label="Talk about your day"
+        className={`w-full rounded-[16px] bg-rail-blush zine-border zine-shadow p-4 sm:p-5 flex flex-col gap-3.5 transition-shadow ${
+          recordPromptActive ? "ring-3 ring-[#F4CE65]" : ""
         }`}
       >
         <div className="flex items-center gap-4">
@@ -637,53 +659,60 @@ export function DeepJournalView({
             aria-label={
               recState === "recording"
                 ? "Stop recording"
-                : "Talk About Your Day"
+                : "Talk about your day"
             }
-            className={`shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[1.5px] border-[#232721] shadow-[1.5px_2px_0px_#232721] flex items-center justify-center transition-transform active:scale-95 disabled:opacity-60 ${
+            className={`relative shrink-0 w-14 h-14 rounded-full zine-border zine-shadow-sm flex items-center justify-center transition-all active:scale-95 disabled:opacity-60 ${
               recState === "recording"
-                ? "bg-[#C94A3E] text-white ring-4 ring-white/25"
-                : "bg-[#F4CE65] dark:bg-[#E2BE5C] text-[#232721] hover:ring-4 hover:ring-[#F4CE65]/35"
+                ? "bg-[#D94A4A] text-white ring-[4px] ring-[#D94A4A]/35"
+                : "bg-[#2D533E] text-white ring-[4px] ring-[#F4CE65] hover:scale-[1.03]"
             }`}
           >
             {isUploadingAudio ? (
-              <SolarLinear.Spinner className="w-6 h-6 animate-spin text-[#232721]" />
+              <SolarLinear.Spinner className="w-6 h-6 animate-spin" />
             ) : recState === "recording" ? (
-              <SolarLinear.Stop className="w-6 h-6 fill-current" />
+              <SolarLinear.Stop className="w-5 h-5 fill-current" />
             ) : (
-              <SolarDuotone.Mic className="w-[28px] h-[28px] sm:w-[30px] sm:h-[30px]" />
+              <SolarDuotone.Mic className="w-6 h-6" />
             )}
           </button>
 
-          <div className="flex-1 min-w-0 flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full bg-[#F4CE65]/20 text-[#F4CE65] dark:text-[#E2BE5C] border border-[#F4CE65]/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                Voice Journal
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-marigold text-on-marigold border border-[#232721] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    recState === "recording"
+                      ? "bg-[#D94A4A] animate-ping"
+                      : "bg-[#2D533E] animate-pulse"
+                  }`}
+                />
+                {recState === "recording"
+                  ? `Recording · ${formatDurationSec(elapsedSec)} / 1:00`
+                  : "Voice Auto-Fill · 60s"}
               </span>
-              {recState === "recording" && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C94A3E] text-white px-2.5 py-0.5 text-[11px] font-bold tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                  {formatDurationSec(elapsedSec)} / 1:00
-                </span>
-              )}
             </div>
 
-            <h2 className="font-headline text-lg sm:text-xl font-semibold leading-tight text-[#FFFDF9]">
-              Talk About Your Day
+            <h2 className="font-headline text-[17px] sm:text-[18px] font-bold text-ink leading-tight">
+              {isUploadingAudio
+                ? "Listening & filling your journal..."
+                : recState === "recording"
+                ? "Listening — tap the red button when done"
+                : "Talk About Your Day"}
             </h2>
 
-            <p className="text-[12.5px] sm:text-[13px] opacity-90 leading-snug">
-              {isUploadingAudio
-                ? "Saving your voice note & filling today's page..."
-                : recState === "recording"
-                ? "Recording — tap the red button when finished."
-                : "Record your voice — we save your audio & can fill today's page."}
+            <p className="text-[12px] sm:text-[12.5px] leading-snug text-muted-ink flex items-start gap-1">
+              <SolarDuotone.Sparkles className="w-3.5 h-3.5 text-[#D99B16] shrink-0 mt-0.5" />
+              <span>
+                Speak naturally — automatically fills your mood, energy, sleep,
+                day rating &amp; diary.
+              </span>
             </p>
           </div>
         </div>
 
-        {/* High-Contrast Marigold Playback Timeline */}
+        {/* Audio Playback Timeline */}
         {audioUrl && (
-          <div className="rounded-full border border-white/20 bg-black/20 px-3.5 py-2 flex items-center gap-2.5">
+          <div className="rounded-full border-[1.5px] border-[#232721] dark:border-[#3B4239] bg-[#F4EFE6] dark:bg-[#252823] px-3.5 py-2 flex items-center gap-2.5">
             <audio
               ref={audioElRef}
               src={audioUrl}
@@ -703,7 +732,7 @@ export function DeepJournalView({
               type="button"
               onClick={togglePlayAudio}
               aria-label={isPlayingAudio ? "Pause voice note" : "Play voice note"}
-              className="w-8 h-8 rounded-full bg-[#F4CE65] dark:bg-[#E2BE5C] text-[#232721] flex items-center justify-center shrink-0 hover:scale-[1.04] transition-transform"
+              className="w-8 h-8 rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-[#FFFDF9] flex items-center justify-center shrink-0 hover:scale-[1.04] transition-transform"
             >
               {isPlayingAudio ? (
                 <SolarLinear.Pause className="w-3.5 h-3.5 fill-current" />
@@ -713,15 +742,15 @@ export function DeepJournalView({
             </button>
 
             <div className="flex-1 min-w-0">
-              <div className="relative w-full h-2 rounded-full bg-white/20">
+              <div className="relative w-full h-2 rounded-full bg-[#D8D1C5] dark:bg-[#3F453D]">
                 <div
                   style={{ width: `${audioProgressPct}%` }}
-                  className="h-full rounded-full bg-[#F4CE65] dark:bg-[#E2BE5C]"
+                  className="h-full rounded-full bg-[#2D533E] dark:bg-[#7BA870]"
                 />
                 <span
                   aria-hidden="true"
                   style={{ left: `calc(${audioProgressPct}% - 7px)` }}
-                  className="pointer-events-none absolute top-1/2 -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-[#FFFDF9] border-2 border-[#232721]"
+                  className="pointer-events-none absolute top-1/2 -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-[#FFFDF9] border-2 border-[#232721] dark:bg-[#E2BE5C] dark:border-[#121411]"
                 />
                 <input
                   type="range"
@@ -742,7 +771,7 @@ export function DeepJournalView({
               </div>
             </div>
 
-            <span className="text-[11.5px] font-bold tabular-nums text-[#FFFDF9] shrink-0">
+            <span className="text-[11.5px] font-bold tabular-nums text-ink shrink-0">
               {formatDurationSec(currentTime)} /{" "}
               {formatDurationSec(displayDuration)}
             </span>
@@ -751,7 +780,7 @@ export function DeepJournalView({
               type="button"
               onClick={toggleSpeed}
               aria-label="Playback speed"
-              className="rounded-full bg-white/15 hover:bg-white/25 px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#FFFDF9] shrink-0 transition-colors"
+              className="rounded-full bg-card-surface border border-[#232721]/25 dark:border-[#4A5247] px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-ink shrink-0"
             >
               {playbackRate}x
             </button>
@@ -760,7 +789,7 @@ export function DeepJournalView({
               type="button"
               onClick={() => setConfirmDeleteAudio(true)}
               aria-label="Delete voice note"
-              className="w-7 h-7 rounded-full flex items-center justify-center text-white/75 hover:text-[#FCA5A5] shrink-0 transition-colors"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-muted-ink hover:text-[#D94A4A] shrink-0 transition-colors"
             >
               <SolarLinear.Trash className="w-3.5 h-3.5" />
             </button>
@@ -768,10 +797,10 @@ export function DeepJournalView({
         )}
       </section>
 
-      {/* 2. CLASSIC SPIRAL DIARY (Top Spiral Coils on Mobile & Desktop) */}
-      <div className="relative w-full pt-2">
+      {/* 2. CLASSIC SPIRAL DIARY (Original Binder Frame, Twin-Wire Rings, Bookmark, Margin Rule) */}
+      <div className="relative w-full">
         <div className="diary-cover-linen rounded-[18px] p-2 sm:p-2.5 zine-border zine-shadow relative">
-          {/* Terracotta Bookmark Ribbon at Top-Right */}
+          {/* Swallowtail Coral-Red Ribbon Bookmark at Top-Right */}
           <div
             aria-hidden="true"
             className="absolute -top-1.5 right-6 z-30 pointer-events-none"
@@ -794,27 +823,6 @@ export function DeepJournalView({
           </div>
 
           <div className="diary-page-sheet rounded-[12px] border-[1.5px] border-[#232721] dark:border-[#3A352E] relative overflow-visible">
-            {/* Responsive Top-Edge Spiral-Wire Binding Loops + Punched Holes */}
-            <div
-              aria-hidden="true"
-              className="flex items-center justify-evenly w-full px-4 sm:px-6 -mt-3 mb-1 pointer-events-none select-none relative z-30"
-            >
-              {Array.from({ length: 14 }).map((_, idx) => {
-                const isExtraDesktopRing = idx >= 9;
-                return (
-                  <div
-                    key={idx}
-                    className={`${
-                      isExtraDesktopRing ? "hidden sm:flex" : "flex"
-                    } flex-col items-center`}
-                  >
-                    <span className="w-2.5 h-6 rounded-full border-[2px] border-[#232721] dark:border-[#8F968C] bg-gradient-to-b from-[#EAE6DC] to-[#B9B5AC] dark:from-[#4C524A] dark:to-[#2A2E29] z-10" />
-                    <span className="-mt-1.5 w-3 h-3 rounded-full bg-[#E5E0D5] dark:bg-[#121411] border border-[#232721]/30 dark:border-[#333931]" />
-                  </div>
-                );
-              })}
-            </div>
-
             {/* Cotton Paper Grain Overlay */}
             <div
               aria-hidden="true"
@@ -837,35 +845,169 @@ export function DeepJournalView({
               </svg>
             </div>
 
-            {/* Vertical Rose Notebook Margin Rule */}
+            {/* Vertical Rose Margin Rule */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute top-0 bottom-0 left-[26px] md:left-[44px] w-[1px] bg-[rgba(214,102,102,0.28)] dark:bg-[rgba(214,102,102,0.18)] z-10"
             />
 
-            {/* Diary Inner Content Area */}
-            <div className="relative z-20 pl-9 pr-4 sm:pl-14 sm:pr-7 pt-1 pb-6 flex flex-col gap-3">
-              {/* ROW 1 — PRIMARY UTILITY BAR (Zero-Shift Locked Geometry) */}
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#232721]/12 dark:border-white/10">
-                <span className="text-[11.5px] font-semibold text-muted-ink tabular-nums whitespace-nowrap">
-                  {wordCount} {wordCount === 1 ? "word" : "words"}
-                </span>
+            {/* 3D Metallic Twin-Wire Spiral Binding — Desktop LEFT Spine */}
+            <div
+              aria-hidden="true"
+              className="hidden md:flex flex-col justify-between py-6 absolute -left-[18px] top-0 bottom-0 w-9 z-20 pointer-events-none"
+            >
+              {Array.from({ length: 11 }).map((_, idx) => (
+                <svg
+                  key={idx}
+                  width="36"
+                  height="24"
+                  viewBox="0 0 36 24"
+                  fill="none"
+                  className="overflow-visible"
+                >
+                  <defs>
+                    <linearGradient
+                      id={`wire-v-${uid}-${idx}`}
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="24"
+                      gradientUnits="userSpaceOnUse"
+                    >
+                      <stop offset="0%" stopColor="#6D7278" />
+                      <stop offset="30%" stopColor="#F4F5F6" />
+                      <stop offset="62%" stopColor="#A6ACB4" />
+                      <stop offset="100%" stopColor="#464A4F" />
+                    </linearGradient>
+                  </defs>
+                  <ellipse
+                    cx="26"
+                    cy="13.5"
+                    rx="4.8"
+                    ry="4.2"
+                    fill="rgba(35, 39, 33, 0.18)"
+                  />
+                  <circle
+                    cx="26"
+                    cy="12"
+                    r="4.2"
+                    fill="#2A2621"
+                    stroke="#181613"
+                    strokeWidth="1"
+                  />
+                  <path
+                    d="M2 8.5C2 5.8 18 5.2 26 9.5"
+                    stroke={`url(#wire-v-${uid}-${idx})`}
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M2 15.5C2 12.8 18 12.2 26 14.5"
+                    stroke={`url(#wire-v-${uid}-${idx})`}
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M5 7.4C10 6 17 6.2 23 8.4"
+                    stroke="rgba(255,255,255,0.75)"
+                    strokeWidth="0.9"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              ))}
+            </div>
+
+            {/* 3D Metallic Twin-Wire Spiral Binding — Mobile TOP Edge (9 loops) */}
+            <div
+              aria-hidden="true"
+              className="flex md:hidden justify-between px-5 absolute -top-[14px] left-0 right-0 h-7 z-20 pointer-events-none"
+            >
+              {Array.from({ length: 9 }).map((_, idx) => (
+                <svg
+                  key={idx}
+                  width="20"
+                  height="28"
+                  viewBox="0 0 20 28"
+                  fill="none"
+                  className="overflow-visible"
+                >
+                  <defs>
+                    <linearGradient
+                      id={`wire-h-${uid}-${idx}`}
+                      x1="0"
+                      y1="0"
+                      x2="20"
+                      y2="0"
+                      gradientUnits="userSpaceOnUse"
+                    >
+                      <stop offset="0%" stopColor="#6D7278" />
+                      <stop offset="35%" stopColor="#F4F5F6" />
+                      <stop offset="68%" stopColor="#A6ACB4" />
+                      <stop offset="100%" stopColor="#464A4F" />
+                    </linearGradient>
+                  </defs>
+                  <circle
+                    cx="10"
+                    cy="21"
+                    r="3.4"
+                    fill="#2A2621"
+                    stroke="#181613"
+                    strokeWidth="0.9"
+                  />
+                  <path
+                    d="M7 2C5 7 5 16 8.5 21"
+                    stroke={`url(#wire-h-${uid}-${idx})`}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M13 2C11 7 11 16 11.5 21"
+                    stroke={`url(#wire-h-${uid}-${idx})`}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              ))}
+            </div>
+
+            {/* Inner Page Content */}
+            <div className="relative z-10 pl-[34px] md:pl-[56px] pr-4 md:pr-7 pt-6 md:pt-5 pb-6 flex flex-col gap-3.5">
+              {/* DIARY TOP HEADER ROW */}
+              <header className="flex items-center justify-between gap-2 pb-3 border-b border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)]">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  {isEvening ? (
+                    <SolarDuotone.Moon className="w-6 h-6 text-[#8B6B16] shrink-0" />
+                  ) : (
+                    <SolarDuotone.Sun className="w-6 h-6 text-[#D99B16] shrink-0" />
+                  )}
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink tabular-nums truncate">
+                      {displayDate}
+                    </span>
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-ink whitespace-nowrap">
+                      <SolarLinear.Pen className="w-3.5 h-3.5 text-[#2D533E] dark:text-[#A8C98E] shrink-0" />
+                      <span className="tabular-nums">
+                        {wordCount} {wordCount === 1 ? "word" : "words"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => setPromptPickerOpen((v) => !v)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1 text-[12px] font-semibold whitespace-nowrap transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1 text-[11.5px] font-bold whitespace-nowrap transition-colors ${
                       promptPickerOpen
                         ? "bg-marigold text-on-marigold border-[#232721]"
-                        : "bg-card-surface/85 text-ink border-[#232721]/25 dark:border-[#4A5247] hover:bg-marigold/30"
+                        : "bg-card-surface text-ink border-[#232721]/30 dark:border-[#4A5247] hover:bg-rail-butter"
                     }`}
                   >
                     <SolarLinear.List className="w-3.5 h-3.5 shrink-0" />
                     <span>Prompts</span>
                   </button>
 
-                  {/* Fixed-Width Dictate Button (w-[98px] — never shifts!) */}
+                  {/* Fixed-Width Dictate Button (w-[92px] — zero layout shift on mobile!) */}
                   <button
                     type="button"
                     onClick={toggleDictation}
@@ -877,7 +1019,7 @@ export function DeepJournalView({
                           : "Dictate with your voice"
                         : "Voice typing works in Chrome, Safari & Edge"
                     }
-                    className={`w-[98px] inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] py-1 text-[12px] font-bold shrink-0 whitespace-nowrap transition-colors ${
+                    className={`w-[92px] inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] py-1 text-[11.5px] font-bold shrink-0 whitespace-nowrap transition-colors ${
                       !speechSupported
                         ? "opacity-45 cursor-not-allowed border-[#232721]/20 text-muted-ink"
                         : isListening
@@ -898,32 +1040,81 @@ export function DeepJournalView({
                     )}
                   </button>
                 </div>
-              </div>
+              </header>
 
-              {/* ROW 2 — SINGLE-LINE FORMATTING BAR */}
-              <div className="flex items-center gap-1 pb-2 border-b border-[#232721]/12 dark:border-white/10 overflow-x-auto no-scrollbar">
-                {formattingButtons.map((btn) => {
-                  const Icon = btn.Icon;
-                  return (
+              {/* RECESSED FORMATTING + FONT SWITCHER BAR */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-1.5 rounded-[8px] bg-paper-bg/65 dark:bg-[#25221D]/70 border-b border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)] px-2 py-1.5">
+                <div className="flex items-center gap-0.5 overflow-x-auto no-scrollbar">
+                  {toolbarButtons.map((btn) => (
                     <button
                       key={btn.label}
                       type="button"
-                      onClick={btn.action}
-                      aria-label={btn.label}
                       title={btn.label}
-                      className={`w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0 transition-colors ${
+                      aria-label={btn.label}
+                      aria-pressed={btn.active}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={btn.action}
+                      className={`w-6 h-6 rounded-[6px] flex items-center justify-center shrink-0 transition-colors ${
                         btn.active
-                          ? "bg-marigold text-on-marigold border border-[#232721]"
-                          : "text-muted-ink hover:text-ink hover:bg-black/5 dark:hover:bg-white/10"
+                          ? "bg-[#F4CE65] text-[#232721] border border-[#232721]"
+                          : "text-ink hover:bg-rail-butter/70"
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
+                      <btn.Icon className="w-3.5 h-3.5" />
                     </button>
-                  );
-                })}
+                  ))}
+
+                  <span
+                    aria-hidden="true"
+                    className="w-[1px] h-3.5 bg-paper-grid mx-0.5 shrink-0"
+                  />
+
+                  <button
+                    type="button"
+                    title="Undo"
+                    aria-label="Undo"
+                    disabled={!editor?.can().undo()}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => editor?.chain().focus().undo().run()}
+                    className="w-6 h-6 rounded-[6px] flex items-center justify-center text-ink hover:bg-rail-butter/70 disabled:opacity-35 shrink-0"
+                  >
+                    <SolarLinear.Undo className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    title="Redo"
+                    aria-label="Redo"
+                    disabled={!editor?.can().redo()}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => editor?.chain().focus().redo().run()}
+                    className="w-6 h-6 rounded-[6px] flex items-center justify-center text-ink hover:bg-rail-butter/70 disabled:opacity-35 shrink-0"
+                  >
+                    <SolarLinear.Redo className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="inline-flex items-center rounded-full bg-card-surface/80 border border-[#232721]/20 dark:border-[#3A4036] p-0.5 gap-0.5 shrink-0 self-start md:self-auto">
+                  {FONT_OPTIONS.map((f) => {
+                    const active = activeFontId === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => handleSelectFont(f.id)}
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition-colors whitespace-nowrap ${
+                          active
+                            ? "bg-marigold text-on-marigold border border-[#232721]"
+                            : "text-muted-ink hover:text-ink"
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* LIVE INTERIM DICTATION RIBBON (Smooth CSS Grid, zero toolbar shift) */}
+              {/* LIVE INTERIM DICTATION RIBBON */}
               <div
                 className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
                   isListening || speechError
@@ -948,7 +1139,7 @@ export function DeepJournalView({
                 </div>
               </div>
 
-              {/* OPTIONAL 8-PROMPT PICKER (Smooth CSS Grid) */}
+              {/* OPTIONAL 8-PROMPT PICKER */}
               <div
                 className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
                   promptPickerOpen
@@ -983,8 +1174,10 @@ export function DeepJournalView({
                 </div>
               </div>
 
-              {/* RULED-LINE TIPTAP WRITING CANVAS */}
-              <EditorContent editor={editor} />
+              {/* PLAIN RULED-LINE TIPTAP WRITING CANVAS */}
+              <div className={`diary-tiptap ${activeFont.editorClass} text-ink`}>
+                <EditorContent editor={editor} />
+              </div>
 
               {/* OPTIONAL PROMPT CARDS */}
               {promptAnswers.length > 0 && (
@@ -1133,7 +1326,7 @@ export function DeepJournalView({
         </div>
       </section>
 
-      {/* 4. REASSURING BOTTOM SAVE BAR */}
+      {/* 4. MOBILE BOTTOM SAVE BAR */}
       <BottomSaveBar
         saveState={saveState}
         lastSavedAt={lastSavedAt}
