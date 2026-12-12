@@ -617,17 +617,15 @@ export function DeepJournalView({
     displayDuration > 0 ? Math.min(100, (currentTime / displayDuration) * 100) : 0;
 
   return (
-    <div className="max-w-3xl mx-auto w-full flex flex-col gap-5 animate-[modeIn_180ms_ease-out]">
-      {/* 1. VOICE JOURNAL CARD (Record + Audio Playback Timeline) */}
+    <div className="w-full flex flex-col gap-5 animate-[modeIn_180ms_ease-out]">
+      {/* 1. HERO VOICE JOURNAL CARD (Deep Forest Spotlight) */}
       <section
         aria-label="Voice Journal"
-        className={`w-full rounded-[16px] border-[1.5px] zine-shadow p-4 flex flex-col gap-3 transition-colors ${
-          recordPromptActive
-            ? "bg-card-surface border-[#232721] ring-2 ring-[#F4CE65]"
-            : "bg-card-surface border-[#232721] dark:border-[#333931]"
+        className={`w-full rounded-[16px] border-[1.5px] border-[#232721] dark:border-[#3A5947] bg-[#2D533E] dark:bg-[#213B2D] text-[#FFFDF9] shadow-[2px_3px_0px_#232721] dark:shadow-[2px_3px_0px_#080907] p-4 sm:p-5 flex flex-col gap-3.5 ${
+          recordPromptActive ? "ring-2 ring-[#F4CE65]" : ""
         }`}
       >
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-4">
           <button
             type="button"
             disabled={isUploadingAudio}
@@ -639,48 +637,53 @@ export function DeepJournalView({
             aria-label={
               recState === "recording"
                 ? "Stop recording"
-                : "Record voice journal"
+                : "Talk About Your Day"
             }
-            className={`shrink-0 w-12 h-12 rounded-full zine-border zine-shadow-sm flex items-center justify-center transition-transform active:scale-95 disabled:opacity-60 ${
+            className={`shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[1.5px] border-[#232721] shadow-[1.5px_2px_0px_#232721] flex items-center justify-center transition-transform active:scale-95 disabled:opacity-60 ${
               recState === "recording"
-                ? "bg-[#C94A3E] text-white"
-                : "bg-[#2D533E] dark:bg-[#3D7356] text-[#F4CE65] ring-2 ring-[#F4CE65]/60"
+                ? "bg-[#C94A3E] text-white ring-4 ring-white/25"
+                : "bg-[#F4CE65] dark:bg-[#E2BE5C] text-[#232721] hover:ring-4 hover:ring-[#F4CE65]/35"
             }`}
           >
             {isUploadingAudio ? (
-              <SolarLinear.Spinner className="w-5 h-5 animate-spin text-white" />
+              <SolarLinear.Spinner className="w-6 h-6 animate-spin text-[#232721]" />
             ) : recState === "recording" ? (
-              <SolarLinear.Stop className="w-5 h-5 fill-current" />
+              <SolarLinear.Stop className="w-6 h-6 fill-current" />
             ) : (
-              <SolarDuotone.Mic className="w-6 h-6" />
+              <SolarDuotone.Mic className="w-[28px] h-[28px] sm:w-[30px] sm:h-[30px]" />
             )}
           </button>
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="font-headline text-[16px] font-semibold text-ink">
+          <div className="flex-1 min-w-0 flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-[#F4CE65]/20 text-[#F4CE65] dark:text-[#E2BE5C] border border-[#F4CE65]/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                 Voice Journal
-              </h2>
+              </span>
               {recState === "recording" && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCE4DD] dark:bg-[#3A1E1B] text-[#C94A3E] dark:text-[#FCA5A5] px-2 py-0.5 text-[11px] font-bold tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#C94A3E] animate-ping" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C94A3E] text-white px-2.5 py-0.5 text-[11px] font-bold tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
                   {formatDurationSec(elapsedSec)} / 1:00
                 </span>
               )}
             </div>
-            <p className="text-[12px] text-muted-ink leading-snug">
+
+            <h2 className="font-headline text-lg sm:text-xl font-semibold leading-tight text-[#FFFDF9]">
+              Talk About Your Day
+            </h2>
+
+            <p className="text-[12.5px] sm:text-[13px] opacity-90 leading-snug">
               {isUploadingAudio
-                ? "Saving your voice note..."
+                ? "Saving your voice note & filling today's page..."
                 : recState === "recording"
-                ? "Recording — tap the red button when done"
-                : "Record a voice note — we save your audio & can fill your entry"}
+                ? "Recording — tap the red button when finished."
+                : "Record your voice — we save your audio & can fill today's page."}
             </p>
           </div>
         </div>
 
-        {/* High-Contrast Audio Playback Timeline */}
+        {/* High-Contrast Marigold Playback Timeline */}
         {audioUrl && (
-          <div className="rounded-full border-[1.5px] border-[#232721] dark:border-[#3B4239] bg-[#F4EFE6] dark:bg-[#252823] px-3.5 py-2 flex items-center gap-2.5">
+          <div className="rounded-full border border-white/20 bg-black/20 px-3.5 py-2 flex items-center gap-2.5">
             <audio
               ref={audioElRef}
               src={audioUrl}
@@ -700,7 +703,7 @@ export function DeepJournalView({
               type="button"
               onClick={togglePlayAudio}
               aria-label={isPlayingAudio ? "Pause voice note" : "Play voice note"}
-              className="w-8 h-8 rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-[#FFFDF9] flex items-center justify-center shrink-0 hover:scale-[1.04] transition-transform"
+              className="w-8 h-8 rounded-full bg-[#F4CE65] dark:bg-[#E2BE5C] text-[#232721] flex items-center justify-center shrink-0 hover:scale-[1.04] transition-transform"
             >
               {isPlayingAudio ? (
                 <SolarLinear.Pause className="w-3.5 h-3.5 fill-current" />
@@ -710,15 +713,15 @@ export function DeepJournalView({
             </button>
 
             <div className="flex-1 min-w-0">
-              <div className="relative w-full h-2 rounded-full bg-[#D8D1C5] dark:bg-[#3F453D]">
+              <div className="relative w-full h-2 rounded-full bg-white/20">
                 <div
                   style={{ width: `${audioProgressPct}%` }}
-                  className="h-full rounded-full bg-[#2D533E] dark:bg-[#7BA870]"
+                  className="h-full rounded-full bg-[#F4CE65] dark:bg-[#E2BE5C]"
                 />
                 <span
                   aria-hidden="true"
                   style={{ left: `calc(${audioProgressPct}% - 7px)` }}
-                  className="pointer-events-none absolute top-1/2 -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-[#FFFDF9] border-2 border-[#232721] dark:bg-[#E2BE5C] dark:border-[#121411]"
+                  className="pointer-events-none absolute top-1/2 -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-[#FFFDF9] border-2 border-[#232721]"
                 />
                 <input
                   type="range"
@@ -739,7 +742,7 @@ export function DeepJournalView({
               </div>
             </div>
 
-            <span className="text-[11.5px] font-bold tabular-nums text-ink shrink-0">
+            <span className="text-[11.5px] font-bold tabular-nums text-[#FFFDF9] shrink-0">
               {formatDurationSec(currentTime)} /{" "}
               {formatDurationSec(displayDuration)}
             </span>
@@ -748,7 +751,7 @@ export function DeepJournalView({
               type="button"
               onClick={toggleSpeed}
               aria-label="Playback speed"
-              className="rounded-full bg-card-surface border border-[#232721]/25 dark:border-[#4A5247] px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-ink shrink-0"
+              className="rounded-full bg-white/15 hover:bg-white/25 px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-[#FFFDF9] shrink-0 transition-colors"
             >
               {playbackRate}x
             </button>
@@ -757,7 +760,7 @@ export function DeepJournalView({
               type="button"
               onClick={() => setConfirmDeleteAudio(true)}
               aria-label="Delete voice note"
-              className="w-7 h-7 rounded-full flex items-center justify-center text-muted-ink hover:text-[#C94A3E] shrink-0 transition-colors"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-white/75 hover:text-[#FCA5A5] shrink-0 transition-colors"
             >
               <SolarLinear.Trash className="w-3.5 h-3.5" />
             </button>
@@ -765,8 +768,8 @@ export function DeepJournalView({
         )}
       </section>
 
-      {/* 2. CLASSIC SPIRAL DIARY WITH LOCKED 2-TIER TOOLBAR */}
-      <div className="relative w-full">
+      {/* 2. CLASSIC SPIRAL DIARY (Top Spiral Coils on Mobile & Desktop) */}
+      <div className="relative w-full pt-2">
         <div className="diary-cover-linen rounded-[18px] p-2 sm:p-2.5 zine-border zine-shadow relative">
           {/* Terracotta Bookmark Ribbon at Top-Right */}
           <div
@@ -791,6 +794,27 @@ export function DeepJournalView({
           </div>
 
           <div className="diary-page-sheet rounded-[12px] border-[1.5px] border-[#232721] dark:border-[#3A352E] relative overflow-visible">
+            {/* Responsive Top-Edge Spiral-Wire Binding Loops + Punched Holes */}
+            <div
+              aria-hidden="true"
+              className="flex items-center justify-evenly w-full px-4 sm:px-6 -mt-3 mb-1 pointer-events-none select-none relative z-30"
+            >
+              {Array.from({ length: 14 }).map((_, idx) => {
+                const isExtraDesktopRing = idx >= 9;
+                return (
+                  <div
+                    key={idx}
+                    className={`${
+                      isExtraDesktopRing ? "hidden sm:flex" : "flex"
+                    } flex-col items-center`}
+                  >
+                    <span className="w-2.5 h-6 rounded-full border-[2px] border-[#232721] dark:border-[#8F968C] bg-gradient-to-b from-[#EAE6DC] to-[#B9B5AC] dark:from-[#4C524A] dark:to-[#2A2E29] z-10" />
+                    <span className="-mt-1.5 w-3 h-3 rounded-full bg-[#E5E0D5] dark:bg-[#121411] border border-[#232721]/30 dark:border-[#333931]" />
+                  </div>
+                );
+              })}
+            </div>
+
             {/* Cotton Paper Grain Overlay */}
             <div
               aria-hidden="true"
@@ -819,74 +843,8 @@ export function DeepJournalView({
               className="pointer-events-none absolute top-0 bottom-0 left-[26px] md:left-[44px] w-[1px] bg-[rgba(214,102,102,0.28)] dark:bg-[rgba(214,102,102,0.18)] z-10"
             />
 
-            {/* 3D Metallic Twin-Wire Spiral Binding — Desktop Left Spine */}
-            <div
-              aria-hidden="true"
-              className="hidden md:flex flex-col justify-between py-6 absolute -left-[18px] top-0 bottom-0 w-9 z-20 pointer-events-none"
-            >
-              {Array.from({ length: 11 }).map((_, idx) => (
-                <svg
-                  key={idx}
-                  width="36"
-                  height="24"
-                  viewBox="0 0 36 24"
-                  fill="none"
-                  className="overflow-visible"
-                >
-                  <defs>
-                    <linearGradient
-                      id={`wire-deep-${uid}-${idx}`}
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="24"
-                      gradientUnits="userSpaceOnUse"
-                    >
-                      <stop offset="0%" stopColor="#6D7278" />
-                      <stop offset="30%" stopColor="#F4F5F6" />
-                      <stop offset="62%" stopColor="#A6ACB4" />
-                      <stop offset="100%" stopColor="#464A4F" />
-                    </linearGradient>
-                  </defs>
-                  <ellipse
-                    cx="26"
-                    cy="13.5"
-                    rx="4.8"
-                    ry="4.2"
-                    fill="rgba(35, 39, 33, 0.18)"
-                  />
-                  <circle
-                    cx="26"
-                    cy="12"
-                    r="4.2"
-                    fill="#2A2621"
-                    stroke="#181613"
-                    strokeWidth="1"
-                  />
-                  <path
-                    d="M2 8.5C2 5.8 18 5.2 26 9.5"
-                    stroke={`url(#wire-deep-${uid}-${idx})`}
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M2 15.5C2 12.8 18 12.2 26 14.5"
-                    stroke={`url(#wire-deep-${uid}-${idx})`}
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M5 7.4C10 6 17 6.2 23 8.4"
-                    stroke="rgba(255,255,255,0.75)"
-                    strokeWidth="0.9"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              ))}
-            </div>
-
             {/* Diary Inner Content Area */}
-            <div className="relative z-20 pl-9 pr-4 sm:pl-14 sm:pr-7 pt-3 pb-6 flex flex-col gap-3">
+            <div className="relative z-20 pl-9 pr-4 sm:pl-14 sm:pr-7 pt-1 pb-6 flex flex-col gap-3">
               {/* ROW 1 — PRIMARY UTILITY BAR (Zero-Shift Locked Geometry) */}
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#232721]/12 dark:border-white/10">
                 <span className="text-[11.5px] font-semibold text-muted-ink tabular-nums whitespace-nowrap">

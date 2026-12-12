@@ -54,6 +54,7 @@ import { DeepJournalView } from "@/components/journal/DeepJournalView";
 import {
   CompactSaveButton,
   JournalSaveState,
+  SaveStatusLabel,
 } from "@/components/journal/BottomSaveBar";
 import { parseJournalModules } from "@/lib/journal-modules";
 import {
@@ -861,7 +862,8 @@ export default function JournalPage() {
 
   return (
     <AppShell activeTab="journal" title="JOURNAL" bandVariant="journal">
-      {/* Top Control Strip: Week + Month Header Row + 7-Day Date Cards */}
+      <div className="max-w-[880px] mx-auto w-full">
+        {/* Top Control Strip: Week + Month Header Row + 7-Day Date Cards */}
       {session?.user && !showSetupPicker && (
         <div className="flex flex-col gap-3 mb-6">
           <div className="flex items-center justify-between gap-2">
@@ -942,11 +944,13 @@ export default function JournalPage() {
               </button>
             </div>
 
-            <CompactSaveButton
-              saveState={saveState}
-              onSaveNow={flushSaveNow}
-              className="hidden md:inline-flex"
-            />
+            <div className="hidden md:flex items-center gap-2.5">
+              <SaveStatusLabel saveState={saveState} lastSavedAt={lastSavedAt} />
+              <CompactSaveButton
+                saveState={saveState}
+                onSaveNow={flushSaveNow}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -1125,6 +1129,7 @@ export default function JournalPage() {
           onUpdatePhotoCaption={handleUpdatePhotoCaption}
         />
       )}
+      </div>
     </AppShell>
   );
 }

@@ -5,14 +5,35 @@ import { SolarLinear } from "@/components/icons/SolarIcons";
 
 export type JournalSaveState = "idle" | "dirty" | "saving" | "saved";
 
+export function SaveStatusLabel({
+  saveState,
+  lastSavedAt,
+}: {
+  saveState: JournalSaveState;
+  lastSavedAt?: string | null;
+}) {
+  const text =
+    saveState === "saving"
+      ? "Saving..."
+      : lastSavedAt
+      ? `Saved ${lastSavedAt}`
+      : null;
+
+  if (!text) return null;
+
+  return (
+    <span className="text-[11px] opacity-60 tabular-nums whitespace-nowrap">
+      {text}
+    </span>
+  );
+}
+
 export function CompactSaveButton({
   saveState,
   onSaveNow,
-  className = "",
 }: {
   saveState: JournalSaveState;
   onSaveNow: () => void;
-  className?: string;
 }) {
   const [flashSaved, setFlashSaved] = useState(false);
   const clickedRef = useRef(false);
@@ -52,11 +73,11 @@ export function CompactSaveButton({
       type="button"
       onClick={handleClick}
       disabled={saveState === "saving"}
-      className={`inline-flex items-center justify-center gap-1.5 h-9 px-5 rounded-full text-xs sm:text-[13px] font-semibold border-[1.5px] bg-[#2D533E] text-[#FFFDF9] border-[#232721] dark:bg-[#3D7356] dark:border-[#333931] active:scale-95 transition-all duration-150 shrink-0 ${className}`}
+      className="inline-flex items-center justify-center gap-1.5 min-w-[136px] h-10 px-6 rounded-full text-sm font-semibold border-[1.5px] bg-[#2D533E] text-[#FFFDF9] border-[#232721] dark:bg-[#3D7356] dark:border-[#333931] shadow-[2px_2px_0px_#232721] dark:shadow-[2px_2px_0px_#080907] active:scale-[0.97] transition-all duration-150 shrink-0"
     >
       {saveState === "saving" ? (
         <>
-          <SolarLinear.Spinner className="w-3.5 h-3.5 animate-spin" />
+          <SolarLinear.Spinner className="w-4 h-4 animate-spin" />
           <span>Saving...</span>
         </>
       ) : flashSaved ? (
@@ -70,6 +91,7 @@ export function CompactSaveButton({
 
 export function BottomSaveBar({
   saveState,
+  lastSavedAt,
   onSaveNow,
 }: {
   saveState: JournalSaveState;
@@ -77,8 +99,9 @@ export function BottomSaveBar({
   onSaveNow: () => void;
 }) {
   return (
-    <div className="flex justify-center pt-2 pb-4 md:hidden">
+    <div className="flex md:hidden flex-col items-center gap-1.5 pt-2 pb-5">
       <CompactSaveButton saveState={saveState} onSaveNow={onSaveNow} />
+      <SaveStatusLabel saveState={saveState} lastSavedAt={lastSavedAt} />
     </div>
   );
 }

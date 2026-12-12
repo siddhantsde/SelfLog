@@ -303,216 +303,180 @@ export function QuickJournalView({
     draftSleep >= 7 ? "#4A90E2" : draftSleep >= 5 ? "#E5B822" : "#E0635A";
 
   return (
-    <div className="max-w-3xl mx-auto w-full flex flex-col gap-5 animate-[modeIn_180ms_ease-out]">
-      {/* 1. MOOD */}
-      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <SolarDuotone.Smile className="w-5 h-5 text-[#E59A2B] shrink-0" />
-            <h2 className="font-headline text-[16px] font-semibold text-ink">
-              Mood
-            </h2>
-          </div>
-          <span className="text-xs opacity-60 font-medium">
-            {activeMood
-              ? QUICK_MOOD_OPTIONS.find((m) => m.canonical === activeMood)?.label
-              : "Tap one"}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-5 gap-2">
-          {QUICK_MOOD_OPTIONS.map((opt) => {
-            const selected = activeMood === opt.canonical;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={selected}
-                onClick={() =>
-                  onChangeMood(selected ? null : opt.canonical)
-                }
-                style={selected ? { backgroundColor: opt.bg } : undefined}
-                className={`group rounded-[14px] py-2.5 px-1 flex flex-col items-center justify-center gap-1.5 border-[1.5px] transition-all duration-150 ${
-                  selected
-                    ? "scale-[1.07] border-[#232721] dark:border-[#E2BE5C] dark:!bg-white/10 zine-shadow-sm opacity-100"
-                    : "border-transparent bg-paper-bg/60 opacity-80 hover:opacity-100 hover:-translate-y-0.5"
-                }`}
-              >
-                <MoodFaceSvg
-                  mood={opt.canonical}
-                  className="w-9 h-9 sm:w-10 sm:h-10"
-                />
-                <span
-                  className={`text-[11px] sm:text-[12px] leading-none ${
-                    selected
-                      ? "font-bold text-[#232721] dark:text-ink"
-                      : "font-semibold text-muted-ink"
-                  }`}
-                >
-                  {opt.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 2. EMOTIONS */}
-      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <SolarDuotone.Heart className="w-5 h-5 text-[#E05A7A] shrink-0" />
-            <h2 className="font-headline text-[16px] font-semibold text-ink">
-              Emotions
-            </h2>
-          </div>
-          <span className="text-xs opacity-60 font-medium">
-            Pick as many as you felt
-          </span>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {QUICK_EMOTIONS.map((em) => {
-            const selected = emotions.includes(em.id);
-            const Icon = em.Icon;
-            return (
-              <button
-                key={em.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => onToggleEmotion(em.id)}
-                style={selected ? { backgroundColor: em.tint } : undefined}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold border-[1.5px] transition-all duration-150 active:scale-95 ${
-                  selected
-                    ? "border-[#232721] dark:border-[#E2BE5C] text-ink zine-shadow-sm"
-                    : "bg-paper-bg text-muted-ink border-[#232721]/15 dark:border-[#333931] hover:text-ink hover:border-[#232721]/35"
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" style={{ color: em.color }} />
-                <span>{em.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 3. CALM, LOW-CONTRAST DAY RATING */}
-      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <SolarDuotone.Star className="w-5 h-5 text-[#2D533E] dark:text-[#7BA870] shrink-0" />
-            <h2 className="font-headline text-[16px] font-semibold text-ink">
-              Day Rating
-            </h2>
-          </div>
-
-          {draftScore !== null ? (
-            <span className="rounded-full bg-[#DDEBD8] dark:bg-[#243627] text-[#264634] dark:text-[#A9CFA0] px-2.5 py-0.5 text-[12px] font-bold tabular-nums">
-              {draftScore} / 10 · {getScoreLabel(draftScore)}
-            </span>
-          ) : (
+    <div className="w-full flex flex-col gap-4 animate-[modeIn_180ms_ease-out]">
+      {/* ROW 1: MOOD (Left) + ENERGY LEVEL (Right) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+        {/* 1. MOOD */}
+        <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <SolarDuotone.Smile className="w-5 h-5 text-[#E59A2B] shrink-0" />
+              <h2 className="font-headline text-[16px] font-semibold text-ink">
+                Mood
+              </h2>
+            </div>
             <span className="text-xs opacity-60 font-medium">
-              Tap or slide
+              {activeMood
+                ? QUICK_MOOD_OPTIONS.find((m) => m.canonical === activeMood)?.label
+                : "Tap one"}
             </span>
-          )}
-        </div>
-
-        <div
-          ref={ratingTrackRef}
-          onPointerDown={handleScorePointerDown}
-          onPointerMove={handleScorePointerMove}
-          onPointerUp={handleScorePointerUp}
-          onPointerCancel={handleScorePointerUp}
-          role="slider"
-          aria-label="Day rating from 1 to 10"
-          aria-valuemin={1}
-          aria-valuemax={10}
-          aria-valuenow={draftScore ?? undefined}
-          className="grid grid-cols-10 gap-1 sm:gap-1.5 p-1 rounded-[14px] bg-[#F2EFE7] dark:bg-[#171A16] border border-[#232721]/12 dark:border-[#333931] touch-none select-none cursor-pointer"
-        >
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
-            const isFilled = draftScore !== null && num < draftScore;
-            const isCurrent = draftScore === num;
-            return (
-              <div
-                key={num}
-                className={`h-9 sm:h-10 rounded-[10px] flex items-center justify-center text-[13px] tabular-nums transition-all duration-100 ${
-                  isCurrent
-                    ? "scale-[1.04] font-bold bg-[#2D533E] text-[#FFFDF9] dark:bg-[#5B8F63] dark:text-[#0F1410] shadow-xs"
-                    : isFilled
-                    ? "font-semibold bg-[#DDEBD8] text-[#264634] dark:bg-[#243627] dark:text-[#A9CFA0]"
-                    : "font-medium text-[#232721]/55 dark:text-[#F1EFE9]/45 hover:bg-black/5 dark:hover:bg-white/5"
-                }`}
-              >
-                {num}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="text-[11px] opacity-55 mt-1.5 flex justify-between font-medium">
-          <span>1 · Tough</span>
-          <span>5 · Steady</span>
-          <span>10 · Amazing</span>
-        </div>
-      </section>
-
-      {/* 4. ENERGY LEVEL */}
-      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <SolarDuotone.BatteryCharge className="w-5 h-5 text-[#3E925B] dark:text-[#7BA870] shrink-0" />
-            <h2 className="font-headline text-[16px] font-semibold text-ink">
-              Energy Level
-            </h2>
           </div>
-          <span className="text-xs opacity-60 font-medium">
-            {activeEnergy
-              ? ENERGY_OPTIONS.find((e) => e.value === activeEnergy)?.label
-              : "Tap one"}
-          </span>
-        </div>
 
-        <div className="grid grid-cols-5 gap-2">
-          {ENERGY_OPTIONS.map((opt) => {
-            const selected = activeEnergy === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={selected}
-                onClick={() =>
-                  onChangeEnergy(selected ? null : String(opt.value))
-                }
-                className={`rounded-[14px] py-2.5 px-1 flex flex-col items-center justify-center gap-1.5 border-[1.5px] transition-all duration-150 ${
-                  selected
-                    ? "scale-[1.06] bg-marigold/25 dark:bg-[#E2BE5C]/15 border-[#232721] dark:border-[#E2BE5C] zine-shadow-sm opacity-100"
-                    : "border-transparent bg-paper-bg/60 opacity-75 hover:opacity-100 hover:-translate-y-0.5"
-                }`}
-              >
-                <EnergyBatteryIcon
-                  level={opt.value}
-                  className="w-7 h-9 sm:w-8 sm:h-10"
-                />
-                <span
-                  className={`text-[10.5px] sm:text-[11.5px] text-center leading-tight ${
+          <div className="grid grid-cols-5 gap-1.5">
+            {QUICK_MOOD_OPTIONS.map((opt) => {
+              const selected = activeMood === opt.canonical;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() =>
+                    onChangeMood(selected ? null : opt.canonical)
+                  }
+                  style={selected ? { backgroundColor: opt.bg } : undefined}
+                  className={`group rounded-[14px] py-2.5 px-1 flex flex-col items-center justify-center gap-1.5 border-[1.5px] transition-all duration-150 ${
                     selected
-                      ? "font-bold text-ink"
-                      : "font-semibold text-muted-ink"
+                      ? "scale-[1.07] border-[#232721] dark:border-[#E2BE5C] dark:!bg-white/10 zine-shadow-sm opacity-100"
+                      : "border-transparent bg-paper-bg/60 opacity-80 hover:opacity-100 hover:-translate-y-0.5"
                   }`}
                 >
-                  {opt.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+                  <MoodFaceSvg
+                    mood={opt.canonical}
+                    className="w-8 h-8 sm:w-9 sm:h-9"
+                  />
+                  <span
+                    className={`text-[10.5px] sm:text-[11.5px] leading-none ${
+                      selected
+                        ? "font-bold text-[#232721] dark:text-ink"
+                        : "font-semibold text-muted-ink"
+                    }`}
+                  >
+                    {opt.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-      {/* 5. SLEEP DURATION + 6. COMPACT DAILY SELFIE */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-        {/* 5. SLEEP DURATION */}
-        <section className="md:col-span-6 rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col justify-between gap-3">
+        {/* 2. ENERGY LEVEL */}
+        <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <SolarDuotone.BatteryCharge className="w-5 h-5 text-[#3E925B] dark:text-[#7BA870] shrink-0" />
+              <h2 className="font-headline text-[16px] font-semibold text-ink">
+                Energy Level
+              </h2>
+            </div>
+            <span className="text-xs opacity-60 font-medium">
+              {activeEnergy
+                ? ENERGY_OPTIONS.find((e) => e.value === activeEnergy)?.label
+                : "Tap one"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-5 gap-1.5">
+            {ENERGY_OPTIONS.map((opt) => {
+              const selected = activeEnergy === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() =>
+                    onChangeEnergy(selected ? null : String(opt.value))
+                  }
+                  className={`rounded-[14px] py-2 px-1 flex flex-col items-center justify-center gap-1.5 border-[1.5px] transition-all duration-150 ${
+                    selected
+                      ? "scale-[1.06] bg-marigold/25 dark:bg-[#E2BE5C]/15 border-[#232721] dark:border-[#E2BE5C] zine-shadow-sm opacity-100"
+                      : "border-transparent bg-paper-bg/60 opacity-75 hover:opacity-100 hover:-translate-y-0.5"
+                  }`}
+                >
+                  <EnergyBatteryIcon
+                    level={opt.value}
+                    className="w-7 h-9"
+                  />
+                  <span
+                    className={`text-[10px] sm:text-[11px] text-center leading-tight ${
+                      selected
+                        ? "font-bold text-ink"
+                        : "font-semibold text-muted-ink"
+                    }`}
+                  >
+                    {opt.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {/* ROW 2: DAY RATING (Left) + SLEEP DURATION (Right) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+        {/* 3. DAY RATING */}
+        <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <SolarDuotone.Star className="w-5 h-5 text-[#2D533E] dark:text-[#7BA870] shrink-0" />
+              <h2 className="font-headline text-[16px] font-semibold text-ink">
+                Day Rating
+              </h2>
+            </div>
+
+            {draftScore !== null ? (
+              <span className="rounded-full bg-[#DDEBD8] dark:bg-[#243627] text-[#264634] dark:text-[#A9CFA0] px-2.5 py-0.5 text-[12px] font-bold tabular-nums">
+                {draftScore} / 10 · {getScoreLabel(draftScore)}
+              </span>
+            ) : (
+              <span className="text-xs opacity-60 font-medium">
+                Tap or slide
+              </span>
+            )}
+          </div>
+
+          <div
+            ref={ratingTrackRef}
+            onPointerDown={handleScorePointerDown}
+            onPointerMove={handleScorePointerMove}
+            onPointerUp={handleScorePointerUp}
+            onPointerCancel={handleScorePointerUp}
+            role="slider"
+            aria-label="Day rating from 1 to 10"
+            aria-valuemin={1}
+            aria-valuemax={10}
+            aria-valuenow={draftScore ?? undefined}
+            className="grid grid-cols-10 gap-1 p-1 rounded-[14px] bg-[#F2EFE7] dark:bg-[#171A16] border border-[#232721]/12 dark:border-[#333931] touch-none select-none cursor-pointer"
+          >
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
+              const isFilled = draftScore !== null && num < draftScore;
+              const isCurrent = draftScore === num;
+              return (
+                <div
+                  key={num}
+                  className={`h-9 rounded-[9px] flex items-center justify-center text-[12.5px] tabular-nums transition-all duration-100 ${
+                    isCurrent
+                      ? "scale-[1.04] font-bold bg-[#2D533E] text-[#FFFDF9] dark:bg-[#5B8F63] dark:text-[#0F1410] shadow-xs"
+                      : isFilled
+                      ? "font-semibold bg-[#DDEBD8] text-[#264634] dark:bg-[#243627] dark:text-[#A9CFA0]"
+                      : "font-medium text-[#232721]/55 dark:text-[#F1EFE9]/45 hover:bg-black/5 dark:hover:bg-white/5"
+                  }`}
+                >
+                  {num}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="text-[11px] opacity-55 mt-1.5 flex justify-between font-medium">
+            <span>1 · Tough</span>
+            <span>5 · Steady</span>
+            <span>10 · Amazing</span>
+          </div>
+        </section>
+
+        {/* 4. SLEEP DURATION */}
+        <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <SolarDuotone.Moon className="w-5 h-5 text-[#5B7CFA] shrink-0" />
@@ -589,9 +553,174 @@ export function QuickJournalView({
             <span>12h</span>
           </div>
         </section>
+      </div>
 
-        {/* 6. COMPACT HORIZONTAL DAILY SELFIE CARD */}
-        <section className="md:col-span-6 rounded-[16px] bg-card-surface border-[1.5px] border-[#232721] dark:border-[#333931] zine-shadow p-3.5 flex items-center gap-4">
+      {/* ROW 3: FULL-WIDTH EMOTIONS */}
+      <section className="w-full rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <SolarDuotone.Heart className="w-5 h-5 text-[#E05A7A] shrink-0" />
+            <h2 className="font-headline text-[16px] font-semibold text-ink">
+              Emotions
+            </h2>
+          </div>
+          <span className="text-xs opacity-60 font-medium">
+            Pick as many as you felt
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {QUICK_EMOTIONS.map((em) => {
+            const selected = emotions.includes(em.id);
+            const Icon = em.Icon;
+            return (
+              <button
+                key={em.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onToggleEmotion(em.id)}
+                style={selected ? { backgroundColor: em.tint } : undefined}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold border-[1.5px] transition-all duration-150 active:scale-95 ${
+                  selected
+                    ? "border-[#232721] dark:border-[#E2BE5C] text-ink zine-shadow-sm"
+                    : "bg-paper-bg text-muted-ink border-[#232721]/15 dark:border-[#333931] hover:text-ink hover:border-[#232721]/35"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" style={{ color: em.color }} />
+                <span>{em.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ROW 4: LOCATION & WEATHER (Left) + COMPACT DAILY SELFIE (Right) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+        {/* 6. GLOBAL LOCATION & DAY WEATHER */}
+        <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-2.5">
+            <div className="flex items-center gap-2">
+              <SolarDuotone.MapPoint className="w-5 h-5 text-[#E05A7A] shrink-0" />
+              <h2 className="font-headline text-[16px] font-semibold text-ink">
+                Location &amp; Weather
+              </h2>
+            </div>
+
+            {locationWeather ? (
+              <button
+                type="button"
+                onClick={() => onChangeLocationWeather(null)}
+                className="text-xs font-semibold text-muted-ink hover:text-ink transition-colors"
+              >
+                Change ×
+              </button>
+            ) : (
+              <span className="text-xs opacity-60 font-medium">Optional</span>
+            )}
+          </div>
+
+          {isLoadingWeather ? (
+            <div className="h-[68px] rounded-[12px] bg-paper-bg/70 zine-border flex items-center justify-center gap-2 text-xs font-semibold text-muted-ink">
+              <SolarLinear.Spinner className="w-4 h-4 animate-spin" />
+              <span>Checking sky for {displayDate}...</span>
+            </div>
+          ) : locationWeather ? (
+            <div
+              className={`rounded-[14px] border-[1.5px] border-[#232721] dark:border-[#333931] px-4 py-3 flex items-center justify-between gap-3 ${getWeatherSurfaceClass(
+                locationWeather.icon_key
+              )}`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <WeatherConditionIcon
+                  iconKey={locationWeather.icon_key}
+                  className="w-[34px] h-[34px] shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="text-[14px] font-bold text-ink truncate">
+                    {locationWeather.city}
+                    {locationWeather.country ? `, ${locationWeather.country}` : ""}
+                  </p>
+                  <p className="text-[12px] font-medium text-muted-ink">
+                    {locationWeather.condition}
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-right shrink-0 tabular-nums">
+                <p className="font-headline text-[22px] font-bold text-ink leading-tight">
+                  {locationWeather.temp_c !== null
+                    ? `${locationWeather.temp_c}°C`
+                    : "—"}
+                </p>
+                {locationWeather.temp_max_c !== null &&
+                  locationWeather.temp_min_c !== null && (
+                    <p className="text-[11px] font-semibold text-muted-ink">
+                      H: {locationWeather.temp_max_c}° · L:{" "}
+                      {locationWeather.temp_min_c}°
+                    </p>
+                  )}
+              </div>
+            </div>
+          ) : (
+            <div className="relative flex flex-col gap-2">
+              <div className="flex items-center gap-2 rounded-[12px] bg-paper-bg zine-border px-3 py-2">
+                <SolarLinear.Search className="w-4 h-4 text-muted-ink shrink-0" />
+                <input
+                  type="text"
+                  value={cityQuery}
+                  onChange={(e) => setCityQuery(e.target.value)}
+                  placeholder="Search any city in the world..."
+                  className="flex-1 bg-transparent text-[13px] text-ink placeholder:text-muted-ink/65 focus:outline-none"
+                />
+                {isSearchingCity && (
+                  <SolarLinear.Spinner className="w-4 h-4 animate-spin text-muted-ink shrink-0" />
+                )}
+              </div>
+
+              {cityResults.length > 0 && (
+                <div className="rounded-[12px] bg-card-surface zine-border zine-shadow-sm overflow-hidden divide-y divide-paper-grid">
+                  {cityResults.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => handleSelectCity(c)}
+                      className="w-full px-3.5 py-2 text-left text-[12.5px] hover:bg-marigold/25 flex items-center justify-between gap-2 transition-colors"
+                    >
+                      <span className="font-semibold text-ink truncate">
+                        {c.name}
+                        {c.region ? `, ${c.region}` : ""}
+                        {c.country ? `, ${c.country}` : ""}
+                      </span>
+                      <span className="text-[11px] text-muted-ink shrink-0">
+                        Select
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {lastCity && cityQuery.trim().length < 2 && (
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-muted-ink">Recent:</span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectCity(lastCity)}
+                    className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11.5px] font-semibold text-ink hover:bg-marigold/30 transition-colors"
+                  >
+                    <SolarDuotone.MapPoint className="w-3 h-3 text-[#E05A7A]" />
+                    <span>
+                      {lastCity.name}
+                      {lastCity.country ? `, ${lastCity.country}` : ""}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* 7. COMPACT HORIZONTAL DAILY SELFIE CARD */}
+        <section className="rounded-[16px] bg-card-surface border-[1.5px] border-[#232721] dark:border-[#333931] zine-shadow p-3.5 sm:p-4 flex items-center gap-4">
           <input
             ref={selfieInputRef}
             type="file"
@@ -682,129 +811,6 @@ export function QuickJournalView({
           </div>
         </section>
       </div>
-
-      {/* 7. GLOBAL LOCATION & DAY WEATHER */}
-      <section className="rounded-[16px] bg-card-surface zine-border zine-shadow p-4 sm:p-5">
-        <div className="flex items-center justify-between mb-2.5">
-          <div className="flex items-center gap-2">
-            <SolarDuotone.MapPoint className="w-5 h-5 text-[#E05A7A] shrink-0" />
-            <h2 className="font-headline text-[16px] font-semibold text-ink">
-              Location &amp; Weather
-            </h2>
-          </div>
-
-          {locationWeather ? (
-            <button
-              type="button"
-              onClick={() => onChangeLocationWeather(null)}
-              className="text-xs font-semibold text-muted-ink hover:text-ink transition-colors"
-            >
-              Change ×
-            </button>
-          ) : (
-            <span className="text-xs opacity-60 font-medium">Optional</span>
-          )}
-        </div>
-
-        {isLoadingWeather ? (
-          <div className="h-[68px] rounded-[12px] bg-paper-bg/70 zine-border flex items-center justify-center gap-2 text-xs font-semibold text-muted-ink">
-            <SolarLinear.Spinner className="w-4 h-4 animate-spin" />
-            <span>Checking sky for {displayDate}...</span>
-          </div>
-        ) : locationWeather ? (
-          <div
-            className={`rounded-[14px] border-[1.5px] border-[#232721] dark:border-[#333931] px-4 py-3 flex items-center justify-between gap-3 ${getWeatherSurfaceClass(
-              locationWeather.icon_key
-            )}`}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <WeatherConditionIcon
-                iconKey={locationWeather.icon_key}
-                className="w-[34px] h-[34px] shrink-0"
-              />
-              <div className="min-w-0">
-                <p className="text-[14px] font-bold text-ink truncate">
-                  {locationWeather.city}
-                  {locationWeather.country ? `, ${locationWeather.country}` : ""}
-                </p>
-                <p className="text-[12px] font-medium text-muted-ink">
-                  {locationWeather.condition}
-                </p>
-              </div>
-            </div>
-
-            <div className="text-right shrink-0 tabular-nums">
-              <p className="font-headline text-[22px] font-bold text-ink leading-tight">
-                {locationWeather.temp_c !== null
-                  ? `${locationWeather.temp_c}°C`
-                  : "—"}
-              </p>
-              {locationWeather.temp_max_c !== null &&
-                locationWeather.temp_min_c !== null && (
-                  <p className="text-[11px] font-semibold text-muted-ink">
-                    H: {locationWeather.temp_max_c}° · L:{" "}
-                    {locationWeather.temp_min_c}°
-                  </p>
-                )}
-            </div>
-          </div>
-        ) : (
-          <div className="relative flex flex-col gap-2">
-            <div className="flex items-center gap-2 rounded-[12px] bg-paper-bg zine-border px-3 py-2">
-              <SolarLinear.Search className="w-4 h-4 text-muted-ink shrink-0" />
-              <input
-                type="text"
-                value={cityQuery}
-                onChange={(e) => setCityQuery(e.target.value)}
-                placeholder="Search any city in the world..."
-                className="flex-1 bg-transparent text-[13px] text-ink placeholder:text-muted-ink/65 focus:outline-none"
-              />
-              {isSearchingCity && (
-                <SolarLinear.Spinner className="w-4 h-4 animate-spin text-muted-ink shrink-0" />
-              )}
-            </div>
-
-            {cityResults.length > 0 && (
-              <div className="rounded-[12px] bg-card-surface zine-border zine-shadow-sm overflow-hidden divide-y divide-paper-grid">
-                {cityResults.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => handleSelectCity(c)}
-                    className="w-full px-3.5 py-2 text-left text-[12.5px] hover:bg-marigold/25 flex items-center justify-between gap-2 transition-colors"
-                  >
-                    <span className="font-semibold text-ink truncate">
-                      {c.name}
-                      {c.region ? `, ${c.region}` : ""}
-                      {c.country ? `, ${c.country}` : ""}
-                    </span>
-                    <span className="text-[11px] text-muted-ink shrink-0">
-                      Select
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {lastCity && cityQuery.trim().length < 2 && (
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] text-muted-ink">Recent:</span>
-                <button
-                  type="button"
-                  onClick={() => handleSelectCity(lastCity)}
-                  className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11.5px] font-semibold text-ink hover:bg-marigold/30 transition-colors"
-                >
-                  <SolarDuotone.MapPoint className="w-3 h-3 text-[#E05A7A]" />
-                  <span>
-                    {lastCity.name}
-                    {lastCity.country ? `, ${lastCity.country}` : ""}
-                  </span>
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </section>
 
       {/* Bottom Reassuring Save Bar */}
       <BottomSaveBar
