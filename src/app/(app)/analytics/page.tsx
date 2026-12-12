@@ -53,6 +53,14 @@ export default function AnalyticsPage() {
   const isDark = resolvedTheme === "night";
 
   const [activeTab, setActiveTab] = useState<AnalyticsTabId>("life");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const param = new URLSearchParams(window.location.search).get("tab");
+    if (param === "trophies") setActiveTab("trophies");
+    else if (param === "reflections") setActiveTab("reflections");
+    else if (param === "my-life" || param === "life") setActiveTab("life");
+  }, []);
   const [range, setRange] = useState<AnalyticsRange>("month");
   const [isLoading, setIsLoading] = useState(true);
   const [dashboard, setDashboard] =

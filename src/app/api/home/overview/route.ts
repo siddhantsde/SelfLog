@@ -177,9 +177,44 @@ export async function GET(request: Request) {
         has_photo: hasPhoto,
         chapter_title: e?.chapterTitle ?? null,
         mood: e?.mood ?? null,
+        day_score: e?.dayScore ?? null,
+        sleep_hours: e?.sleepHours ?? null,
+        screen_time_min: e?.screenTimeMin ?? null,
         activity_score: activityScore,
       };
     });
+
+    const last7Series = usageSeries30d.slice(-7);
+    const scoreVals7 = last7Series
+      .map((d) => d.day_score)
+      .filter((v): v is number => v !== null);
+    const sleepVals7 = last7Series
+      .map((d) => d.sleep_hours)
+      .filter((v): v is number => v !== null);
+    const screenVals7 = last7Series
+      .map((d) => d.screen_time_min)
+      .filter((v): v is number => v !== null);
+
+    const last7dSummary = {
+      avg_day_score:
+        scoreVals7.length > 0
+          ? Math.round(
+              (scoreVals7.reduce((a, b) => a + b, 0) / scoreVals7.length) * 10
+            ) / 10
+          : null,
+      avg_sleep_hours:
+        sleepVals7.length > 0
+          ? Math.round(
+              (sleepVals7.reduce((a, b) => a + b, 0) / sleepVals7.length) * 10
+            ) / 10
+          : null,
+      avg_screen_time_min:
+        screenVals7.length > 0
+          ? Math.round(
+              screenVals7.reduce((a, b) => a + b, 0) / screenVals7.length
+            )
+          : null,
+    };
 
     const recentPolaroids = [...allEntries]
       .sort((a, b) => b.entryDate.localeCompare(a.entryDate))
@@ -230,6 +265,7 @@ export async function GET(request: Request) {
       unlocked_badges: unlockedBadges,
       next_milestone: nextMilestone,
       usage_series_30d: usageSeries30d,
+      last_7d_summary: last7dSummary,
       lifetime_stats: {
         total_pages: nonEmptyEntries.length,
         total_words: totalWords,

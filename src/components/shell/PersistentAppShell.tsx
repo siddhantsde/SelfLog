@@ -291,7 +291,7 @@ export function PersistentAppShell({
                   >
                     {isActive && (
                       <span
-                        className="absolute inset-0 rounded-full bg-marigold zine-border zine-shadow-sm transition-colors duration-150"
+                        className="absolute inset-0 rounded-full bg-marigold zine-border zine-shadow-sm animate-[navPop_160ms_ease-out]"
                       />
                     )}
                     <Icon
@@ -314,8 +314,9 @@ export function PersistentAppShell({
           </div>
 
           <div className="flex flex-col gap-3">
-            <div
-              className={`group relative rounded-[14px] bg-sage text-on-sage zine-border zine-shadow-sm flex items-center ${
+            <Link
+              href="/analytics?tab=trophies"
+              className={`group relative rounded-[14px] bg-sage text-on-sage zine-border zine-shadow-sm flex items-center cursor-pointer hover:opacity-90 transition-opacity ${
                 isCollapsed
                   ? "w-10 h-10 mx-auto justify-center p-0"
                   : "px-3 py-2.5 gap-2.5"
@@ -334,7 +335,7 @@ export function PersistentAppShell({
                   {streakInfo.streak}-day streak
                 </span>
               )}
-            </div>
+            </Link>
 
             <div
               className={`flex items-center pt-2 border-t border-paper-grid ${
@@ -504,7 +505,7 @@ export function PersistentAppShell({
               >
                 {isActive && (
                   <span
-                    className="absolute inset-0 rounded-[10px] bg-marigold zine-border zine-shadow-sm transition-colors duration-150"
+                    className="absolute inset-0 rounded-[10px] bg-marigold zine-border zine-shadow-sm animate-[navPop_160ms_ease-out]"
                   />
                 )}
                 <Icon
