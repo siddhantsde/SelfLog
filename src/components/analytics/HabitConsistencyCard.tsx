@@ -1,123 +1,78 @@
 "use client";
 
-import React, { useState } from "react";
-import { SolarDuotone } from "@/components/icons/SolarIcons";
-
-interface HabitStatItem {
-  id: string;
-  name: string;
-  emoji: string;
-  color_tint: string;
-  completion_rate_percent: number;
-  current_streak: number;
-}
-
-interface DailyHeatmapPoint {
-  date: string;
-  habits_done: number;
-  habits_total: number;
-}
-
-interface HabitConsistencyCardProps {
-  habitStats: HabitStatItem[];
-  dailySeries30: DailyHeatmapPoint[];
-}
+import React from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
+import { SILKY_EASE } from "@/components/shell/PageTransition";
+import type { HabitStatItem } from "./types";
 
 export function HabitConsistencyCard({
-  habitStats,
-  dailySeries30,
-}: HabitConsistencyCardProps) {
-  const [hoveredDay, setHoveredDay] = useState<DailyHeatmapPoint | null>(null);
-
+  habits,
+}: {
+  habits: HabitStatItem[];
+}) {
   return (
-    <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-5 md:p-6 flex flex-col gap-5">
+    <article className="rounded-[18px] bg-card-surface zine-border zine-shadow p-5 flex flex-col justify-between gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-headline text-[20px] leading-[26px] font-bold text-ink">
-          Habit Consistency &amp; Heatmap
-        </h2>
-        <span className="text-[11px] font-bold text-muted-ink">
-          Last 30 Days
-        </span>
+        <div className="flex items-center gap-2.5">
+          <SolarDuotone.CheckSquare className="w-6 h-6 text-[#2D533E] dark:text-[#7BA870] shrink-0" />
+          <div>
+            <h2 className="font-headline text-[17px] font-semibold tracking-[-0.02em] text-ink">
+              Habit Consistency
+            </h2>
+            <p className="text-[12px] text-muted-ink">Last 30 days</p>
+          </div>
+        </div>
       </div>
 
-      {habitStats.length === 0 ? (
-        <p className="text-[13px] text-muted-ink">
-          Add custom habits in Home or Journal to track your discipline
-          consistency here.
-        </p>
+      {habits.length === 0 ? (
+        <div className="flex-1 min-h-[180px] rounded-[12px] zine-dashed bg-paper-bg/60 flex flex-col items-center justify-center gap-3 p-5 text-center">
+          <p className="text-[13px] font-medium text-muted-ink max-w-xs">
+            No daily habits tracked yet. Add your first habit in Journal to see
+            your consistency here.
+          </p>
+          <Link
+            href="/journal"
+            className="inline-flex items-center gap-1.5 rounded-full bg-forest text-on-forest zine-border px-4 py-1.5 text-[12px] font-bold hover:opacity-92"
+          >
+            <span>Add Habits in Journal</span>
+            <SolarLinear.ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
       ) : (
-        <>
-          <div className="flex flex-col gap-3.5">
-            {habitStats.map((h) => (
-              <div key={h.id} className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between text-[12px] font-bold">
-                  <span className="flex items-center gap-1.5">
-                    <span>{h.emoji}</span>
-                    <span>{h.name}</span>
+        <div className="flex flex-col gap-3 flex-1 justify-center">
+          {habits.map((h) => (
+            <div key={h.id} className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-2 text-[12.5px]">
+                <span className="font-bold text-ink truncate">{h.name}</span>
+                <div className="flex items-center gap-2 shrink-0 tabular-nums">
+                  {h.current_streak > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FDEBC8] text-[#9A3412] dark:bg-[#382516] dark:text-[#FDBA74] px-2 py-0.5 text-[10.5px] font-bold">
+                      <SolarDuotone.Fire className="w-3 h-3 text-[#EA580C] dark:text-[#FB923C]" />
+                      {h.current_streak}d
+                    </span>
+                  )}
+                  <span className="font-bold text-ink">
+                    {h.completion_rate_percent}%
                   </span>
-                  <span className="flex items-center gap-2 tabular-nums text-muted-ink">
-                    {h.current_streak > 0 && (
-                      <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-handwritten-ink">
-                        <SolarDuotone.Fire className="w-3 h-3" />
-                        {h.current_streak}d
-                      </span>
-                    )}
-                    <span>{h.completion_rate_percent}%</span>
-                  </span>
-                </div>
-                <div className="w-full h-4 rounded-full zine-border bg-paper-bg p-0.5">
-                  <div
-                    style={{
-                      width: `${Math.max(
-                        h.completion_rate_percent,
-                        h.completion_rate_percent > 0 ? 6 : 0
-                      )}%`,
-                    }}
-                    className="h-full rounded-full bg-sage zine-border transition-all duration-300"
-                  />
                 </div>
               </div>
-            ))}
-          </div>
 
-          {/* 30-Day Discipline Square Grid */}
-          <div className="pt-3 border-t border-paper-grid flex flex-col gap-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
-                30-Day Habit Consistency
-              </span>
-              <span className="text-[11px] text-muted-ink tabular-nums">
-                {hoveredDay
-                  ? `${hoveredDay.date}: ${hoveredDay.habits_done}/${hoveredDay.habits_total}`
-                  : "Hover or tap square"}
-              </span>
+              <div className="w-full h-2.5 rounded-full bg-paper-bg zine-border overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{
+                    width: `${Math.max(4, h.completion_rate_percent)}%`,
+                  }}
+                  transition={{ duration: 0.45, ease: SILKY_EASE }}
+                  className="h-full rounded-full bg-[#A8C98E] dark:bg-[#7BA870]"
+                />
+              </div>
             </div>
-
-            <div className="grid grid-cols-10 sm:grid-cols-15 gap-1.5">
-              {dailySeries30.slice(-30).map((d) => {
-                const ratio =
-                  d.habits_total > 0 ? d.habits_done / d.habits_total : 0;
-                const bgClass =
-                  d.habits_total === 0 || d.habits_done === 0
-                    ? "bg-paper-bg"
-                    : ratio >= 1
-                    ? "bg-marigold"
-                    : "bg-sage";
-                return (
-                  <button
-                    key={d.date}
-                    type="button"
-                    onMouseEnter={() => setHoveredDay(d)}
-                    onClick={() => setHoveredDay(d)}
-                    aria-label={`${d.date}: ${d.habits_done} of ${d.habits_total} habits`}
-                    className={`aspect-square rounded-[4px] zine-border ${bgClass} transition-transform hover:scale-110`}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        </>
+          ))}
+        </div>
       )}
-    </section>
+    </article>
   );
 }

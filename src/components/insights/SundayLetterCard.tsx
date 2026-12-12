@@ -50,7 +50,7 @@ export function SundayLetterCard({
 
   if (!letter) {
     return (
-      <article className="relative rounded-[14px] zine-border zine-shadow bg-card-surface p-6 pt-7 md:p-7 flex flex-col gap-5 mt-2">
+      <article className="relative rounded-[18px] zine-border zine-shadow bg-[#FAF5E8] dark:bg-[#1E1D1A] p-6 pt-7 md:p-7 flex flex-col gap-5 mt-2">
         <div
           className="washi-tape w-20 h-4 mx-auto -mt-10 mb-0 -rotate-[1deg]"
           aria-hidden="true"
@@ -100,7 +100,7 @@ export function SundayLetterCard({
   const weekRange = formatWeekRange(letter.weekStartDate);
 
   return (
-    <article className="relative rounded-[14px] zine-border zine-shadow bg-card-surface p-5 pt-7 md:p-7 flex flex-col gap-4 mt-2">
+    <article className="relative rounded-[18px] zine-border zine-shadow bg-[#FAF5E8] dark:bg-[#1E1D1A] p-5 pt-7 md:p-7 flex flex-col gap-4 mt-2">
       {/* Translucent Yellow Washi Tape Strip at Top Center */}
       <div
         className="washi-tape w-20 h-4 mx-auto -mt-10 mb-0 -rotate-[1deg]"

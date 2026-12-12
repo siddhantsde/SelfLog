@@ -1,81 +1,52 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
+import { getLocalTodayKey } from "@/lib/date-utils";
+import { SILKY_EASE } from "@/components/shell/PageTransition";
 import {
   AskPastSelfCard,
   CitedEntryItem,
 } from "@/components/insights/AskPastSelfCard";
-import {
-  SundayLetterCard,
-  WeeklyLetterItem,
-} from "@/components/insights/SundayLetterCard";
-import { DayScoreMoodChart } from "@/components/analytics/DayScoreMoodChart";
-import { SleepScreenChart } from "@/components/analytics/SleepScreenChart";
-import { HabitConsistencyCard } from "@/components/analytics/HabitConsistencyCard";
-import {
-  AchievementBadgeItem,
-  AchievementsTrophyCard,
-} from "@/components/analytics/AchievementsTrophyCard";
-import { parseJournalModules } from "@/lib/journal-modules";
-import { SILKY_EASE } from "@/components/shell/PageTransition";
+import { SundayLetterCard } from "@/components/insights/SundayLetterCard";
+import { LifeProofHeroCard } from "@/components/analytics/LifeProofHeroCard";
+import { BestDayFormulaCard } from "@/components/analytics/BestDayFormulaCard";
+import { TimeReclaimedRow } from "@/components/analytics/TimeReclaimedRow";
+import { HallOfFameGrid } from "@/components/analytics/HallOfFameGrid";
+import { SmartSwitchableChart } from "@/components/analytics/SmartSwitchableChart";
+import { LifePixelsHeatmap } from "@/components/analytics/LifePixelsHeatmap";
+import { StreakHeroCard } from "@/components/analytics/StreakHeroCard";
+import { AchievementsTrophyCard } from "@/components/analytics/AchievementsTrophyCard";
+import type {
+  AnalyticsDashboardPayload,
+  AnalyticsRange,
+  AnalyticsTabId,
+} from "@/components/analytics/types";
 
-interface AnalyticsDashboardPayload {
-  range: 7 | 30;
-  journal_modules_json: string;
-  global_silent_paper: boolean;
-  summary: {
-    current_streak: number;
-    best_streak: number;
-    total_pages: number;
-    avg_day_score: number | null;
-    avg_sleep_hours: number | null;
-    avg_screen_time_min: number | null;
-    overall_habit_rate_percent: number;
-    calm_days_percent: number;
-    streak_freezes_available: number;
-  };
-  daily_series: Array<{
-    date: string;
-    day_score: number | null;
-    mood: string | null;
-    sleep_hours: number | null;
-    screen_time_min: number | null;
-    habits_done: number;
-    habits_total: number;
-  }>;
-  mood_distribution: Record<string, number>;
-  habit_stats: Array<{
-    id: string;
-    name: string;
-    emoji: string;
-    color_tint: string;
-    completion_rate_percent: number;
-    current_streak: number;
-  }>;
-  achievements: AchievementBadgeItem[];
-  past_letters: WeeklyLetterItem[];
-}
-
-const SUGGESTION_CHIPS = [
-  "When did I feel happiest?",
-  "What stressed me out recently?",
-  "My best wins lately",
+const STARTER_CHIPS = [
+  "When was I happiest?",
+  "What drained me lately?",
+  "My best wins",
 ];
 
 export default function AnalyticsPage() {
   const { resolvedTheme, openAuthModal } = useAppContext();
   const { data: session, isPending: sessionPending } = useSession();
+  const isDark = resolvedTheme === "night";
 
-  const [range, setRange] = useState<7 | 30>(30);
+  const [activeTab, setActiveTab] = useState<AnalyticsTabId>("life");
+  const [range, setRange] = useState<AnalyticsRange>("month");
   const [isLoading, setIsLoading] = useState(true);
-  const [dashboard, setDashboard] = useState<AnalyticsDashboardPayload | null>(
-    null
+  const [dashboard, setDashboard] =
+    useState<AnalyticsDashboardPayload | null>(null);
+  const cacheRef = useRef<Map<AnalyticsRange, AnalyticsDashboardPayload>>(
+    new Map()
   );
+
   const [letterIndex, setLetterIndex] = useState(0);
   const [isGeneratingLetter, setIsGeneratingLetter] = useState(false);
 
@@ -98,11 +69,22 @@ export default function AnalyticsPage() {
   }, []);
 
   const loadDashboard = useCallback(
-    async (targetRange: 7 | 30) => {
+    async (targetRange: AnalyticsRange, forceRefresh = false) => {
+      if (!forceRefresh && cacheRef.current.has(targetRange)) {
+        setDashboard(cacheRef.current.get(targetRange)!);
+        setIsLoading(false);
+        return;
+      }
       try {
-        const res = await fetch(`/api/analytics/dashboard?range=${targetRange}`);
+        const today = getLocalTodayKey();
+        const res = await fetch(
+          `/api/analytics/dashboard?range=${targetRange}&today=${encodeURIComponent(
+            today
+          )}`
+        );
         if (!res.ok) return;
         const data = (await res.json()) as AnalyticsDashboardPayload;
+        cacheRef.current.set(targetRange, data);
         setDashboard(data);
         setLetterIndex(0);
       } catch {
@@ -149,7 +131,7 @@ export default function AnalyticsPage() {
         query: trimmed,
         answer: data.answer || "",
         cited_entries: data.cited_entries || [],
-        ai_paused_reason: data.ai_paused_reason ?? null,
+        ai_paused_reason: data.ai_paused_reason || null,
       });
     } catch {
       showError("Could not search your past self right now.");
@@ -166,321 +148,298 @@ export default function AnalyticsPage() {
         method: "POST",
       });
       const data = (await res.json()) as {
-        empty?: boolean;
-        message?: string;
         error?: string;
+        ai_paused_reason?: string | null;
       };
       if (!res.ok) {
-        showError(data.error || "Could not generate your Sunday Life Letter.");
+        showError(data.error || "Could not create your Sunday Letter.");
         return;
       }
-      if (data.empty) {
-        showError(
-          data.message ||
-            "Write at least 1 page this week to receive your Sunday Life Letter."
-        );
-        return;
+      if (data.ai_paused_reason) {
+        showError(data.ai_paused_reason);
       }
-      await loadDashboard(range);
+      await loadDashboard(range, true);
     } catch {
-      showError("Could not generate your Sunday Life Letter.");
+      showError("Could not create your Sunday Letter right now.");
     } finally {
       setIsGeneratingLetter(false);
     }
   };
 
-  const enabledModules = useMemo(
-    () => parseJournalModules(dashboard?.journal_modules_json),
-    [dashboard?.journal_modules_json]
+  const enabledSet = useMemo(
+    () => new Set(dashboard?.enabled_modules ?? []),
+    [dashboard?.enabled_modules]
   );
-  const hasModule = (k: string) => enabledModules.includes(k as never);
+  const hasSleep = enabledSet.has("sleep");
+  const hasScreen = enabledSet.has("screen_time");
+  const hasHabits = enabledSet.has("habits");
 
-  const searchBar = session?.user ? (
-    <div className="flex flex-col gap-2 mb-5">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          runAskQuery(queryInput);
-        }}
-        className="flex items-center gap-2"
-      >
-        <div className="flex-1 flex items-center gap-2 rounded-full bg-card-surface zine-border zine-shadow-sm px-3.5 py-2">
-          <SolarLinear.Search className="w-4 h-4 text-muted-ink shrink-0" />
-          <label htmlFor="past-self-search" className="sr-only">
-            Ask your past self anything
-          </label>
-          <input
-            id="past-self-search"
-            type="search"
-            value={queryInput}
-            onChange={(e) => setQueryInput(e.target.value)}
-            placeholder="Ask your past self anything..."
-            className="w-full bg-transparent border-0 p-0 text-[13px] text-ink placeholder:text-muted-ink focus:outline-none"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={isAsking || !queryInput.trim()}
-          aria-label="Ask AI reflection"
-          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-forest text-on-forest zine-border zine-shadow-sm shrink-0 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform disabled:opacity-50"
-        >
-          {isAsking ? (
-            <SolarLinear.Spinner className="w-4 h-4 animate-spin" />
-          ) : (
-            <SolarDuotone.Sparkles className="w-4 h-4" />
-          )}
-        </button>
-      </form>
+  const unlockedCount = useMemo(
+    () => (dashboard?.achievements ?? []).filter((a) => a.unlocked).length,
+    [dashboard?.achievements]
+  );
+  const totalBadgesCount = dashboard?.achievements.length ?? 24;
 
-      {!queryInput.trim() && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          {SUGGESTION_CHIPS.map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              onClick={() => runAskQuery(chip)}
-              className="rounded-full zine-border bg-card-surface px-2.5 py-0.5 text-[11px] font-bold text-ink hover:bg-paper-bg transition-colors"
-            >
-              {chip}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  ) : null;
-
-  const summary = dashboard?.summary;
+  const tabs: Array<{
+    id: AnalyticsTabId;
+    label: string;
+    badge?: string;
+  }> = [
+    { id: "life", label: "My Life" },
+    {
+      id: "trophies",
+      label: "Trophies",
+      badge: dashboard ? `${unlockedCount}/${totalBadgesCount}` : undefined,
+    },
+    { id: "reflections", label: "Reflections" },
+  ];
 
   return (
     <AppShell activeTab="analytics" title="ANALYTICS" bandVariant="analytics">
-      {searchBar}
-
-      <AnimatePresence>
-        {toastError && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="mb-5 rounded-[14px] zine-border zine-shadow-sm bg-rail-blush text-ink px-4 py-3 flex items-center justify-between gap-3"
-          >
-            <span className="text-[13px] font-bold flex items-center gap-2">
+      <div className="max-w-[1060px] mx-auto w-full flex flex-col gap-6">
+        {/* Toast Error */}
+        <AnimatePresence>
+          {toastError && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="rounded-[12px] border-[1.5px] border-rose-500/60 bg-rose-50 dark:bg-rose-950/40 px-4 py-2.5 flex items-center gap-2 text-[13px] font-semibold text-rose-700 dark:text-rose-200"
+            >
               <SolarLinear.Alert className="w-4 h-4 shrink-0" />
-              {toastError}
-            </span>
+              <span>{toastError}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* PART 2: CLEAN 3-TAB HEADER */}
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-col gap-0.5">
+            <h1 className="font-headline text-[30px] sm:text-[34px] leading-tight font-semibold tracking-[-0.025em] text-ink">
+              Analytics
+            </h1>
+            <p className="text-[13.5px] text-muted-ink">
+              Proof of the life you&apos;re building.
+            </p>
+          </div>
+
+          <div className="inline-flex items-center rounded-full zine-border bg-card-surface p-1 gap-1 shrink-0">
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative rounded-full px-3.5 py-1.5 text-[12.5px] font-bold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
+                    active ? "text-on-marigold" : "text-muted-ink hover:text-ink"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="analyticsMainTabPill"
+                      transition={{ duration: 0.22, ease: SILKY_EASE }}
+                      className="absolute inset-0 rounded-full bg-[#F4CE65] dark:bg-[#E2BE5C] zine-border"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                  {tab.badge && (
+                    <span
+                      className={`relative z-10 rounded-full px-1.5 py-0.2 text-[10px] font-extrabold tabular-nums ${
+                        active
+                          ? "bg-[#232721]/15 text-[#232721]"
+                          : "bg-paper-bg text-muted-ink"
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </header>
+
+        {!sessionPending && !session?.user ? (
+          <section className="rounded-[18px] zine-border zine-shadow bg-card-surface p-10 text-center flex flex-col items-center gap-3 max-w-lg mx-auto my-6">
+            <SolarDuotone.Lock className="w-8 h-8 text-muted-ink" />
+            <h2 className="font-headline text-[24px] font-semibold text-ink">
+              Sign in to view your Analytics
+            </h2>
+            <p className="text-[13.5px] text-muted-ink">
+              Your streaks, best-day formula, trophies, and Sunday Life Letters
+              stay private to your account.
+            </p>
             <button
               type="button"
-              onClick={() => setToastError(null)}
-              className="text-[12px] font-bold underline"
+              onClick={() => openAuthModal()}
+              className="mt-1 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-6 py-2.5 text-[13px] font-bold hover:opacity-95"
             >
-              Dismiss
+              Sign In to Continue
             </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {!sessionPending && !session?.user ? (
-        <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
-          <div className="w-12 h-12 rounded-full zine-border bg-marigold text-on-marigold flex items-center justify-center">
-            <SolarLinear.Lock className="w-5 h-5" />
+          </section>
+        ) : isLoading && !dashboard ? (
+          <div className="flex flex-col gap-6 animate-pulse">
+            <div className="h-56 rounded-[20px] bg-card-surface zine-border" />
+            <div className="h-28 rounded-[18px] bg-card-surface zine-border" />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="h-52 rounded-[18px] bg-card-surface zine-border" />
+              <div className="h-52 rounded-[18px] bg-card-surface zine-border" />
+            </div>
           </div>
-          <h2 className="font-headline text-[26px] leading-[32px] font-bold">
-            Quiet patterns &amp; Sunday Letters
-          </h2>
-          <p className="text-[14px] leading-[21px] text-muted-ink">
-            Sign in to explore your discipline charts, sleep &amp; screen time
-            correlations, milestones, and weekly keepsake letters.
-          </p>
-          <button
-            type="button"
-            onClick={() => openAuthModal()}
-            className="mt-1 rounded-full zine-border zine-shadow-sm bg-forest text-on-forest px-6 py-2.5 text-[13px] font-bold hover:opacity-95"
-          >
-            Sign In to Open Analytics
-          </button>
-        </section>
-      ) : isLoading ? (
-        <div className="flex flex-col gap-6 animate-pulse">
-          <div className="grid grid-cols-4 gap-2.5">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-16 rounded-[10px] zine-dashed bg-card-surface"
-              />
-            ))}
-          </div>
-          <div className="h-64 rounded-[14px] zine-border bg-card-surface" />
-        </div>
-      ) : (
-        <div className="flex flex-col gap-6">
-          {askResult && (
-            <AskPastSelfCard
-              query={askResult.query}
-              answer={askResult.answer}
-              citedEntries={askResult.cited_entries}
-              aiPausedReason={askResult.ai_paused_reason}
-              onClear={() => {
-                setAskResult(null);
-                setQueryInput("");
-              }}
-            />
-          )}
+        ) : dashboard ? (
+          <AnimatePresence mode="wait">
+            {activeTab === "life" && (
+              <motion.div
+                key="tab-life"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: SILKY_EASE }}
+                className="space-y-6"
+              >
+                {/* BLOCK 1 — LIFE PROOF HERO CARD */}
+                <LifeProofHeroCard
+                  lifeProof={dashboard.life_proof}
+                  streak={dashboard.streak}
+                  hallOfFame={dashboard.hall_of_fame}
+                  range={range}
+                  onChangeRange={setRange}
+                />
 
-          {/* Range Toggle */}
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[12px] font-bold uppercase tracking-wider text-muted-ink">
-              Overview
-            </span>
-            <div className="inline-grid grid-cols-2 rounded-full zine-border bg-card-surface p-0.5 gap-0.5">
-              {([7, 30] as const).map((r) => {
-                const active = range === r;
-                return (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setRange(r)}
-                    className={`relative rounded-full px-3.5 py-1 text-[11px] font-bold transition-colors ${
-                      active ? "text-on-marigold" : "text-muted-ink"
-                    }`}
+                {/* BLOCK 2 — BEST-DAY FORMULA */}
+                <BestDayFormulaCard
+                  formula={dashboard.best_day_formula}
+                  hasSleep={hasSleep}
+                  hasScreen={hasScreen}
+                />
+
+                {/* BLOCK 3 — TIME RECLAIMED & WEEKLY RHYTHM */}
+                <TimeReclaimedRow
+                  timeReclaimed={dashboard.time_reclaimed}
+                  weekdayRhythm={dashboard.weekday_rhythm}
+                />
+
+                {/* BLOCK 4 — YOUR HALL OF FAME */}
+                <HallOfFameGrid hallOfFame={dashboard.hall_of_fame} />
+
+                {/* BLOCK 5 — TWO CLEAN VISUALS */}
+                <div className="space-y-6">
+                  <SmartSwitchableChart
+                    dailySeries={dashboard.daily_series}
+                    showSleepScreen={hasSleep || hasScreen}
+                    showHabits={hasHabits}
+                    isDark={isDark}
+                  />
+                  <LifePixelsHeatmap pixels={dashboard.heatmap_90d} />
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "trophies" && (
+              <motion.div
+                key="tab-trophies"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: SILKY_EASE }}
+                className="space-y-6"
+              >
+                <StreakHeroCard streak={dashboard.streak} />
+                <AchievementsTrophyCard
+                  achievements={dashboard.achievements}
+                  closestNext={dashboard.closest_next}
+                />
+              </motion.div>
+            )}
+
+            {activeTab === "reflections" && (
+              <motion.div
+                key="tab-reflections"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: SILKY_EASE }}
+                className="space-y-6"
+              >
+                {/* Ask Your Past Self */}
+                <section className="flex flex-col gap-2.5">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      runAskQuery(queryInput);
+                    }}
+                    className="rounded-[16px] bg-card-surface zine-border zine-shadow-sm px-3.5 py-2.5 flex items-center gap-2.5"
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="analyticsRangePill"
-                        className="absolute inset-0 rounded-full bg-marigold zine-border"
-                        transition={{ duration: 0.22, ease: SILKY_EASE }}
-                      />
+                    <SolarLinear.Search className="w-4 h-4 text-muted-ink shrink-0" />
+                    <input
+                      type="text"
+                      value={queryInput}
+                      onChange={(e) => setQueryInput(e.target.value)}
+                      placeholder="Ask your past self anything... e.g. When was I happiest?"
+                      className="flex-1 min-w-0 bg-transparent border-0 py-1 text-[13.5px] text-ink placeholder:text-muted-ink/70 focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isAsking || !queryInput.trim()}
+                      className="rounded-full bg-forest text-on-forest zine-border px-4 py-1.5 text-[12px] font-bold hover:opacity-92 disabled:opacity-50 shrink-0 inline-flex items-center gap-1.5"
+                    >
+                      {isAsking ? (
+                        <SolarLinear.Spinner className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <SolarDuotone.Sparkles className="w-3.5 h-3.5" />
+                      )}
+                      <span>{isAsking ? "Asking..." : "Ask"}</span>
+                    </button>
+                  </form>
+
+                  <div className="flex flex-wrap items-center gap-1.5 px-1">
+                    {STARTER_CHIPS.map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => runAskQuery(chip)}
+                        className="rounded-full bg-card-surface/80 hover:bg-marigold/35 border border-paper-grid px-3 py-1 text-[11.5px] font-semibold text-muted-ink hover:text-ink transition-colors"
+                      >
+                        {chip}
+                      </button>
+                    ))}
+                  </div>
+
+                  <AnimatePresence>
+                    {askResult && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2, ease: SILKY_EASE }}
+                      >
+                        <AskPastSelfCard
+                          query={askResult.query}
+                          answer={askResult.answer}
+                          citedEntries={askResult.cited_entries}
+                          aiPausedReason={askResult.ai_paused_reason}
+                          onClear={() => setAskResult(null)}
+                        />
+                      </motion.div>
                     )}
-                    <span className="relative z-10">{r} Days</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                  </AnimatePresence>
+                </section>
 
-          {/* 1. Dashed-Border KPI Stamp Row */}
-          <div className="grid grid-cols-4 gap-2 sm:gap-3">
-            <div className="rounded-[10px] bg-card-surface zine-dashed py-2.5 px-2 flex flex-col items-center text-center">
-              <span className="font-headline text-[18px] sm:text-[22px] font-bold text-ink tabular-nums flex items-center gap-1">
-                <SolarDuotone.Fire className="w-3.5 h-3.5 text-handwritten-ink hidden sm:inline" />
-                {summary?.current_streak ?? 0}d
-              </span>
-              <span className="text-[11px] font-bold text-muted-ink">
-                Streak
-              </span>
-            </div>
-
-            {hasModule("day_score") ? (
-              <div className="rounded-[10px] bg-card-surface zine-dashed py-2.5 px-2 flex flex-col items-center text-center">
-                <span className="font-headline text-[18px] sm:text-[22px] font-bold text-ink tabular-nums">
-                  {summary?.avg_day_score !== null &&
-                  summary?.avg_day_score !== undefined
-                    ? summary.avg_day_score
-                    : "—"}
-                </span>
-                <span className="text-[11px] font-bold text-muted-ink">
-                  Avg
-                </span>
-              </div>
-            ) : (
-              <div className="rounded-[10px] bg-card-surface zine-dashed py-2.5 px-2 flex flex-col items-center text-center">
-                <span className="font-headline text-[18px] sm:text-[22px] font-bold text-ink tabular-nums">
-                  {summary?.total_pages ?? 0}
-                </span>
-                <span className="text-[11px] font-bold text-muted-ink">
-                  Pages
-                </span>
-              </div>
+                {/* Sunday Life Letters */}
+                <SundayLetterCard
+                  letters={dashboard.past_letters}
+                  activeIndex={letterIndex}
+                  onChangeIndex={setLetterIndex}
+                  isGenerating={isGeneratingLetter}
+                  globalSilentPaper={false}
+                  onGenerate={handleGenerateLetter}
+                />
+              </motion.div>
             )}
-
-            {hasModule("habits") ? (
-              <div className="rounded-[10px] bg-card-surface zine-dashed py-2.5 px-2 flex flex-col items-center text-center">
-                <span className="font-headline text-[18px] sm:text-[22px] font-bold text-ink tabular-nums">
-                  {summary?.overall_habit_rate_percent ?? 0}%
-                </span>
-                <span className="text-[11px] font-bold text-muted-ink">
-                  Habits
-                </span>
-              </div>
-            ) : (
-              <div className="rounded-[10px] bg-card-surface zine-dashed py-2.5 px-2 flex flex-col items-center text-center">
-                <span className="font-headline text-[18px] sm:text-[22px] font-bold text-ink tabular-nums">
-                  {summary?.calm_days_percent ?? 0}%
-                </span>
-                <span className="text-[11px] font-bold text-muted-ink">
-                  Calm
-                </span>
-              </div>
-            )}
-
-            {hasModule("sleep") ? (
-              <div className="rounded-[10px] bg-card-surface zine-dashed py-2.5 px-2 flex flex-col items-center text-center">
-                <span className="font-headline text-[18px] sm:text-[22px] font-bold text-ink tabular-nums">
-                  {summary?.avg_sleep_hours !== null &&
-                  summary?.avg_sleep_hours !== undefined
-                    ? `${summary.avg_sleep_hours}h`
-                    : "—"}
-                </span>
-                <span className="text-[11px] font-bold text-muted-ink">
-                  Sleep
-                </span>
-              </div>
-            ) : (
-              <div className="rounded-[10px] bg-card-surface zine-dashed py-2.5 px-2 flex flex-col items-center text-center">
-                <span className="font-headline text-[18px] sm:text-[22px] font-bold text-ink tabular-nums">
-                  {summary?.calm_days_percent ?? 0}%
-                </span>
-                <span className="text-[11px] font-bold text-muted-ink">
-                  Calm
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* 2. Custom Crisp SVG Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            {(hasModule("day_score") || hasModule("mood")) && (
-              <DayScoreMoodChart
-                series={dashboard?.daily_series ?? []}
-                moodDistribution={dashboard?.mood_distribution ?? {}}
-                showScoreChart={hasModule("day_score")}
-              />
-            )}
-
-            {(hasModule("sleep") || hasModule("screen_time")) && (
-              <SleepScreenChart
-                series={dashboard?.daily_series ?? []}
-                avgSleepHours={summary?.avg_sleep_hours ?? null}
-                avgScreenTimeMin={summary?.avg_screen_time_min ?? null}
-                showSleep={hasModule("sleep")}
-                showScreen={hasModule("screen_time")}
-              />
-            )}
-          </div>
-
-          {/* Habit Consistency & 30-Day Heatmap */}
-          {hasModule("habits") && (
-            <HabitConsistencyCard
-              habitStats={dashboard?.habit_stats ?? []}
-              dailySeries30={dashboard?.daily_series ?? []}
-            />
-          )}
-
-          {/* 3. Achievements & 4. Sunday Life Letter */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-6 items-start">
-            <SundayLetterCard
-              letters={dashboard?.past_letters ?? []}
-              activeIndex={letterIndex}
-              onChangeIndex={setLetterIndex}
-              isGenerating={isGeneratingLetter}
-              globalSilentPaper={Boolean(dashboard?.global_silent_paper)}
-              onGenerate={handleGenerateLetter}
-            />
-
-            <AchievementsTrophyCard
-              achievements={dashboard?.achievements ?? []}
-            />
-          </div>
-        </div>
-      )}
+          </AnimatePresence>
+        ) : null}
+      </div>
     </AppShell>
   );
 }
