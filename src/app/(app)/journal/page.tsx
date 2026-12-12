@@ -51,6 +51,7 @@ import {
 import { UnifiedDailyCheckInCard } from "@/components/journal/UnifiedDailyCheckInCard";
 import { QuickJournalView } from "@/components/journal/QuickJournalView";
 import { DeepJournalView } from "@/components/journal/DeepJournalView";
+import type { JournalSaveState } from "@/components/journal/BottomSaveBar";
 import { parseJournalModules } from "@/lib/journal-modules";
 import {
   AchievementToast,
@@ -183,7 +184,8 @@ export default function JournalPage() {
   const [, setGlobalSilentPaper] = useState<boolean>(false);
 
   // UI Feedback States
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [saveState, setSaveState] = useState<JournalSaveState>("idle");
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [toastError, setToastError] = useState<string | null>(null);
   const [autoFillBanner, setAutoFillBanner] = useState<string | null>(null);
   const [highlightedFields, setHighlightedFields] = useState<Set<string>>(
@@ -290,6 +292,7 @@ export default function JournalPage() {
     setGlobalSilentPaper(Boolean(data.globalSilentPaper));
     setSavedDates(data.savedDates ?? []);
     setSaveState("idle");
+    setLastSavedAt(null);
     setTimeout(() => {
       isHydratingRef.current = false;
     }, 40);
@@ -419,6 +422,12 @@ export default function JournalPage() {
         };
         if (!res.ok) throw new Error("Save failed");
         setSaveState("saved");
+        setLastSavedAt(
+          new Date().toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+          })
+        );
         setSavedDates((prev) =>
           prev.includes(selectedDate) ? prev : [...prev, selectedDate]
         );
@@ -464,13 +473,21 @@ export default function JournalPage() {
       }>
     ) => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
-      setSaveState("saving");
+      setSaveState("dirty");
       debounceRef.current = setTimeout(() => {
         persistJournal(overrides);
       }, 800);
     },
     [persistJournal]
   );
+
+  const flushSaveNow = useCallback(() => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+    persistJournal();
+  }, [persistJournal]);
 
   const handleSelectDate = (dateKey: string) => {
     if (debounceRef.current) {
@@ -1031,6 +1048,9 @@ export default function JournalPage() {
           selfieUrl={selfieUrl}
           locationWeather={diarySections.location_weather ?? null}
           isUploadingSelfie={isUploadingSelfie}
+          saveState={saveState}
+          lastSavedAt={lastSavedAt}
+          onSaveNow={flushSaveNow}
           onChangeMood={(next) => {
             setMood(next);
             persistJournal({ mood: next });
@@ -1072,6 +1092,11 @@ export default function JournalPage() {
           rawContent={rawContent}
           diarySections={diarySections}
           saveState={saveState}
+          lastSavedAt={lastSavedAt}
+          audioUrl={audioUrl}
+          audioDurationSec={audioDurationSec}
+          isUploadingAudio={isUploadingAudio}
+          recordPromptActive={recordPromptActive}
           photos={photos}
           isUploadingPhoto={isUploadingPhoto}
           onChangeRawContent={(val) => {
@@ -1082,13 +1107,10 @@ export default function JournalPage() {
             setDiarySections(next);
             scheduleAutoSave({ diary_sections: next });
           }}
-          onFlushSave={() => {
-            if (debounceRef.current) {
-              clearTimeout(debounceRef.current);
-              debounceRef.current = null;
-            }
-            persistJournal();
-          }}
+          onSaveNow={flushSaveNow}
+          onVoiceCaptured={handleVoiceDayCaptured}
+          onVoiceError={showError}
+          onDeleteAudio={handleDeleteAudio}
           onUploadPhotos={handleUploadPhotosFiles}
           onDeletePhoto={handleDeletePhoto}
           onUpdatePhotoCaption={handleUpdatePhotoCaption}

@@ -13,6 +13,10 @@ import {
   normalizeEnergyLevel,
 } from "@/components/journal/EnergyBatteryIcon";
 import type { DiaryLocationWeather } from "@/components/journal/PhysicalDiaryBook";
+import {
+  BottomSaveBar,
+  JournalSaveState,
+} from "@/components/journal/BottomSaveBar";
 
 const QUICK_EMOTIONS: Array<{
   id: string;
@@ -104,6 +108,9 @@ interface QuickJournalViewProps {
   selfieUrl: string | null;
   locationWeather: DiaryLocationWeather | null;
   isUploadingSelfie: boolean;
+  saveState: JournalSaveState;
+  lastSavedAt: string | null;
+  onSaveNow: () => void;
   onChangeMood: (next: string | null) => void;
   onToggleEmotion: (emotionId: string) => void;
   onChangeDayScore: (next: number) => void;
@@ -125,6 +132,9 @@ export function QuickJournalView({
   selfieUrl,
   locationWeather,
   isUploadingSelfie,
+  saveState,
+  lastSavedAt,
+  onSaveNow,
   onChangeMood,
   onToggleEmotion,
   onChangeDayScore,
@@ -795,6 +805,13 @@ export function QuickJournalView({
           </div>
         )}
       </section>
+
+      {/* Bottom Reassuring Save Bar */}
+      <BottomSaveBar
+        saveState={saveState}
+        lastSavedAt={lastSavedAt}
+        onSaveNow={onSaveNow}
+      />
 
       {/* Selfie Lightbox */}
       {selfieLightboxOpen && selfieUrl && (
