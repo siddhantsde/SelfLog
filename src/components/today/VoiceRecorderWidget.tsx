@@ -90,8 +90,8 @@ export function VoiceRecorderWidget({
 
       const mimeType = pickSupportedAudioMimeType();
       const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
-        : new MediaRecorder(stream);
+        ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 32000 })
+        : new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
 
       chunksRef.current = [];
       cancelledRef.current = false;
@@ -114,6 +114,10 @@ export function VoiceRecorderWidget({
           return;
         }
         const blob = new Blob(chunks, { type: finalMime });
+        if (blob.size < 1000) {
+          onError("No sound heard — please try speaking again");
+          return;
+        }
         onAudioCaptured(blob, finalDuration, finalMime);
       };
 

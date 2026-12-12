@@ -168,7 +168,7 @@ export function PinLockShield({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-sheet-bg/98 backdrop-blur-md p-6"
+      className="fixed inset-0 min-h-[100dvh] z-50 flex items-center justify-center bg-sheet-bg/98 backdrop-blur-sm p-6"
     >
       <motion.div
         key={shakeKey}

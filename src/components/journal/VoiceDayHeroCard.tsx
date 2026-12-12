@@ -60,8 +60,8 @@ export function VoiceDayHeroCard({
       streamRef.current = stream;
       const mimeType = pickSupportedAudioMimeType();
       const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
-        : new MediaRecorder(stream);
+        ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 32000 })
+        : new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
       mediaRecorderRef.current = recorder;
       chunksRef.current = [];
       startTimeRef.current = Date.now();
@@ -80,9 +80,11 @@ export function VoiceDayHeroCard({
         );
         stopTracks();
         setRecState("idle");
-        if (blob.size > 0) {
-          await onVoiceCaptured(blob, dur, finalType);
+        if (blob.size < 1000) {
+          onVoiceError("No sound heard — please try speaking again");
+          return;
         }
+        await onVoiceCaptured(blob, dur, finalType);
       };
 
       recorder.start(250);

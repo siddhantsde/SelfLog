@@ -1,64 +1,52 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
-function hasScrollableAncestor(node: HTMLElement | null): boolean {
-  let cur: HTMLElement | null = node;
-  while (cur && cur !== document.body && cur !== document.documentElement) {
-    if (
-      cur.hasAttribute("data-lenis-prevent") ||
-      cur.classList.contains("ProseMirror") ||
-      cur.tagName === "TEXTAREA" ||
-      cur.getAttribute("role") === "dialog" ||
-      cur.getAttribute("aria-modal") === "true"
-    ) {
-      return true;
-    }
-    const style = window.getComputedStyle(cur);
-    const overflowY = style.overflowY;
-    if (
-      (overflowY === "auto" || overflowY === "scroll") &&
-      cur.scrollHeight > cur.clientHeight + 1
-    ) {
-      return true;
-    }
-    cur = cur.parentElement;
-  }
-  return false;
-}
-
 export function SmoothScrollProvider() {
   const pathname = usePathname();
-  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const reduced = window.matchMedia(
+    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+    const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (reduced) return;
+
+    if (!isFinePointer || prefersReducedMotion) {
+      return;
+    }
 
     const lenis = new Lenis({
-      lerp: 0.11,
+      duration: 1.0,
       smoothWheel: true,
-      syncTouch: false,
-      autoRaf: true,
-      prevent: (node) => hasScrollableAncestor(node),
+      wheelMultiplier: 0.95,
+      prevent: (node) => {
+        if (!(node instanceof Element)) return false;
+        return Boolean(
+          node.closest(
+            ".ProseMirror, textarea, [data-lenis-prevent], [role='dialog'], [aria-modal='true']"
+          )
+        );
+      },
     });
 
-    lenisRef.current = lenis;
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
     return () => {
+      cancelAnimationFrame(rafId);
       lenis.destroy();
-      lenisRef.current = null;
     };
   }, []);
 
   useEffect(() => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    } else if (typeof window !== "undefined") {
+    if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "auto" });
     }
   }, [pathname]);

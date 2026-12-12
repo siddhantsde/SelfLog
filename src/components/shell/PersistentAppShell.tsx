@@ -219,10 +219,10 @@ export function PersistentAppShell({
 
   return (
     <AppHeaderContext.Provider value={headerCtxValue}>
-      <div className="min-h-screen w-full flex bg-paper-bg text-ink transition-colors duration-200">
+      <div className="min-h-[100dvh] w-full flex bg-paper-bg text-ink transition-colors duration-200">
         {/* Persistent Desktop Left Sidebar (224px expanded / 68px collapsed) */}
         <aside
-          className={`relative hidden md:flex shrink-0 h-screen sticky top-0 z-30 sidebar-paper border-r-[1.5px] border-outline flex-col justify-between transition-[width] duration-200 ease-out ${
+          className={`relative hidden md:flex shrink-0 h-[100dvh] sticky top-0 z-30 sidebar-paper border-r-[1.5px] border-outline flex-col justify-between transition-[width] duration-200 ease-out ${
             isCollapsed
               ? "w-[68px] min-w-[68px] max-w-[68px] px-2 py-4"
               : "w-[224px] min-w-[224px] max-w-[224px] p-4"
@@ -266,7 +266,7 @@ export function PersistentAppShell({
                   </span>
                 )}
                 {isCollapsed && (
-                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-[opacity,transform] duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
                     Selflog
                   </span>
                 )}
@@ -313,7 +313,7 @@ export function PersistentAppShell({
                       </span>
                     )}
                     {isCollapsed && (
-                      <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                      <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-[opacity,transform] duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
                         {item.label}
                       </span>
                     )}
@@ -369,7 +369,7 @@ export function PersistentAppShell({
                 )}
 
                 {isCollapsed && (
-                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-[opacity,transform] duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
                     {activeSoundMeta.label} · Tap to Pause
                   </span>
                 )}
@@ -432,7 +432,7 @@ export function PersistentAppShell({
                   </span>
                 )}
                 {isCollapsed && (
-                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-[opacity,transform] duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
                     Profile
                   </span>
                 )}
@@ -455,7 +455,7 @@ export function PersistentAppShell({
                     <SolarDuotone.Moon className="w-4 h-4 text-marigold" />
                   )}
                   {isCollapsed && (
-                    <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                    <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-[opacity,transform] duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
                       Theme: {themeLabel}
                     </span>
                   )}
@@ -468,7 +468,7 @@ export function PersistentAppShell({
                 >
                   <SolarLinear.Settings className="w-4 h-4" />
                   {isCollapsed && (
-                    <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
+                    <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-[opacity,transform] duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
                       Settings
                     </span>
                   )}
@@ -480,7 +480,78 @@ export function PersistentAppShell({
 
         {/* Main Graph-Paper Workspace */}
         <main className="flex-1 graph-paper-bg min-h-screen min-w-0 px-4 sm:px-6 md:px-10 pt-4 sm:pt-6 md:pt-8 pb-24 md:pb-12 transition-colors duration-200">
-          <div className="max-w-[1080px] mx-auto w-full">{children}</div>
+          <div className="max-w-[1080px] mx-auto w-full">
+            {/* Persistent Mobile Top Header Bar (< md) — Available on Every Page */}
+            <header className="md:hidden flex items-center justify-between mb-4">
+              <Link href="/home" className="flex items-center gap-2">
+                <span
+                  className="w-6 h-6 rounded-full bg-marigold zine-border flex items-center justify-center zine-shadow-sm"
+                  aria-hidden="true"
+                >
+                  <span className="w-2 h-2 rounded-full bg-ink" />
+                </span>
+                <span className="font-headline text-[21px] leading-[26px] font-semibold text-ink tracking-[-0.025em]">
+                  Selflog
+                </span>
+              </Link>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={cycleThemeMode}
+                  aria-label="Toggle light or dark mode"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+                >
+                  {themeMode === "day" ? (
+                    <SolarLinear.Sun className="w-4 h-4" />
+                  ) : (
+                    <SolarDuotone.Moon className="w-4 h-4 text-marigold" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={openSettings}
+                  aria-label="Settings"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+                >
+                  <SolarLinear.Settings className="w-4 h-4" />
+                </button>
+                {session?.user && (
+                  <button
+                    type="button"
+                    onClick={openProfile}
+                    aria-label="Open profile"
+                    className="w-9 h-9 rounded-full zine-border zine-shadow-sm bg-card-surface overflow-hidden flex items-center justify-center shrink-0 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
+                  >
+                    {cloudSettings.avatar_url ? (
+                      <img
+                        src={cloudSettings.avatar_url}
+                        alt={firstName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : cloudSettings.avatar_mascot ? (
+                      <MascotAvatar
+                        mascotId={cloudSettings.avatar_mascot}
+                        size={30}
+                      />
+                    ) : (
+                      <span
+                        style={{
+                          backgroundColor:
+                            cloudSettings.avatar_color || "#2D533E",
+                        }}
+                        className="w-full h-full flex items-center justify-center text-[13px] font-bold text-white"
+                      >
+                        {firstName.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                  </button>
+                )}
+              </div>
+            </header>
+
+            {children}
+          </div>
         </main>
 
         {/* Mobile Persistent Bottom Navigation Bar (< md) */}

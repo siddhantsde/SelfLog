@@ -595,6 +595,7 @@ export function PhysicalDiaryReaderPage({
                             src={p.url}
                             alt={p.caption}
                             loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         </div>

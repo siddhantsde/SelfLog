@@ -43,11 +43,8 @@ function getGreeting(): string {
 
 export default function HomePage() {
   const {
-    themeMode,
-    cycleThemeMode,
     cloudSettings,
     openAuthModal,
-    openSettings,
     openProfile,
   } = useAppContext();
   const { data: session, isPending: sessionPending } = useSession();
@@ -160,74 +157,6 @@ export default function HomePage() {
   return (
     <AppShell activeTab="home" title="HOME" bandVariant="home">
       <div className="max-w-[1060px] mx-auto w-full">
-        {/* Mobile Top Header Bar (< md) */}
-        <header className="md:hidden flex items-center justify-between mb-5">
-          <div className="flex items-center gap-2">
-            <span
-              className="w-6 h-6 rounded-full bg-marigold zine-border flex items-center justify-center zine-shadow-sm"
-              aria-hidden="true"
-            >
-              <span className="w-2 h-2 rounded-full bg-ink" />
-            </span>
-            <span className="font-headline text-[21px] leading-[26px] font-bold text-ink tracking-tight">
-              Selflog
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={cycleThemeMode}
-              aria-label="Toggle light or dark mode"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
-            >
-              {themeMode === "day" ? (
-                <SolarLinear.Sun className="w-4 h-4" />
-              ) : (
-                <SolarDuotone.Moon className="w-4 h-4 text-marigold" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={openSettings}
-              aria-label="Settings"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-card-surface text-ink zine-border zine-shadow-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
-            >
-              <SolarLinear.Settings className="w-4 h-4" />
-            </button>
-            {session?.user && (
-              <button
-                type="button"
-                onClick={openProfile}
-                aria-label="Open profile"
-                className="w-9 h-9 rounded-full zine-border zine-shadow-sm bg-card-surface overflow-hidden flex items-center justify-center shrink-0 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-transform"
-              >
-                {cloudSettings.avatar_url ? (
-                  <img
-                    src={cloudSettings.avatar_url}
-                    alt={firstName || "Profile"}
-                    className="w-full h-full object-cover"
-                  />
-                ) : cloudSettings.avatar_mascot ? (
-                  <MascotAvatar
-                    mascotId={cloudSettings.avatar_mascot}
-                    size={30}
-                  />
-                ) : (
-                  <span
-                    style={{
-                      backgroundColor: cloudSettings.avatar_color || "#2D533E",
-                    }}
-                    className="w-full h-full flex items-center justify-center text-[13px] font-bold text-white"
-                  >
-                    {(firstName || "S").charAt(0).toUpperCase()}
-                  </span>
-                )}
-              </button>
-            )}
-          </div>
-        </header>
-
         {!sessionPending && !session?.user ? (
           <section className="rounded-[14px] zine-border zine-shadow bg-card-surface p-8 md:p-12 text-center flex flex-col items-center gap-4 max-w-lg mx-auto my-6">
             <div className="w-12 h-12 rounded-full zine-border bg-marigold text-on-marigold flex items-center justify-center">

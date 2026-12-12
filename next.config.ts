@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  experimental: {
+    optimizePackageImports: [
+      "@solar-icons/react",
+      "framer-motion",
+      "recharts",
+      "lucide-react",
+    ],
+  },
   async headers() {
     const baseHeaders = [
       { key: "X-Content-Type-Options", value: "nosniff" },

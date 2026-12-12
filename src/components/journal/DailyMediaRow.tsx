@@ -158,6 +158,8 @@ export function DailyMediaRow({
                   <img
                     src={selfieUrl}
                     alt={`Daily selfie for ${displayDate}`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover block group-hover:scale-[1.02] transition-transform duration-300"
                   />
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-2.5 py-2 text-left">
@@ -238,6 +240,8 @@ export function DailyMediaRow({
                   <img
                     src={photos[0].url}
                     alt={photos[0].caption || "Day photo 1"}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover block group-hover:scale-[1.02] transition-transform duration-300"
                   />
                 </button>
@@ -253,6 +257,8 @@ export function DailyMediaRow({
                       <img
                         src={p.url}
                         alt={p.caption || `Day photo ${idx + 1}`}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     </button>
@@ -268,6 +274,8 @@ export function DailyMediaRow({
                     <img
                       src={photos[0].url}
                       alt={photos[0].caption || "Day photo 1"}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-300"
                     />
                   </button>
@@ -281,6 +289,8 @@ export function DailyMediaRow({
                       <img
                         src={p.url}
                         alt={p.caption || `Day photo ${idx + 2}`}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     </button>
@@ -298,6 +308,8 @@ export function DailyMediaRow({
                       <img
                         src={p.url}
                         alt={p.caption || `Day photo ${idx + 1}`}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     </button>

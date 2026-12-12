@@ -241,7 +241,7 @@ export const PhotoCalendarGrid = React.memo(function PhotoCalendarGrid({
                 aria-label={`${cell.dateKey}${isToday ? " (Today)" : ""}`}
                 aria-pressed={isSelected}
                 style={cellStyle}
-                className={`relative aspect-square rounded-[10px] overflow-hidden flex flex-col items-center justify-center transition-all hover:-translate-y-0.5 ${cellBgClass} ${
+                className={`relative aspect-square rounded-[10px] overflow-hidden flex flex-col items-center justify-center transition-transform hover:-translate-y-0.5 ${cellBgClass} ${
                   isSelected
                     ? "ring-2 ring-[#232721] dark:ring-[#ECECE3] border-[1.5px] border-[#232721] dark:border-[#ECECE3] zine-shadow-sm"
                     : isToday
@@ -258,6 +258,7 @@ export const PhotoCalendarGrid = React.memo(function PhotoCalendarGrid({
                       src={thumbUrl}
                       alt={`Memory on ${cell.dateKey}`}
                       loading="lazy"
+                      decoding="async"
                       className="absolute inset-0 w-full h-full object-cover"
                     />
                     <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />

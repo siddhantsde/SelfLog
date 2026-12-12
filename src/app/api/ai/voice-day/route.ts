@@ -72,6 +72,13 @@ export async function POST(request: Request) {
     const db = drizzle(env.DB, { schema });
     const key = `users/${session.user.id}/audio/${entryDate}-${crypto.randomUUID()}.${ext}`;
 
+    // Ensure user_settings row exists for brand-new or migrated accounts
+    const now = Date.now();
+    await db
+      .insert(userSettings)
+      .values({ userId: session.user.id, createdAt: now, updatedAt: now })
+      .onConflictDoNothing();
+
     const bytes = await file.arrayBuffer();
     await env.MEDIA_BUCKET.put(key, bytes, {
       httpMetadata: {
@@ -104,7 +111,6 @@ export async function POST(request: Request) {
     ]);
 
     const existing = existingRows[0] ?? null;
-    const now = Date.now();
 
     if (existing) {
       const oldAudioKey = existing.audioR2Key;
@@ -132,22 +138,19 @@ export async function POST(request: Request) {
         audioR2Key: key,
         audioDurationSec: durationSec,
         activityTagsJson: "[]",
-        silentPaper: 0,
         isClosed: 0,
         createdAt: now,
         updatedAt: now,
       });
     }
 
-    const entrySilentPaper = existing?.silentPaper ?? 0;
-    const aiAccess = await checkAiAccess(db, session.user.id, entrySilentPaper);
+    const aiAccess = await checkAiAccess(db, session.user.id, 0);
 
     if (!aiAccess.allowed) {
       return NextResponse.json({
         ok: true,
         audio_url: `/api/media/${key}`,
-        silent_paper: true,
-        ai_skipped_reason: aiAccess.message,
+        ai_paused_reason: aiAccess.message,
       });
     }
 
@@ -156,13 +159,24 @@ export async function POST(request: Request) {
       settingsRows[0]?.journalModulesJson
     );
 
-    const extracted = await extractVoiceDay(
-      bytes,
-      mime,
-      activeHabitNames,
-      enabledModules
-    );
-    await logAiUsage(db, session.user.id, "voice_transcribe");
+    let extracted;
+    try {
+      extracted = await extractVoiceDay(
+        bytes,
+        mime,
+        activeHabitNames,
+        enabledModules
+      );
+      await logAiUsage(db, session.user.id, "voice_transcribe");
+    } catch (err) {
+      console.error("voice-day gemini error:", err);
+      return NextResponse.json({
+        ok: true,
+        audio_url: `/api/media/${key}`,
+        ai_paused_reason:
+          "Voice clip saved! AI summary is busy right now — try again in a moment.",
+      });
+    }
 
     if (!extracted.transcript || extracted.transcript.trim().length < 2) {
       return NextResponse.json({
@@ -223,8 +237,6 @@ export async function POST(request: Request) {
     ) {
       filledFields.push("screen_time");
     }
-
-    const nextEnergy = existing?.energyLevel || null;
 
     let existingEmotions: string[] = [];
     try {
@@ -308,7 +320,6 @@ export async function POST(request: Request) {
         dayScore: nextScore,
         sleepHours: nextSleep,
         screenTimeMin: nextScreen,
-        energyLevel: nextEnergy,
         emotionsJson: JSON.stringify(nextEmotions),
         diarySectionsJson: nextDiarySectionsJson,
         updatedAt: Date.now(),

@@ -41,7 +41,8 @@ export async function getAuth() {
       updateAge: 86400, // 1 day
       storeSessionInDatabase: true,
       cookieCache: {
-        enabled: false,
+        enabled: true,
+        maxAge: 300,
       },
     },
     advanced: {

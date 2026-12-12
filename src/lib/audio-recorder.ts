@@ -6,7 +6,7 @@ export function pickSupportedAudioMimeType(): string {
     "audio/webm;codecs=opus",
     "audio/webm",
     "audio/mp4",
-    "audio/mp4;codecs=mp4a.40.2",
+    "audio/ogg;codecs=opus",
   ];
   for (const type of candidates) {
     if (MediaRecorder.isTypeSupported(type)) {
