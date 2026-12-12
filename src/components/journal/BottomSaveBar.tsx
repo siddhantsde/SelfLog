@@ -1,58 +1,84 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { SolarLinear } from "@/components/icons/SolarIcons";
 
 export type JournalSaveState = "idle" | "dirty" | "saving" | "saved";
 
+export function CompactSaveButton({
+  saveState,
+  onSaveNow,
+  className = "",
+}: {
+  saveState: JournalSaveState;
+  onSaveNow: () => void;
+  className?: string;
+}) {
+  const [flashSaved, setFlashSaved] = useState(false);
+  const clickedRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (clickedRef.current && saveState === "saved") {
+      clickedRef.current = false;
+      setFlashSaved(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        setFlashSaved(false);
+      }, 1200);
+    }
+  }, [saveState]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleClick = () => {
+    clickedRef.current = true;
+    if (saveState === "saved" || saveState === "idle") {
+      setFlashSaved(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        setFlashSaved(false);
+      }, 1200);
+    }
+    onSaveNow();
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={saveState === "saving"}
+      className={`inline-flex items-center justify-center gap-1.5 h-9 px-5 rounded-full text-xs sm:text-[13px] font-semibold border-[1.5px] bg-[#2D533E] text-[#FFFDF9] border-[#232721] dark:bg-[#3D7356] dark:border-[#333931] active:scale-95 transition-all duration-150 shrink-0 ${className}`}
+    >
+      {saveState === "saving" ? (
+        <>
+          <SolarLinear.Spinner className="w-3.5 h-3.5 animate-spin" />
+          <span>Saving...</span>
+        </>
+      ) : flashSaved ? (
+        <span>Saved ✓</span>
+      ) : (
+        <span>Save</span>
+      )}
+    </button>
+  );
+}
+
 export function BottomSaveBar({
   saveState,
-  lastSavedAt,
   onSaveNow,
 }: {
   saveState: JournalSaveState;
-  lastSavedAt: string | null;
+  lastSavedAt?: string | null;
   onSaveNow: () => void;
 }) {
-  const statusWhisper =
-    saveState === "saving"
-      ? "Saving your page..."
-      : saveState === "dirty"
-      ? "Unsaved changes..."
-      : saveState === "saved" && lastSavedAt
-      ? `Saved at ${lastSavedAt}`
-      : "Auto-save active";
-
   return (
-    <div className="w-full rounded-[16px] bg-card-surface border-[1.5px] border-[#232721] dark:border-[#333931] zine-shadow px-4 py-3 flex items-center justify-between gap-3">
-      <span className="text-[12px] font-medium text-muted-ink truncate">
-        {statusWhisper}
-      </span>
-
-      <button
-        type="button"
-        onClick={onSaveNow}
-        disabled={saveState === "saving"}
-        className={`min-w-[138px] inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors duration-150 active:scale-[0.98] shrink-0 ${
-          saveState === "saved"
-            ? "bg-[#DDEBD8] text-[#234532] border border-[#2D533E]/25 dark:bg-[#243828] dark:text-[#A8CFA0] dark:border-[#7BA870]/30"
-            : "bg-[#2D533E] text-[#FFFDF9] dark:bg-[#3D7356] dark:text-[#FFFDF9] hover:brightness-105"
-        }`}
-      >
-        {saveState === "saving" ? (
-          <>
-            <SolarLinear.Spinner className="w-4 h-4 animate-spin" />
-            <span>Saving...</span>
-          </>
-        ) : saveState === "saved" ? (
-          <>
-            <SolarLinear.CheckCircle className="w-4 h-4" />
-            <span>All Saved</span>
-          </>
-        ) : (
-          <span>Save Entry</span>
-        )}
-      </button>
+    <div className="flex justify-center pt-2 pb-4 md:hidden">
+      <CompactSaveButton saveState={saveState} onSaveNow={onSaveNow} />
     </div>
   );
 }

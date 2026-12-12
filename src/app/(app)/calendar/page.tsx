@@ -558,7 +558,9 @@ export default function MemoriesPage() {
                             <span
                               aria-hidden="true"
                               className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                                hasEntry ? "bg-ink" : "bg-transparent"
+                                day.dateKey === todayKey
+                                  ? "bg-ink"
+                                  : "bg-transparent"
                               }`}
                             />
                           </motion.button>

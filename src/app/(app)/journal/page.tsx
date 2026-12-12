@@ -51,7 +51,10 @@ import {
 import { UnifiedDailyCheckInCard } from "@/components/journal/UnifiedDailyCheckInCard";
 import { QuickJournalView } from "@/components/journal/QuickJournalView";
 import { DeepJournalView } from "@/components/journal/DeepJournalView";
-import type { JournalSaveState } from "@/components/journal/BottomSaveBar";
+import {
+  CompactSaveButton,
+  JournalSaveState,
+} from "@/components/journal/BottomSaveBar";
 import { parseJournalModules } from "@/lib/journal-modules";
 import {
   AchievementToast,
@@ -832,7 +835,7 @@ export default function JournalPage() {
                 <span
                   aria-hidden="true"
                   className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                    hasEntry ? "bg-ink" : "bg-transparent"
+                    day.dateKey === todayKey ? "bg-ink" : "bg-transparent"
                   }`}
                 />
               </motion.button>
@@ -896,12 +899,12 @@ export default function JournalPage() {
 
           {weekStrip}
 
-          {/* Centered 2-Mode Toggle: Quick (default) | Deep */}
-          <div className="mt-4 flex justify-center">
+          {/* Centered on Mobile, Left+Right Row on Desktop: Quick|Deep + Save */}
+          <div className="mt-4 flex items-center justify-center md:justify-between w-full">
             <div
               role="tablist"
               aria-label="Journal mode"
-              className="relative grid grid-cols-2 max-w-[340px] w-full mx-auto rounded-full p-1 bg-[#EAE6DC] dark:bg-[#232721] border-[1.5px] border-[#232721] dark:border-[#333931]"
+              className="relative grid grid-cols-2 max-w-[340px] w-full mx-auto md:mx-0 rounded-full p-1 bg-[#EAE6DC] dark:bg-[#232721] border-[1.5px] border-[#232721] dark:border-[#333931]"
             >
               <span
                 aria-hidden="true"
@@ -938,6 +941,12 @@ export default function JournalPage() {
                 <span>Deep</span>
               </button>
             </div>
+
+            <CompactSaveButton
+              saveState={saveState}
+              onSaveNow={flushSaveNow}
+              className="hidden md:inline-flex"
+            />
           </div>
         </div>
       )}
