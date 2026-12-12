@@ -758,7 +758,6 @@ export default function MemoriesPage() {
           >
             <motion.div
               key="mobile-day-sheet"
-              data-lenis-prevent
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}

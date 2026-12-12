@@ -290,10 +290,8 @@ export function PersistentAppShell({
                     }`}
                   >
                     {isActive && (
-                      <motion.span
-                        layoutId="activeNavPillDesktop"
-                        className="absolute inset-0 rounded-full bg-marigold zine-border zine-shadow-sm"
-                        transition={{ duration: 0.24, ease: SILKY_EASE }}
+                      <span
+                        className="absolute inset-0 rounded-full bg-marigold zine-border zine-shadow-sm transition-colors duration-150"
                       />
                     )}
                     <Icon
@@ -505,10 +503,8 @@ export function PersistentAppShell({
                 }`}
               >
                 {isActive && (
-                  <motion.span
-                    layoutId="activeNavPillMobile"
-                    className="absolute inset-0 rounded-[10px] bg-marigold zine-border zine-shadow-sm"
-                    transition={{ duration: 0.24, ease: SILKY_EASE }}
+                  <span
+                    className="absolute inset-0 rounded-[10px] bg-marigold zine-border zine-shadow-sm transition-colors duration-150"
                   />
                 )}
                 <Icon

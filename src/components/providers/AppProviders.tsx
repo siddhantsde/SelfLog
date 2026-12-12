@@ -13,7 +13,6 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { AuthModal } from "@/components/modals/AuthModal";
 import { PinLockShield } from "@/components/modals/PinLockShield";
-import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { useSession } from "@/lib/auth-client";
 
 const SettingsDrawer = dynamic(
@@ -406,7 +405,6 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
     >
       <AppContext.Provider value={value}>
-        <SmoothScrollProvider />
         {children}
 
         <AnimatePresence>
