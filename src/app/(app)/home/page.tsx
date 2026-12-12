@@ -12,18 +12,18 @@ import { fetchSWR } from "@/lib/client-cache";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 import { ZineDeskClockWidget } from "@/components/home/ZineDeskClockWidget";
 import {
-  Home7dSummary,
-  HomeDayPoint,
-  HomeSevenDaySnapshotCard,
-} from "@/components/home/HomeSevenDaySnapshotCard";
+  ContributionPoint,
+  LifeActivityCalendarCard,
+  OverallStatsPayload,
+} from "@/components/home/LifeActivityCalendarCard";
 
 interface HomeOverviewPayload {
   current_streak: number;
   best_streak: number;
   streak_freezes_available: number;
   total_pages_written: number;
-  usage_series_30d?: HomeDayPoint[];
-  last_7d_summary?: Home7dSummary;
+  overall_stats?: OverallStatsPayload;
+  contributions?: ContributionPoint[];
   today_has_entry?: boolean;
 }
 
@@ -191,52 +191,66 @@ export default function HomePage() {
               </p>
             </header>
 
-            {/* 2. CENTERED HERO VOICE CARD */}
+            {/* 2. MATCHED-HEIGHT TOP ROW: HIGHLIGHTING VOICE CARD (7) + LIVING DAY CLOCK (5) */}
             <section
-              aria-label="Talk about your day"
-              className="w-full flex flex-col items-center justify-center text-center py-7 px-5 rounded-[18px] bg-card-surface border-[1.5px] border-[#232721] dark:border-[#333931] shadow-[2px_3px_0px_#232721] dark:shadow-[2px_3px_0px_#080907] gap-3.5"
+              aria-label="Voice journal and living day"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
             >
-              <Link
-                href="/journal?record=1"
-                aria-label="Talk about your day"
-                className="group relative w-[72px] h-[72px] rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-white border-[1.5px] border-[#232721] dark:border-[#4E8B6A] shadow-[2px_3px_0px_#232721] dark:shadow-[2px_3px_0px_#080907] flex items-center justify-center hover:ring-4 hover:ring-[#F4CE65]/45 dark:hover:ring-[#E2BE5C]/35 active:scale-95 transition-transform"
-              >
-                <SolarDuotone.Mic className="w-[34px] h-[34px]" />
-              </Link>
+              {/* Left: Compact Deep Forest Voice Card */}
+              <div className="lg:col-span-7 rounded-[16px] bg-[#2D533E] dark:bg-[#213B2D] text-[#FFFDF9] dark:text-[#F1EFE9] border-[1.5px] border-[#232721] dark:border-[#3A5947] shadow-[2px_3px_0px_#232721] dark:shadow-[2px_3px_0px_#080907] p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+                <div className="flex items-center gap-4">
+                  <Link
+                    href="/journal?record=1"
+                    aria-label="Talk About Your Day"
+                    className="shrink-0 w-[62px] h-[62px] rounded-full bg-[#F4CE65] dark:bg-[#E2BE5C] text-[#232721] border-[1.5px] border-[#232721] shadow-[1.5px_2px_0px_#232721] flex items-center justify-center hover:ring-4 hover:ring-[#F4CE65]/35 active:scale-95 transition-transform"
+                  >
+                    <SolarDuotone.Mic className="w-[32px] h-[32px]" />
+                  </Link>
 
-              <div className="flex flex-col items-center gap-1">
-                <h2 className="font-headline text-[22px] sm:text-[24px] font-semibold tracking-[-0.025em] text-ink">
-                  Talk about your day
-                </h2>
-                <p className="text-[13.5px] text-muted-ink">
-                  Speak freely. We&apos;ll journal it.
-                </p>
+                  <div className="min-w-0 flex flex-col gap-1">
+                    <span className="self-start inline-flex items-center rounded-full bg-[#F4CE65]/20 text-[#F4CE65] dark:text-[#E2BE5C] border border-[#F4CE65]/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                      Voice Journal
+                    </span>
+                    <h2 className="font-headline text-lg sm:text-xl font-semibold leading-tight">
+                      Talk About Your Day
+                    </h2>
+                    <p className="text-[12.5px] sm:text-[13px] opacity-90 leading-snug">
+                      Speak freely — we write your diary &amp; log your mood,
+                      sleep, and rating.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-3 border-t border-white/15 text-xs">
+                  <span className="opacity-75">Tap mic to start</span>
+                  <Link
+                    href="/journal"
+                    className="inline-flex items-center gap-1 rounded-full bg-white/12 hover:bg-white/20 px-3 py-1 font-bold transition-colors"
+                  >
+                    <span>Write manually →</span>
+                  </Link>
+                </div>
               </div>
 
-              <Link
-                href="/journal"
-                className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-4 py-1.5 text-[12px] font-bold text-ink hover:bg-rail-butter/70 dark:hover:bg-[#262A24] transition-colors"
-              >
-                <span>Or write today&apos;s page →</span>
-              </Link>
-            </section>
-
-            {/* 3. BALANCED 2-COLUMN DESK & LAST 7 DAYS SNAPSHOT */}
-            <section
-              aria-label="Today's desk and 7-day snapshot"
-              className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"
-            >
+              {/* Right: Living Day Clock Card */}
               <div className="lg:col-span-5 flex flex-col">
                 <ZineDeskClockWidget />
               </div>
-              <div className="lg:col-span-7 flex flex-col">
-                <HomeSevenDaySnapshotCard
-                  series7d={data?.usage_series_30d ?? []}
-                  summary={data?.last_7d_summary}
-                  todayKey={todayKey}
-                />
-              </div>
             </section>
+
+            {/* 3. FULL-WIDTH GITHUB CONTRIBUTION GRAPH + OVERALL STATS */}
+            <LifeActivityCalendarCard
+              overallStats={
+                data?.overall_stats ?? {
+                  total_days_logged: data?.total_pages_written ?? 0,
+                  total_words: 0,
+                  avg_day_score: null,
+                  avg_sleep_hours: null,
+                  best_streak: data?.best_streak ?? 0,
+                }
+              }
+              contributions={data?.contributions ?? []}
+            />
           </div>
         )}
       </div>

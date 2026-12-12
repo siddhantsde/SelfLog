@@ -41,6 +41,7 @@ function parseDiarySections(raw: string | null | undefined) {
     win: "",
     memories_today: "",
     font_style: "handwriting" as "handwriting" | "book" | "clean",
+    prompt_answers: [] as Array<{ id: string; prompt: string; answer: string }>,
   };
   if (!raw) return empty;
   try {
@@ -59,11 +60,26 @@ function parseDiarySections(raw: string | null | undefined) {
         : typeof parsed.letting_go === "string"
         ? parsed.letting_go
         : "";
+    const promptAnswers = Array.isArray(parsed.prompt_answers)
+      ? parsed.prompt_answers
+          .filter(
+            (item): item is { id: string; prompt: string; answer: string } =>
+              Boolean(
+                item &&
+                  typeof item === "object" &&
+                  typeof (item as { id?: unknown }).id === "string" &&
+                  typeof (item as { prompt?: unknown }).prompt === "string" &&
+                  typeof (item as { answer?: unknown }).answer === "string"
+              )
+          )
+          .slice(0, 12)
+      : [];
     return {
       grateful: g,
       win: typeof parsed.win === "string" ? parsed.win : "",
       memories_today: memoriesToday,
       font_style: font,
+      prompt_answers: promptAnswers,
     };
   } catch {
     return empty;
@@ -297,13 +313,18 @@ export async function PUT(request: Request) {
           : 0
         : cur?.silentPaper ?? 0;
 
-    const VALID_ENERGY = new Set(["drained", "low", "steady", "high", "charged"]);
+    const VALID_ENERGY = new Set(["1", "2", "3", "4", "5", "drained", "low", "steady", "high", "charged"]);
+    const rawEnergy =
+      typeof body.energy_level === "number"
+        ? String(Math.round(body.energy_level))
+        : typeof body.energy_level === "string"
+        ? body.energy_level.trim().toLowerCase()
+        : null;
     const energyLevel =
       body.energy_level === null
         ? null
-        : typeof body.energy_level === "string" &&
-          VALID_ENERGY.has(body.energy_level)
-        ? body.energy_level
+        : rawEnergy && VALID_ENERGY.has(rawEnergy)
+        ? rawEnergy
         : cur?.energyLevel ?? null;
 
     let emotionsJson = cur?.emotionsJson ?? "[]";

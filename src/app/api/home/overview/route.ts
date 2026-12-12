@@ -14,12 +14,12 @@ import {
 } from "@/lib/achievements";
 import { ALL_MODULE_KEYS } from "@/lib/journal-modules";
 import { addDaysToDateKey } from "@/lib/date-utils";
+import { stripHtmlToPlain } from "@/lib/book-entry-serializer";
 
 function countWords(text: string | null | undefined): number {
-  if (!text) return 0;
-  const trimmed = text.trim();
-  if (!trimmed) return 0;
-  return trimmed.split(/\s+/).length;
+  const plain = stripHtmlToPlain(text);
+  if (!plain) return 0;
+  return plain.split(/\s+/).filter(Boolean).length;
 }
 
 function parsePhotosJson(
@@ -237,6 +237,100 @@ export async function GET(request: Request) {
       ? isNonEmptyEntryRow(todayEntryRow)
       : false;
 
+    // Lifetime overall_stats
+    const allScores = nonEmptyEntries
+      .map((e) => e.dayScore)
+      .filter((v): v is number => v !== null && v !== undefined);
+    const allSleeps = nonEmptyEntries
+      .map((e) => e.sleepHours)
+      .filter((v): v is number => v !== null && v !== undefined);
+
+    const overallStats = {
+      total_days_logged: nonEmptyEntries.length,
+      total_words: totalWords,
+      avg_day_score:
+        allScores.length > 0
+          ? Math.round(
+              (allScores.reduce((a, b) => a + b, 0) / allScores.length) * 10
+            ) / 10
+          : null,
+      avg_sleep_hours:
+        allSleeps.length > 0
+          ? Math.round(
+              (allSleeps.reduce((a, b) => a + b, 0) / allSleeps.length) * 10
+            ) / 10
+          : null,
+      best_streak: bestStreak,
+    };
+
+    // 365-day GitHub-style contributions
+    const contributions = Array.from({ length: 365 }, (_, idx) => {
+      const dateKey = addDaysToDateKey(todayKey, idx - 364);
+      const e = entryByDate.get(dateKey);
+      if (!e || !isNonEmptyEntryRow(e)) {
+        return {
+          date: dateKey,
+          count: 0,
+          level: 0 as const,
+          day_score: null,
+          words: 0,
+          has_voice: false,
+          has_photo: false,
+        };
+      }
+
+      const words = countWords(e.cleanedContent || e.rawContent);
+      const hasVoice = Boolean(e.audioR2Key);
+      const parsedPhotos = parsePhotosJson(e.photoKeysJson);
+      const hasPhoto = Boolean(
+        e.selfieR2Key || parsedPhotos.length > 0 || e.photoR2Key
+      );
+      const hasVitalsOrMood = Boolean(
+        e.mood ||
+          e.dayScore !== null ||
+          e.sleepHours !== null ||
+          e.screenTimeMin !== null
+      );
+      const hasDiaryOrMedia = words > 0 || hasVoice || hasPhoto;
+
+      let level: 0 | 1 | 2 | 3 | 4 = 1;
+      if (
+        (hasDiaryOrMedia &&
+          hasVitalsOrMood &&
+          ((e.dayScore ?? 0) >= 8 || (words >= 200 && (hasVoice || hasPhoto))))
+      ) {
+        level = 4;
+      } else if (
+        (words > 0 || hasVoice) &&
+        hasVitalsOrMood &&
+        (hasPhoto || words >= 100)
+      ) {
+        level = 3;
+      } else if (words >= 100) {
+        level = 3;
+      } else if (hasDiaryOrMedia) {
+        level = 2;
+      } else if (hasVitalsOrMood) {
+        level = 1;
+      }
+
+      const count =
+        level * 2 +
+        (words > 0 ? Math.min(4, Math.ceil(words / 50)) : 0) +
+        (hasVoice ? 1 : 0) +
+        (hasPhoto ? 1 : 0);
+
+      return {
+        date: dateKey,
+        count: Math.max(level, count),
+        level,
+        day_score: e.dayScore ?? null,
+        words,
+        has_voice: hasVoice,
+        has_photo: hasPhoto,
+      };
+    });
+
     return NextResponse.json({
       entry: todayEntryRow
         ? {
@@ -266,6 +360,8 @@ export async function GET(request: Request) {
       next_milestone: nextMilestone,
       usage_series_30d: usageSeries30d,
       last_7d_summary: last7dSummary,
+      overall_stats: overallStats,
+      contributions,
       lifetime_stats: {
         total_pages: nonEmptyEntries.length,
         total_words: totalWords,

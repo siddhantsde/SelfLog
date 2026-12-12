@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
-import { SolarLinear } from "@/components/icons/SolarIcons";
+import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
@@ -49,6 +49,8 @@ import {
   PhotoMemoryItem,
 } from "@/components/journal/DailyMediaRow";
 import { UnifiedDailyCheckInCard } from "@/components/journal/UnifiedDailyCheckInCard";
+import { QuickJournalView } from "@/components/journal/QuickJournalView";
+import { DeepJournalView } from "@/components/journal/DeepJournalView";
 import { parseJournalModules } from "@/lib/journal-modules";
 import {
   AchievementToast,
@@ -148,6 +150,7 @@ export default function JournalPage() {
   const [selectedDate, setSelectedDate] = useState("2026-12-05");
   const [isDateInitialized, setIsDateInitialized] = useState(false);
   const [isCustomizing, setIsCustomizing] = useState(false);
+  const [journalMode, setJournalMode] = useState<"quick" | "deep">("quick");
   const [recordPromptActive, setRecordPromptActive] = useState(false);
   const [inspirationPrompt, setInspirationPrompt] = useState<string | null>(
     null
@@ -220,6 +223,9 @@ export default function JournalPage() {
     }
     if (params.get("record") === "1") {
       setRecordPromptActive(true);
+      setJournalMode("deep");
+    } else if (params.get("mode") === "deep") {
+      setJournalMode("deep");
     }
     const paramPrompt = params.get("prompt");
     if (paramPrompt && paramPrompt.trim()) {
@@ -257,6 +263,7 @@ export default function JournalPage() {
       win: ds?.win ?? "",
       memories_today: ds?.memories_today ?? "",
       font_style: ds?.font_style ?? getSavedDiaryFont(),
+      prompt_answers: Array.isArray(ds?.prompt_answers) ? ds.prompt_answers : [],
     });
     setMood(e?.mood ?? null);
     setDayScore(e?.day_score ?? null);
@@ -878,6 +885,50 @@ export default function JournalPage() {
           </div>
 
           {weekStrip}
+
+          {/* Centered 2-Mode Toggle: Quick (default) | Deep */}
+          <div className="mt-4 flex justify-center">
+            <div
+              role="tablist"
+              aria-label="Journal mode"
+              className="relative grid grid-cols-2 max-w-[340px] w-full mx-auto rounded-full p-1 bg-[#EAE6DC] dark:bg-[#232721] border-[1.5px] border-[#232721] dark:border-[#333931]"
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-marigold zine-border zine-shadow-sm transition-transform duration-200 ease-out ${
+                  journalMode === "deep" ? "translate-x-full" : "translate-x-0"
+                }`}
+              />
+              <button
+                type="button"
+                role="tab"
+                aria-selected={journalMode === "quick"}
+                onClick={() => setJournalMode("quick")}
+                className={`relative z-10 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[13px] font-bold transition-colors ${
+                  journalMode === "quick"
+                    ? "text-on-marigold"
+                    : "text-muted-ink hover:text-ink"
+                }`}
+              >
+                <SolarDuotone.Sun className="w-4 h-4" />
+                <span>Quick</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={journalMode === "deep"}
+                onClick={() => setJournalMode("deep")}
+                className={`relative z-10 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[13px] font-bold transition-colors ${
+                  journalMode === "deep"
+                    ? "text-on-marigold"
+                    : "text-muted-ink hover:text-ink"
+                }`}
+              >
+                <SolarDuotone.Book className="w-4 h-4" />
+                <span>Deep</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -975,124 +1026,70 @@ export default function JournalPage() {
           <div className="h-28 rounded-[14px] zine-border bg-card-surface" />
           <div className="h-64 rounded-[14px] zine-border bg-card-surface" />
         </div>
+      ) : journalMode === "quick" ? (
+        <QuickJournalView
+          displayDate={displayDate}
+          mood={mood}
+          emotions={emotions}
+          dayScore={dayScore}
+          energyLevel={energyLevel}
+          sleepHours={sleepHours}
+          selfieUrl={selfieUrl}
+          isUploadingSelfie={isUploadingSelfie}
+          onChangeMood={(next) => {
+            setMood(next);
+            persistJournal({ mood: next });
+          }}
+          onToggleEmotion={(emotionId) => {
+            const next = emotions.includes(emotionId)
+              ? emotions.filter((id) => id !== emotionId)
+              : [...emotions, emotionId];
+            setEmotions(next);
+            persistJournal({ emotions: next });
+          }}
+          onChangeDayScore={(next) => {
+            setDayScore(next);
+            persistJournal({ day_score: next });
+          }}
+          onChangeEnergy={(next) => {
+            setEnergyLevel(next);
+            persistJournal({ energy_level: next });
+          }}
+          onCommitSleep={(next) => {
+            setSleepHours(next);
+            persistJournal({ sleep_hours: next });
+          }}
+          onUploadSelfie={handleUploadSelfieFile}
+          onDeleteSelfie={handleDeleteSelfie}
+        />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[58fr_42fr] lg:grid-rows-[auto_1fr] gap-5 md:gap-7 items-start">
-          {/* LEFT COLUMN (58% — Eye-Catching Voice Card ABOVE Living Physical Spiral Diary) */}
-          {(hasModule("voice") || hasModule("story")) && (
-            <div className="lg:col-start-1 flex flex-col gap-5">
-              {hasModule("voice") && (
-                <VoiceDayHeroCard
-                  audioUrl={audioUrl}
-                  audioDurationSec={audioDurationSec}
-                  isUploadingAudio={isUploadingAudio}
-                  recordPromptActive={recordPromptActive}
-                  onVoiceCaptured={handleVoiceDayCaptured}
-                  onVoiceError={showError}
-                  onDeleteAudio={handleDeleteAudio}
-                />
-              )}
-
-              {hasModule("story") && (
-                <div className={ringIfHighlighted("story")}>
-                  <PhysicalDiaryBook
-                    selectedDate={selectedDate}
-                    displayDate={displayDate}
-                    chapterTitle={chapterTitle}
-                    rawContent={rawContent}
-                    cleanedContent={cleanedContent}
-                    contentViewMode={contentViewMode}
-                    diarySections={diarySections}
-                    saveState={saveState}
-                    isCleaningUp={isCleaningUp}
-                    inspirationPrompt={inspirationPrompt}
-                    onDismissPrompt={() => setInspirationPrompt(null)}
-                    onChangeChapterTitle={(val) => {
-                      setChapterTitle(val);
-                      scheduleAutoSave({ chapter_title: val });
-                    }}
-                    onChangeRawContent={(val) => {
-                      setRawContent(val);
-                      scheduleAutoSave({ raw_content: val });
-                    }}
-                    onChangeCleanedContent={(val) => {
-                      setCleanedContent(val);
-                      scheduleAutoSave({ cleaned_content: val });
-                    }}
-                    onChangeContentViewMode={setContentViewMode}
-                    onChangeDiarySections={(next) => {
-                      setDiarySections(next);
-                      scheduleAutoSave({ diary_sections: next });
-                    }}
-                    onCleanUp={handleCleanUp}
-                  />
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* RIGHT COLUMN (42% — Unified Check-In STRICTLY ABOVE Selfie + Photos) */}
-          <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2 flex flex-col gap-5">
-            <UnifiedDailyCheckInCard
-              showMood={hasModule("mood")}
-              showDayScore={hasModule("day_score")}
-              showSleep={hasModule("sleep")}
-              showScreenTime={hasModule("screen_time")}
-              showEnergy={hasModule("energy")}
-              showEmotions={hasModule("emotions")}
-              mood={mood}
-              dayScore={dayScore}
-              sleepHours={sleepHours}
-              screenTimeMin={screenTimeMin}
-              energyLevel={energyLevel}
-              emotions={emotions}
-              highlightedFields={highlightedFields}
-              onChangeMood={(next) => {
-                setMood(next);
-                persistJournal({ mood: next });
-              }}
-              onChangeDayScore={(next) => {
-                setDayScore(next);
-                persistJournal({ day_score: next });
-              }}
-              onCommitSleep={(next) => {
-                setSleepHours(next);
-                persistJournal({ sleep_hours: next });
-              }}
-              onCommitScreenTime={(next) => {
-                setScreenTimeMin(next);
-                persistJournal({ screen_time_min: next });
-              }}
-              onChangeEnergy={(next) => {
-                setEnergyLevel(next);
-                persistJournal({ energy_level: next });
-              }}
-              onToggleEmotion={(emotionId) => {
-                const next = emotions.includes(emotionId)
-                  ? emotions.filter((id) => id !== emotionId)
-                  : [...emotions, emotionId];
-                setEmotions(next);
-                persistJournal({ emotions: next });
-              }}
-            />
-
-            {(hasModule("selfie") || hasModule("photos")) && (
-              <DailyMediaRow
-                showSelfie={hasModule("selfie")}
-                showPhotos={hasModule("photos")}
-                displayDate={displayDate}
-                selfieUrl={selfieUrl}
-                photos={photos}
-                isUploadingSelfie={isUploadingSelfie}
-                isUploadingPhoto={isUploadingPhoto}
-                onUploadSelfie={handleUploadSelfieFile}
-                onDeleteSelfie={handleDeleteSelfie}
-                onUploadPhotos={handleUploadPhotosFiles}
-                onDeletePhoto={handleDeletePhoto}
-                onUpdatePhotoCaption={handleUpdatePhotoCaption}
-              />
-            )}
-          </div>
-        </div>
+        <DeepJournalView
+          selectedDate={selectedDate}
+          displayDate={displayDate}
+          rawContent={rawContent}
+          diarySections={diarySections}
+          saveState={saveState}
+          photos={photos}
+          isUploadingPhoto={isUploadingPhoto}
+          onChangeRawContent={(val) => {
+            setRawContent(val);
+            scheduleAutoSave({ raw_content: val });
+          }}
+          onChangeDiarySections={(next) => {
+            setDiarySections(next);
+            scheduleAutoSave({ diary_sections: next });
+          }}
+          onFlushSave={() => {
+            if (debounceRef.current) {
+              clearTimeout(debounceRef.current);
+              debounceRef.current = null;
+            }
+            persistJournal();
+          }}
+          onUploadPhotos={handleUploadPhotosFiles}
+          onDeletePhoto={handleDeletePhoto}
+          onUpdatePhotoCaption={handleUpdatePhotoCaption}
+        />
       )}
     </AppShell>
   );

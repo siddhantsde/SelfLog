@@ -9,11 +9,18 @@ import Placeholder from "@tiptap/extension-placeholder";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
+export interface DiaryPromptAnswer {
+  id: string;
+  prompt: string;
+  answer: string;
+}
+
 export interface DiarySectionsData {
   grateful: string[];
   win: string;
   memories_today: string;
   font_style?: "handwriting" | "book" | "clean";
+  prompt_answers?: DiaryPromptAnswer[];
 }
 
 interface PhysicalDiaryBookProps {
