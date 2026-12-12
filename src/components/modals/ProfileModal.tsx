@@ -7,17 +7,12 @@ import { signOut, useSession } from "@/lib/auth-client";
 import { compressImageToWebp } from "@/lib/image-compress";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
-import {
-  MASCOT_OPTIONS,
-  MascotAvatar,
-} from "@/components/profile/MascotAvatars";
 
 interface ProfileData {
   name: string;
   email: string;
   auth_provider: "google" | "email";
   avatar_url: string | null;
-  avatar_mascot: string | null;
   avatar_color: string;
   birthday: string | null;
   snapshot: {
@@ -37,7 +32,7 @@ const AVATAR_SWATCHES = [
   "#525954",
 ];
 
-type AvatarTab = "mascots" | "photo" | "color";
+type AvatarTab = "photo" | "color";
 
 export function ProfileModal({
   isOpen,
@@ -46,9 +41,8 @@ export function ProfileModal({
   isOpen: boolean;
   onClose: () => void;
 }) {
-  const { refreshCloudSettings, resolvedTheme } = useAppContext();
+  const { refreshCloudSettings } = useAppContext();
   const { data: session, refetch } = useSession();
-  const isNight = resolvedTheme === "night";
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [loading, setLoading] = useState(true);
@@ -61,10 +55,9 @@ export function ProfileModal({
   const [email, setEmail] = useState("");
   const [authProvider, setAuthProvider] = useState<"google" | "email">("email");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [avatarMascot, setAvatarMascot] = useState<string | null>(null);
   const [avatarColor, setAvatarColor] = useState("#2D533E");
   const [birthday, setBirthday] = useState("");
-  const [avatarTab, setAvatarTab] = useState<AvatarTab>("mascots");
+  const [avatarTab, setAvatarTab] = useState<AvatarTab>("photo");
 
   const [snapshot, setSnapshot] = useState({
     member_since: "—",
@@ -101,17 +94,10 @@ export function ProfileModal({
         setEmail(data.email || "");
         setAuthProvider(data.auth_provider || "email");
         setAvatarUrl(data.avatar_url || null);
-        setAvatarMascot(data.avatar_mascot || null);
         setAvatarColor(data.avatar_color || "#2D533E");
         setBirthday(data.birthday || "");
         setSnapshot(data.snapshot);
-        if (data.avatar_url) {
-          setAvatarTab("photo");
-        } else if (!data.avatar_mascot && data.avatar_color) {
-          setAvatarTab("mascots");
-        } else {
-          setAvatarTab("mascots");
-        }
+        setAvatarTab(data.avatar_url ? "photo" : "color");
       })
       .catch(() => {
         if (active) setErrorMsg("Could not load your profile.");
@@ -165,37 +151,14 @@ export function ProfileModal({
     }
   };
 
-  const handleSelectMascot = async (mascotId: string) => {
-    const prevMascot = avatarMascot;
-    const prevUrl = avatarUrl;
-    setAvatarMascot(mascotId);
-    setAvatarUrl(null);
-    setErrorMsg(null);
-    try {
-      const res = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ avatar_mascot: mascotId }),
-      });
-      if (!res.ok) throw new Error("Failed to save mascot");
-      await refreshCloudSettings();
-      triggerSavedFeedback();
-    } catch {
-      setAvatarMascot(prevMascot);
-      setAvatarUrl(prevUrl);
-      setErrorMsg("Could not update mascot.");
-    }
-  };
-
   const handleSelectColor = async (color: string) => {
     setAvatarColor(color);
-    setAvatarMascot(null);
     setErrorMsg(null);
     try {
       const res = await fetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ avatar_color: color, avatar_mascot: null }),
+        body: JSON.stringify({ avatar_color: color }),
       });
       if (!res.ok) throw new Error("Failed to update color");
       await refreshCloudSettings();
@@ -227,7 +190,6 @@ export function ProfileModal({
         throw new Error(json.error || "Upload failed");
       }
       setAvatarUrl(json.avatar_url);
-      setAvatarMascot(null);
       await refreshCloudSettings();
       triggerSavedFeedback();
     } catch (err) {
@@ -263,8 +225,6 @@ export function ProfileModal({
   const initial = (name || session?.user?.name || "S").charAt(0).toUpperCase();
   const avatarPreviewKey = avatarUrl
     ? `url:${avatarUrl}`
-    : avatarMascot
-    ? `mascot:${avatarMascot}`
     : `color:${avatarColor}:${initial}`;
 
   return (
@@ -345,10 +305,6 @@ export function ProfileModal({
                     style={{
                       backgroundColor: avatarUrl
                         ? "transparent"
-                        : avatarMascot
-                        ? isNight
-                          ? "#262320"
-                          : "#F7F3EA"
                         : avatarColor,
                     }}
                   >
@@ -367,8 +323,6 @@ export function ProfileModal({
                             alt={name || "Avatar"}
                             className="w-full h-full object-cover"
                           />
-                        ) : avatarMascot ? (
-                          <MascotAvatar mascotId={avatarMascot} size={58} />
                         ) : (
                           <span className="text-2xl font-bold text-white">
                             {initial}
@@ -378,11 +332,10 @@ export function ProfileModal({
                     </AnimatePresence>
                   </div>
 
-                  {/* Animated Segmented 3-Tab Picker */}
+                  {/* Animated Segmented 2-Tab Picker */}
                   <div className="inline-flex items-center p-1 rounded-full zine-border bg-paper-bg">
                     {(
                       [
-                        { id: "mascots", label: "Mascots (15)" },
                         { id: "photo", label: "Upload Photo" },
                         { id: "color", label: "Initial Color" },
                       ] as const
@@ -413,42 +366,8 @@ export function ProfileModal({
                   </div>
 
                   {/* Fixed-Height Picker Container (Zero Size Jump Between Tabs) */}
-                  <div className="w-full h-[168px] rounded-[14px] zine-border bg-paper-bg/75 p-2.5 flex items-center justify-center overflow-hidden">
+                  <div className="w-full h-[120px] rounded-[14px] zine-border bg-paper-bg/75 p-2.5 flex items-center justify-center overflow-hidden">
                     <AnimatePresence mode="wait" initial={false}>
-                      {avatarTab === "mascots" && (
-                        <motion.div
-                          key="tab-mascots"
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.18, ease: SILKY_EASE }}
-                          className="w-full grid grid-cols-5 gap-1.5"
-                        >
-                          {MASCOT_OPTIONS.map((m) => {
-                            const selected =
-                              avatarMascot === m.id && !avatarUrl;
-                            const Comp = m.Component;
-                            return (
-                              <motion.button
-                                key={m.id}
-                                whileHover={{ y: -2, scale: 1.04 }}
-                                whileTap={{ scale: 0.93 }}
-                                type="button"
-                                onClick={() => handleSelectMascot(m.id)}
-                                title={m.label}
-                                className={`h-[46px] flex items-center justify-center rounded-[10px] border transition-colors ${
-                                  selected
-                                    ? "bg-marigold/35 border-[#232721] dark:border-[#EBE2D0] zine-shadow-sm"
-                                    : "bg-card-surface/80 border-paper-grid hover:bg-card-surface"
-                                }`}
-                              >
-                                <Comp size={36} />
-                              </motion.button>
-                            );
-                          })}
-                        </motion.div>
-                      )}
-
                       {avatarTab === "photo" && (
                         <motion.div
                           key="tab-photo"
@@ -512,9 +431,7 @@ export function ProfileModal({
                           <div className="flex items-center gap-3">
                             {AVATAR_SWATCHES.map((swatch) => {
                               const selected =
-                                !avatarUrl &&
-                                !avatarMascot &&
-                                avatarColor === swatch;
+                                !avatarUrl && avatarColor === swatch;
                               return (
                                 <motion.button
                                   key={swatch}

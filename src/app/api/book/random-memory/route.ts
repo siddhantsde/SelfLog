@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { habitLogs, habits, journalEntries } from "@/db/schema";
+import { journalEntries } from "@/db/schema";
 import { requireUserSession } from "@/lib/server-session";
 import {
   addDaysToDateKey,
@@ -55,19 +55,11 @@ export async function GET(request: Request) {
       : getLocalTodayKey();
 
     const db = await getDb();
-    const [allRows, userHabits] = await Promise.all([
-      db
-        .select()
-        .from(journalEntries)
-        .where(eq(journalEntries.userId, session.user.id))
-        .orderBy(desc(journalEntries.entryDate)),
-      db
-        .select()
-        .from(habits)
-        .where(
-          and(eq(habits.userId, session.user.id), eq(habits.isArchived, 0))
-        ),
-    ]);
+    const allRows = await db
+      .select()
+      .from(journalEntries)
+      .where(eq(journalEntries.userId, session.user.id))
+      .orderBy(desc(journalEntries.entryDate));
 
     const nonEmpty = allRows.filter(
       (r) => r.entryDate !== todayKey && isNonEmptyEntryRow(r)
@@ -105,26 +97,12 @@ export async function GET(request: Request) {
       badge = getRelativeBadge(chosenRow.entryDate, todayKey);
     }
 
-    const logs = await db
-      .select()
-      .from(habitLogs)
-      .where(
-        and(
-          eq(habitLogs.userId, session.user.id),
-          eq(habitLogs.logDate, chosenRow.entryDate),
-          eq(habitLogs.isCompleted, 1)
-        )
-      );
-
-    const completedIds = new Set(logs.map((l) => l.habitId));
-    const habitMap = new Map(userHabits.map((h) => [h.id, h]));
-
     const entry = serializeBookEntry({
       dateKey: chosenRow.entryDate,
       row: chosenRow,
-      userHabits,
-      habitMap,
-      completedIds,
+      userHabits: [],
+      habitMap: new Map(),
+      completedIds: new Set(),
     });
 
     return NextResponse.json({

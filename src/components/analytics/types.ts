@@ -21,7 +21,7 @@ export interface LifeProofData {
   voice_minutes: number;
   days_captured: number;
   photos_preserved: number;
-  habits_crushed: number;
+  best_streak: number;
 }
 
 export interface BestDayFormulaData {
@@ -30,7 +30,6 @@ export interface BestDayFormulaData {
   best_avg_score: number;
   best_sleep_hours: number | null;
   best_screen_hours: number | null;
-  top_habit_name: string | null;
   rough_avg_sleep: number | null;
   rough_avg_screen: number | null;
 }
@@ -60,11 +59,10 @@ export interface HallOfFameData {
     chapter_title: string | null;
     preview_photo_url: string | null;
   } | null;
-  unstoppable_habit: {
-    name: string;
-    emoji: string;
-    completion_rate: number;
-    best_streak: number;
+  longest_page: {
+    date: string;
+    word_count: number;
+    chapter_title: string | null;
   } | null;
   biggest_plot_twist: {
     from_date: string;
@@ -73,10 +71,9 @@ export interface HallOfFameData {
     to_score: number;
     jump: number;
   } | null;
-  dreams_lived: {
-    completed_count: number;
-    total_count: number;
-    latest_title: string | null;
+  best_streak_record: {
+    best_streak: number;
+    total_days: number;
   };
 }
 
@@ -87,8 +84,6 @@ export interface DailySeriesPoint {
   chapter_title: string | null;
   sleep_hours: number | null;
   screen_time_min: number | null;
-  habits_done: number;
-  habits_total: number;
   word_count: number;
 }
 
@@ -98,16 +93,6 @@ export interface HeatmapPixel {
   mood: CanonicalMood | null;
   has_entry: boolean;
   is_freeze: boolean;
-}
-
-export interface HabitStatItem {
-  id: string;
-  name: string;
-  emoji: string;
-  color_tint: string;
-  completion_rate_percent: number;
-  current_streak: number;
-  best_streak: number;
 }
 
 export interface AchievementBadgeItem {
@@ -135,7 +120,6 @@ export interface AnalyticsDashboardPayload {
   hall_of_fame: HallOfFameData;
   daily_series: DailySeriesPoint[];
   heatmap_90d: HeatmapPixel[];
-  habit_stats: HabitStatItem[];
   achievements: AchievementBadgeItem[];
   closest_next: AchievementBadgeItem[];
   latest_letter: WeeklyLetterItem | null;

@@ -189,7 +189,6 @@ export default function AnalyticsPage() {
   );
   const hasSleep = enabledSet.has("sleep");
   const hasScreen = enabledSet.has("screen_time");
-  const hasHabits = enabledSet.has("habits");
 
   const unlockedCount = useMemo(
     () => (dashboard?.achievements ?? []).filter((a) => a.unlocked).length,
@@ -345,7 +344,6 @@ export default function AnalyticsPage() {
                   <SmartSwitchableChart
                     dailySeries={dashboard.daily_series}
                     showSleepScreen={hasSleep || hasScreen}
-                    showHabits={hasHabits}
                     isDark={isDark}
                   />
                   <LifePixelsHeatmap pixels={dashboard.heatmap_90d} />

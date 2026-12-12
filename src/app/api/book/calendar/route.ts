@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 import { getDb } from "@/db";
-import { habitLogs, habits, journalEntries } from "@/db/schema";
+import { journalEntries } from "@/db/schema";
 import { requireUserSession } from "@/lib/server-session";
 import { getLocalMonthKey, isValidMonthKey } from "@/lib/date-utils";
 import { isNonEmptyEntryRow } from "@/lib/achievements";
@@ -25,68 +25,35 @@ export async function GET(request: Request) {
 
     const db = await getDb();
 
-    const [monthRows, allUserRows, userHabits, monthHabitLogs] =
-      await Promise.all([
-        db
-          .select()
-          .from(journalEntries)
-          .where(
-            and(
-              eq(journalEntries.userId, session.user.id),
-              gte(journalEntries.entryDate, monthStart),
-              lte(journalEntries.entryDate, monthEnd)
-            )
+    const [monthRows, allUserRows] = await Promise.all([
+      db
+        .select()
+        .from(journalEntries)
+        .where(
+          and(
+            eq(journalEntries.userId, session.user.id),
+            gte(journalEntries.entryDate, monthStart),
+            lte(journalEntries.entryDate, monthEnd)
           )
-          .orderBy(asc(journalEntries.entryDate)),
-        db
-          .select()
-          .from(journalEntries)
-          .where(eq(journalEntries.userId, session.user.id)),
-        db
-          .select()
-          .from(habits)
-          .where(
-            and(eq(habits.userId, session.user.id), eq(habits.isArchived, 0))
-          ),
-        db
-          .select()
-          .from(habitLogs)
-          .where(
-            and(
-              eq(habitLogs.userId, session.user.id),
-              gte(habitLogs.logDate, monthStart),
-              lte(habitLogs.logDate, monthEnd),
-              eq(habitLogs.isCompleted, 1)
-            )
-          ),
-      ]);
+        )
+        .orderBy(asc(journalEntries.entryDate)),
+      db
+        .select()
+        .from(journalEntries)
+        .where(eq(journalEntries.userId, session.user.id)),
+    ]);
 
     const totalPagesWritten = allUserRows.filter(isNonEmptyEntryRow).length;
 
-    const habitMap = new Map(userHabits.map((h) => [h.id, h]));
-    const completedHabitIdsByDate = new Map<string, Set<string>>();
-    for (const log of monthHabitLogs) {
-      if (!completedHabitIdsByDate.has(log.logDate)) {
-        completedHabitIdsByDate.set(log.logDate, new Set());
-      }
-      completedHabitIdsByDate.get(log.logDate)!.add(log.habitId);
-    }
-
-    const entryByDate = new Map(monthRows.map((r) => [r.entryDate, r]));
-    const allDates = new Set<string>([
-      ...monthRows.filter(isNonEmptyEntryRow).map((r) => r.entryDate),
-      ...completedHabitIdsByDate.keys(),
-    ]);
-
-    const entries = Array.from(allDates)
-      .sort()
-      .map((dateKey) =>
+    const entries = monthRows
+      .filter(isNonEmptyEntryRow)
+      .map((row) =>
         serializeBookEntry({
-          dateKey,
-          row: entryByDate.get(dateKey),
-          userHabits,
-          habitMap,
-          completedIds: completedHabitIdsByDate.get(dateKey) ?? new Set(),
+          dateKey: row.entryDate,
+          row,
+          userHabits: [],
+          habitMap: new Map(),
+          completedIds: new Set(),
         })
       );
 

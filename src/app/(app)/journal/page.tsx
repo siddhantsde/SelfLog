@@ -50,21 +50,11 @@ import {
 } from "@/components/journal/DailyMediaRow";
 import { UnifiedDailyCheckInCard } from "@/components/journal/UnifiedDailyCheckInCard";
 import { parseJournalModules } from "@/lib/journal-modules";
-import { HabitIcon } from "@/lib/habit-icons";
-import { AddHabitModal } from "@/components/habits/AddHabitModal";
 import {
   AchievementToast,
   UnlockedBadgeBanner,
 } from "@/components/ui/AchievementToast";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
-
-interface JournalHabitItem {
-  id: string;
-  name: string;
-  emoji: string;
-  color_tint: string;
-  is_completed: number;
-}
 
 interface JournalEntryPayload {
   id?: string;
@@ -91,7 +81,6 @@ interface JournalEntryPayload {
 interface JournalDayResponse {
   date: string;
   entry: JournalEntryPayload | null;
-  habits: JournalHabitItem[];
   savedDates: string[];
   globalSilentPaper: boolean;
 }
@@ -103,7 +92,6 @@ const FIELD_LABELS: Record<string, string> = {
   screen_time: "Screen Time",
   energy: "Energy Level",
   emotions: "Emotions",
-  habits: "Habits",
   story: "Story",
   grateful: "Grateful For",
   win: "Today's Win",
@@ -172,7 +160,6 @@ export default function JournalPage() {
 
   // Active Day State
   const [savedDates, setSavedDates] = useState<string[]>([]);
-  const [habitsList, setHabitsList] = useState<JournalHabitItem[]>([]);
   const [chapterTitle, setChapterTitle] = useState("");
   const [rawContent, setRawContent] = useState("");
   const [cleanedContent, setCleanedContent] = useState<string | null>(null);
@@ -206,7 +193,6 @@ export default function JournalPage() {
   const [isUploadingSelfie, setIsUploadingSelfie] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isCleaningUp, setIsCleaningUp] = useState(false);
-  const [isAddHabitOpen, setIsAddHabitOpen] = useState(false);
   const [weekDirection, setWeekDirection] = useState<1 | -1>(1);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -283,7 +269,6 @@ export default function JournalPage() {
     setAudioUrl(e?.audio_url ?? null);
     setAudioDurationSec(e?.audio_duration_sec ?? null);
     setGlobalSilentPaper(Boolean(data.globalSilentPaper));
-    setHabitsList(data.habits ?? []);
     setSavedDates(data.savedDates ?? []);
     setSaveState("idle");
     setTimeout(() => {
@@ -475,33 +460,6 @@ export default function JournalPage() {
     }
     setAutoFillBanner(null);
     setSelectedDate(dateKey);
-  };
-
-  const handleToggleHabit = async (habitId: string) => {
-    const prev = habitsList;
-    setHabitsList((list) =>
-      list.map((h) =>
-        h.id === habitId
-          ? { ...h, is_completed: h.is_completed === 1 ? 0 : 1 }
-          : h
-      )
-    );
-    try {
-      const res = await fetch("/api/habits/toggle", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ habit_id: habitId, log_date: selectedDate }),
-      });
-      const json = (await res.json()) as {
-        newly_unlocked_badges?: UnlockedBadgeBanner[];
-      };
-      if (!res.ok) throw new Error("Failed");
-      showBadges(json.newly_unlocked_badges);
-      fetchDayPayload(selectedDate);
-    } catch {
-      setHabitsList(prev);
-      showError("Could not toggle habit.");
-    }
   };
 
   // Hero "Speak Once, Fill Everything" handler
@@ -862,8 +820,6 @@ export default function JournalPage() {
     </div>
   );
 
-  const habitsDoneCount = habitsList.filter((h) => h.is_completed === 1).length;
-
   return (
     <AppShell activeTab="journal" title="JOURNAL" bandVariant="journal">
       {/* Mobile Top Bar (< md) */}
@@ -1136,130 +1092,8 @@ export default function JournalPage() {
               />
             )}
           </div>
-
-          {/* LEFT/BOTTOM: Optimized Today's Habits Card (smoothly shifts below Diary on PC, below Photos on Mobile) */}
-          {hasModule("habits") && (
-            <motion.article
-              layout="position"
-              transition={{ duration: 0.24, ease: SILKY_EASE }}
-              className={`lg:col-start-1 w-full rounded-[14px] bg-card-surface zine-border zine-shadow overflow-hidden grid grid-cols-[64px_1fr] ${ringIfHighlighted(
-                "habits"
-              )}`}
-            >
-              <div className="bg-rail-mint border-r-[1.5px] border-outline flex flex-col items-center justify-center gap-1 py-3 px-2">
-                <div className="w-8 h-8 rounded-full bg-card-surface zine-border flex items-center justify-center">
-                  <SolarLinear.Check className="w-[18px] h-[18px] text-ink" />
-                </div>
-                <span className="text-[12px] font-bold text-ink tabular-nums">
-                  {habitsDoneCount} / {habitsList.length}
-                </span>
-              </div>
-
-              <div className="p-3.5 sm:p-4 flex flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
-                    Today&apos;s Habits
-                  </span>
-                  <motion.button
-                    whileTap={{ scale: 0.94 }}
-                    type="button"
-                    onClick={() => setIsAddHabitOpen(true)}
-                    className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-0.5 text-[11px] font-bold hover:bg-rail-mint transition-colors"
-                  >
-                    <SolarLinear.Plus className="w-3.5 h-3.5" />
-                    Add
-                  </motion.button>
-                </div>
-
-                {habitsList.length > 0 && (
-                  <div className="w-full h-1.5 rounded-full bg-paper-bg border border-[#232721]/20 overflow-hidden">
-                    <motion.div
-                      animate={{
-                        width: `${Math.round(
-                          (habitsDoneCount / habitsList.length) * 100
-                        )}%`,
-                      }}
-                      transition={{ duration: 0.25, ease: SILKY_EASE }}
-                      className="h-full bg-sage rounded-full"
-                    />
-                  </div>
-                )}
-
-                {habitsList.length === 0 ? (
-                  <p className="text-[12px] text-muted-ink">
-                    No habits yet — add one to track your daily routine
-                  </p>
-                ) : (
-                  <div className="flex flex-col gap-1.5">
-                    {habitsList.map((h) => {
-                      const done = h.is_completed === 1;
-                      return (
-                        <motion.button
-                          whileHover={{ x: 2 }}
-                          whileTap={{ scale: 0.985 }}
-                          key={h.id}
-                          type="button"
-                          onClick={() => handleToggleHabit(h.id)}
-                          className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded-[10px] text-left transition-colors ${
-                            done
-                              ? "bg-rail-mint/55"
-                              : "hover:bg-paper-bg/80"
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5 min-w-0">
-                            <span
-                              style={{
-                                backgroundColor: h.color_tint || "#E6EFE4",
-                              }}
-                              className="w-7 h-7 rounded-[8px] border border-[#232721]/25 flex items-center justify-center shrink-0"
-                            >
-                              <HabitIcon
-                                value={h.emoji}
-                                className="w-3.5 h-3.5"
-                              />
-                            </span>
-                            <span
-                              className={`text-[13px] truncate transition-all ${
-                                done
-                                  ? "font-semibold text-ink line-through decoration-ink/40"
-                                  : "font-medium text-ink"
-                              }`}
-                            >
-                              {h.name}
-                            </span>
-                          </span>
-                          <motion.span
-                            animate={
-                              done ? { scale: [1, 1.2, 1] } : { scale: 1 }
-                            }
-                            transition={{ duration: 0.18, ease: SILKY_EASE }}
-                            className={`w-5 h-5 rounded-[6px] zine-border flex items-center justify-center shrink-0 transition-colors ${
-                              done
-                                ? "bg-sage text-on-sage"
-                                : "bg-card-surface text-transparent"
-                            }`}
-                          >
-                            <SolarLinear.Check className="w-3 h-3" />
-                          </motion.span>
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </motion.article>
-          )}
         </div>
       )}
-
-      <AddHabitModal
-        isOpen={isAddHabitOpen}
-        onClose={() => setIsAddHabitOpen(false)}
-        onCreated={async () => {
-          const fresh = await fetchDayPayload(selectedDate);
-          if (fresh) applyPayloadToState(fresh);
-        }}
-      />
     </AppShell>
   );
 }

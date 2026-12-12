@@ -28,17 +28,15 @@ import {
 } from "@/components/book/PhotoCalendarGrid";
 import { BookPageReader } from "@/components/book/BookPageReader";
 import { PhysicalDiaryReaderPage } from "@/components/book/PhysicalDiaryReaderPage";
-import { BucketListTab } from "@/components/book/BucketListTab";
 import { MoodFaceSvg, normalizeBookMood } from "@/components/book/MoodFaceSvg";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
-type MemoriesTabId = "calendar" | "diary" | "selfies" | "bucket";
+type MemoriesTabId = "calendar" | "diary" | "selfies";
 
 const MEMORY_TABS: Array<{ id: MemoriesTabId; label: string }> = [
   { id: "calendar", label: "Calendar" },
   { id: "diary", label: "Diary" },
   { id: "selfies", label: "Photos" },
-  { id: "bucket", label: "Bucket List" },
 ];
 
 function getWeekMonthYearLabel(
@@ -384,8 +382,8 @@ export default function MemoriesPage() {
             Your Memories Archive
           </h2>
           <p className="text-[14px] text-muted-ink">
-            Sign in to browse your calendar, open diary pages, photos, bucket
-            list, and voice memories.
+            Sign in to browse your calendar, open diary pages, photos, and
+            voice memories.
           </p>
           <button
             type="button"
@@ -397,9 +395,9 @@ export default function MemoriesPage() {
         </section>
       ) : (
         <div className="flex flex-col gap-5">
-          {/* Clean Top Header Bar: 5-Tab Switcher + Search */}
+          {/* Clean Top Header Bar: 3-Tab Switcher + Search */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            {/* 5-Tab Segmented Switcher */}
+            {/* 3-Tab Segmented Switcher */}
             <nav
               aria-label="Memories sections"
               className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-full bg-card-surface zine-border p-1 shrink-0"
@@ -742,13 +740,6 @@ export default function MemoriesPage() {
                 </div>
               )}
             </div>
-          )}
-
-          {/* 4. BUCKET LIST TAB */}
-          {view === "bucket" && (
-            <BucketListTab
-              onOpenPhoto={(url, caption) => setLightboxPhoto({ url, caption })}
-            />
           )}
         </div>
       )}

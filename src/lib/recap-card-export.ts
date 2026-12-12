@@ -102,7 +102,7 @@ export function downloadRecapPosterPng({
   // 4-Box Proof Grid (2x2)
   const stats = [
     { label: "CURRENT STREAK", value: `${streak.current_streak} days`, bg: "#FDEBC8" },
-    { label: "HABITS CRUSHED", value: `${lifeProof.habits_crushed}`, bg: "#E7F0FA" },
+    { label: "BEST STREAK", value: `${streak.best_streak} days`, bg: "#E7F0FA" },
     { label: "PHOTO MEMORIES", value: `${lifeProof.photos_preserved}`, bg: "#FCE8EE" },
     {
       label: "BEST DAY EVER",

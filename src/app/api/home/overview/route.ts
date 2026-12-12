@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
-import { and, asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
-  habitLogs,
-  habits,
   journalEntries,
   userAchievements,
   userSettings,
@@ -12,7 +10,6 @@ import { isValidDateKey, requireUserSession } from "@/lib/server-session";
 import {
   ACHIEVEMENT_MAP,
   calculateStreaks,
-  isHabitScheduledForDate,
   isNonEmptyEntryRow,
 } from "@/lib/achievements";
 import { ALL_MODULE_KEYS } from "@/lib/journal-modules";
@@ -56,38 +53,11 @@ export async function GET(request: Request) {
 
     const db = await getDb();
 
-    const [
-      allEntries,
-      userHabits,
-      todayLogs,
-      allCompletedLogs,
-      settingsRows,
-      unlockedRows,
-    ] = await Promise.all([
+    const [allEntries, settingsRows, unlockedRows] = await Promise.all([
       db
         .select()
         .from(journalEntries)
         .where(eq(journalEntries.userId, session.user.id)),
-      db
-        .select()
-        .from(habits)
-        .where(
-          and(eq(habits.userId, session.user.id), eq(habits.isArchived, 0))
-        )
-        .orderBy(asc(habits.sortOrder), asc(habits.createdAt)),
-      db
-        .select()
-        .from(habitLogs)
-        .where(
-          and(
-            eq(habitLogs.userId, session.user.id),
-            eq(habitLogs.logDate, todayKey)
-          )
-        ),
-      db
-        .select({ logDate: habitLogs.logDate, isCompleted: habitLogs.isCompleted })
-        .from(habitLogs)
-        .where(eq(habitLogs.userId, session.user.id)),
       db
         .select()
         .from(userSettings)
@@ -105,9 +75,6 @@ export async function GET(request: Request) {
 
     const activeDates = new Set<string>();
     for (const e of nonEmptyEntries) activeDates.add(e.entryDate);
-    for (const l of allCompletedLogs) {
-      if (l.isCompleted === 1) activeDates.add(l.logDate);
-    }
 
     const freezesAvailable = settingsRows[0]?.streakFreezesAvailable ?? 1;
     const { currentStreak, bestStreak } = calculateStreaks(
@@ -115,21 +82,6 @@ export async function GET(request: Request) {
       todayKey,
       freezesAvailable
     );
-
-    const completedMap = new Set(
-      todayLogs.filter((l) => l.isCompleted === 1).map((l) => l.habitId)
-    );
-
-    const todayHabits = userHabits
-      .filter((h) => isHabitScheduledForDate(h, todayKey))
-      .map((h) => ({
-        id: h.id,
-        name: h.name,
-        emoji: h.emoji,
-        color_tint: h.colorTint,
-        frequency_type: h.frequencyType,
-        is_completed: completedMap.has(h.id) ? 1 : 0,
-      }));
 
     const unlockedBadges = unlockedRows
       .map((r) => {
@@ -191,15 +143,6 @@ export async function GET(request: Request) {
     ).length;
 
     const entryByDate = new Map(allEntries.map((e) => [e.entryDate, e]));
-    const habitsDoneByDate = new Map<string, number>();
-    for (const l of allCompletedLogs) {
-      if (l.isCompleted === 1) {
-        habitsDoneByDate.set(
-          l.logDate,
-          (habitsDoneByDate.get(l.logDate) ?? 0) + 1
-        );
-      }
-    }
 
     const usageSeries30d = Array.from({ length: 30 }, (_, idx) => {
       const dateKey = addDaysToDateKey(todayKey, idx - 29);
@@ -212,18 +155,16 @@ export async function GET(request: Request) {
       const hasPhoto = Boolean(
         e?.selfieR2Key || parsedPhotos.length > 0 || e?.photoR2Key
       );
-      const habitsDone = habitsDoneByDate.get(dateKey) ?? 0;
 
       let activityScore = 0;
-      if (hasEntry || wordCount > 0 || hasVoice || hasPhoto || habitsDone > 0) {
-        const entryPts = hasEntry ? 25 : 0;
-        const wordPts = Math.min(35, Math.round((wordCount / 80) * 35));
+      if (hasEntry || wordCount > 0 || hasVoice || hasPhoto) {
+        const entryPts = hasEntry ? 30 : 0;
+        const wordPts = Math.min(40, Math.round((wordCount / 80) * 40));
         const voicePts = hasVoice ? 15 : 0;
-        const photoPts = hasPhoto ? 10 : 0;
-        const habitPts = Math.min(15, habitsDone * 5);
+        const photoPts = hasPhoto ? 15 : 0;
         activityScore = Math.min(
           100,
-          entryPts + wordPts + voicePts + photoPts + habitPts
+          entryPts + wordPts + voicePts + photoPts
         );
       }
 
@@ -234,7 +175,6 @@ export async function GET(request: Request) {
         has_voice: hasVoice,
         audio_duration_sec: audioDurationSec,
         has_photo: hasPhoto,
-        habits_done: habitsDone,
         chapter_title: e?.chapterTitle ?? null,
         mood: e?.mood ?? null,
         activity_score: activityScore,
@@ -281,7 +221,6 @@ export async function GET(request: Request) {
             ),
           }
         : null,
-      habits: todayHabits,
       journal_modules_json:
         settingsRows[0]?.journalModulesJson ?? JSON.stringify(ALL_MODULE_KEYS),
       current_streak: currentStreak,

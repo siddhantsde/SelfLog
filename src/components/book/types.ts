@@ -67,20 +67,6 @@ export interface SelfieVaultItem {
   sleep_hours: number | null;
 }
 
-export interface BucketListItem {
-  id: string;
-  title: string;
-  category: "travel" | "goal" | "experience" | "skill" | "personal";
-  emoji: string;
-  is_completed: number;
-  completed_date: string | null;
-  note: string | null;
-  photo_url: string | null;
-  sort_order: number;
-  created_at: number;
-  updated_at: number;
-}
-
 export interface VoiceBoxItem {
   id: string;
   entry_date: string;

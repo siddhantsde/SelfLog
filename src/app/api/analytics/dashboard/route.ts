@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
-  bucketListItems,
-  habitLogs,
-  habits,
   journalEntries,
   userAchievements,
   userSettings,
@@ -15,7 +12,6 @@ import { addDaysToDateKey, parseDateKeyUTC } from "@/lib/date-utils";
 import {
   ACHIEVEMENTS,
   calculateStreaks,
-  isHabitScheduledForDate,
   isNonEmptyEntryRow,
 } from "@/lib/achievements";
 import { ALL_MODULE_KEYS, parseJournalModules } from "@/lib/journal-modules";
@@ -135,15 +131,7 @@ export async function GET(request: Request) {
 
     const db = await getDb();
 
-    const [
-      settingsRows,
-      allEntries,
-      userHabits,
-      allHabitLogs,
-      unlockedRows,
-      letters,
-      bucketItems,
-    ] = await Promise.all([
+    const [settingsRows, allEntries, unlockedRows, letters] = await Promise.all([
       db
         .select()
         .from(userSettings)
@@ -155,17 +143,6 @@ export async function GET(request: Request) {
         .where(eq(journalEntries.userId, session.user.id)),
       db
         .select()
-        .from(habits)
-        .where(
-          and(eq(habits.userId, session.user.id), eq(habits.isArchived, 0))
-        )
-        .orderBy(asc(habits.sortOrder), asc(habits.createdAt)),
-      db
-        .select()
-        .from(habitLogs)
-        .where(eq(habitLogs.userId, session.user.id)),
-      db
-        .select()
         .from(userAchievements)
         .where(eq(userAchievements.userId, session.user.id)),
       db
@@ -173,11 +150,6 @@ export async function GET(request: Request) {
         .from(weeklyLetters)
         .where(eq(weeklyLetters.userId, session.user.id))
         .orderBy(desc(weeklyLetters.weekStartDate)),
-      db
-        .select()
-        .from(bucketListItems)
-        .where(eq(bucketListItems.userId, session.user.id))
-        .orderBy(desc(bucketListItems.updatedAt)),
     ]);
 
     const nonEmptyEntries = allEntries.filter(isNonEmptyEntryRow);
@@ -185,9 +157,6 @@ export async function GET(request: Request) {
 
     const activeDates = new Set<string>();
     for (const e of nonEmptyEntries) activeDates.add(e.entryDate);
-    for (const l of allHabitLogs) {
-      if (l.isCompleted === 1) activeDates.add(l.logDate);
-    }
 
     const settings = settingsRows[0];
     const enabledModules = parseJournalModules(settings?.journalModulesJson);
@@ -225,18 +194,6 @@ export async function GET(request: Request) {
       366,
       Math.max(1, Math.round((endMs - startMs) / 86400000) + 1)
     );
-    const thirtyDaysStart = addDaysToDateKey(todayKey, -29);
-
-    const completedDatesByHabit = new Map<string, Set<string>>();
-    for (const l of allHabitLogs) {
-      if (l.isCompleted === 1) {
-        if (!completedDatesByHabit.has(l.habitId)) {
-          completedDatesByHabit.set(l.habitId, new Set());
-        }
-        completedDatesByHabit.get(l.habitId)!.add(l.logDate);
-      }
-    }
-
     const dailySeries: Array<{
       date: string;
       day_score: number | null;
@@ -244,8 +201,6 @@ export async function GET(request: Request) {
       chapter_title: string | null;
       sleep_hours: number | null;
       screen_time_min: number | null;
-      habits_done: number;
-      habits_total: number;
       word_count: number;
     }> = [];
 
@@ -253,8 +208,6 @@ export async function GET(request: Request) {
     let totalVoiceSecInRange = 0;
     let daysCapturedInRange = 0;
     let photosPreservedInRange = 0;
-    let habitsCrushedInRange = 0;
-    let habitsScheduledInRange = 0;
     let scoreSumInRange = 0;
     let scoreCountInRange = 0;
     let calmOrGratefulInRange = 0;
@@ -263,15 +216,6 @@ export async function GET(request: Request) {
     for (let i = 0; i < rangeDays; i++) {
       const dateKey = addDaysToDateKey(rangeStart, i);
       const entry = entryByDate.get(dateKey);
-      const scheduledHabits = userHabits.filter((h) =>
-        isHabitScheduledForDate(h, dateKey)
-      );
-      const doneCount = scheduledHabits.filter((h) =>
-        completedDatesByHabit.get(h.id)?.has(dateKey)
-      ).length;
-
-      habitsCrushedInRange += doneCount;
-      habitsScheduledInRange += scheduledHabits.length;
 
       const canonMood = normalizeMood(entry?.mood);
       let wc = 0;
@@ -312,8 +256,6 @@ export async function GET(request: Request) {
         chapter_title: entry?.chapterTitle ?? null,
         sleep_hours: entry?.sleepHours ?? null,
         screen_time_min: entry?.screenTimeMin ?? null,
-        habits_done: doneCount,
-        habits_total: scheduledHabits.length,
         word_count: wc,
       });
     }
@@ -321,10 +263,6 @@ export async function GET(request: Request) {
     // Dynamic Era Title & Subtitle
     const avgScoreRange =
       scoreCountInRange > 0 ? scoreSumInRange / scoreCountInRange : 0;
-    const habitRateRange =
-      habitsScheduledInRange > 0
-        ? habitsCrushedInRange / habitsScheduledInRange
-        : 0;
 
     let eraTitle = "Steady Builder";
     let eraSubtitle = "Showing up and stacking quiet, meaningful days.";
@@ -344,9 +282,9 @@ export async function GET(request: Request) {
     if (daysCapturedInRange < 3) {
       eraTitle = "Fresh Chapter";
       eraSubtitle = "Every page you log brings your patterns into focus.";
-    } else if (avgScoreRange >= 7.5 && habitRateRange >= 0.65) {
+    } else if (avgScoreRange >= 7.5 && daysCapturedInRange >= 5) {
       eraTitle = "Locked-In Era";
-      eraSubtitle = "High energy, strong habits, and days you're proud of.";
+      eraSubtitle = "Strong momentum, clear mind, and days you're proud of.";
     } else if (
       avgScoreRange >= 7 &&
       calmOrGratefulInRange >= Math.ceil(daysCapturedInRange * 0.5)
@@ -372,7 +310,7 @@ export async function GET(request: Request) {
       voice_minutes: Math.round((totalVoiceSecInRange / 60) * 10) / 10,
       days_captured: daysCapturedInRange,
       photos_preserved: photosPreservedInRange,
-      habits_crushed: habitsCrushedInRange,
+      best_streak: bestStreak,
     };
 
     // 2. Best Day Formula (full history)
@@ -398,25 +336,6 @@ export async function GET(request: Request) {
       return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
     };
 
-    // Top habit appearing on best days
-    let topHabitOnBestDays: string | null = null;
-    if (bestDays.length > 0 && userHabits.length > 0) {
-      const bestDateSet = new Set(bestDays.map((d) => d.entryDate));
-      let bestHabitCount = 0;
-      for (const h of userHabits) {
-        const doneSet = completedDatesByHabit.get(h.id);
-        if (!doneSet) continue;
-        let hits = 0;
-        for (const d of bestDateSet) {
-          if (doneSet.has(d)) hits++;
-        }
-        if (hits > bestHabitCount) {
-          bestHabitCount = hits;
-          topHabitOnBestDays = h.name;
-        }
-      }
-    }
-
     const bestAvgScore = avgField(bestDays, (e) => e.dayScore) ?? 0;
     const bestSleepHours = avgField(bestDays, (e) => e.sleepHours);
     const bestScreenMin = avgField(bestDays, (e) => e.screenTimeMin);
@@ -430,7 +349,6 @@ export async function GET(request: Request) {
       best_sleep_hours: bestSleepHours,
       best_screen_hours:
         bestScreenMin !== null ? Math.round((bestScreenMin / 60) * 10) / 10 : null,
-      top_habit_name: topHabitOnBestDays,
       rough_avg_sleep: roughAvgSleep,
       rough_avg_screen:
         roughAvgScreenMin !== null
@@ -558,51 +476,27 @@ export async function GET(request: Request) {
       };
     }
 
-    // Per-habit stats over last 30 days
-    const habitStats = userHabits.map((h) => {
-      const doneSet = completedDatesByHabit.get(h.id) ?? new Set<string>();
-      const days30: Array<{ date: string; done: boolean; scheduled: boolean }> =
-        [];
-      let scheduledCount = 0;
-      let completedCount = 0;
-
-      for (let i = 0; i < 30; i++) {
-        const d = addDaysToDateKey(thirtyDaysStart, i);
-        const scheduled = isHabitScheduledForDate(h, d);
-        const done = doneSet.has(d);
-        if (scheduled) {
-          scheduledCount++;
-          if (done) completedCount++;
-        }
-        days30.push({ date: d, done, scheduled });
+    // Longest Page Written
+    let longestPage: {
+      date: string;
+      word_count: number;
+      chapter_title: string | null;
+    } | null = null;
+    for (const e of nonEmptyEntries) {
+      const wc = countEntryWords(e);
+      if (
+        wc > 0 &&
+        (!longestPage ||
+          wc > longestPage.word_count ||
+          (wc === longestPage.word_count && e.entryDate > longestPage.date))
+      ) {
+        longestPage = {
+          date: e.entryDate,
+          word_count: wc,
+          chapter_title: e.chapterTitle ?? null,
+        };
       }
-
-      const { currentStreak: habitStreak, bestStreak: habitBest } =
-        calculateStreaks(doneSet, todayKey, 0);
-
-      return {
-        id: h.id,
-        name: h.name,
-        emoji: h.emoji,
-        color_tint: h.colorTint,
-        completion_rate_percent:
-          scheduledCount > 0
-            ? Math.round((completedCount / scheduledCount) * 100)
-            : 0,
-        current_streak: habitStreak,
-        best_streak: habitBest,
-        days_30: days30,
-      };
-    });
-
-    const unstoppableHabit =
-      habitStats.length > 0
-        ? [...habitStats].sort((a, b) => {
-            const diff = b.completion_rate_percent - a.completion_rate_percent;
-            if (diff !== 0) return diff;
-            return b.best_streak - a.best_streak;
-          })[0]
-        : null;
+    }
 
     // Biggest Plot Twist (within 1-2 days, jump >= 2)
     let biggestPlotTwist: {
@@ -640,25 +534,13 @@ export async function GET(request: Request) {
       }
     }
 
-    const completedDreams = bucketItems.filter((b) => b.isCompleted === 1);
     const hallOfFame = {
       best_day: bestDayRecord,
-      unstoppable_habit: unstoppableHabit
-        ? {
-            name: unstoppableHabit.name,
-            emoji: unstoppableHabit.emoji,
-            completion_rate: unstoppableHabit.completion_rate_percent,
-            best_streak: Math.max(
-              unstoppableHabit.current_streak,
-              unstoppableHabit.best_streak
-            ),
-          }
-        : null,
+      longest_page: longestPage,
       biggest_plot_twist: biggestPlotTwist,
-      dreams_lived: {
-        completed_count: completedDreams.length,
-        total_count: bucketItems.length,
-        latest_title: completedDreams[0]?.title ?? null,
+      best_streak_record: {
+        best_streak: bestStreak,
+        total_days: nonEmptyEntries.length,
       },
     };
 
@@ -674,10 +556,7 @@ export async function GET(request: Request) {
     for (let i = 0; i < 91; i++) {
       const dKey = addDaysToDateKey(heatmapStart, i);
       const e = entryByDate.get(dKey);
-      const hasEntry = Boolean(
-        (e && isNonEmptyEntryRow(e)) ||
-          allHabitLogs.some((l) => l.logDate === dKey && l.isCompleted === 1)
-      );
+      const hasEntry = Boolean(e && isNonEmptyEntryRow(e));
       heatmap90d.push({
         date: dKey,
         day_score: e?.dayScore ?? null,
@@ -719,6 +598,18 @@ export async function GET(request: Request) {
       return h >= 0 && h < 5;
     });
 
+    const hasFullPictureDay = nonEmptyEntries.some(
+      (e) =>
+        Boolean(e.rawContent?.trim() || e.cleanedContent?.trim()) &&
+        Boolean(e.mood || e.dayScore !== null) &&
+        Boolean(e.selfieR2Key)
+    );
+    const avgRatedAll =
+      ratedEntries.length >= 7
+        ? ratedEntries.reduce((s, e) => s + (e.dayScore ?? 0), 0) /
+          ratedEntries.length
+        : 0;
+
     const progressForKey = (key: string): number => {
       switch (key) {
         case "first_page":
@@ -735,8 +626,8 @@ export async function GET(request: Request) {
         case "voice_first":
         case "voice_5":
           return voiceCount;
-        case "habits_perfect_day":
-          return unlockedMap.has("habits_perfect_day") ? 1 : 0;
+        case "golden_week":
+          return avgRatedAll >= 8 ? Math.min(7, ratedEntries.length) : Math.min(6, ratedEntries.length);
         default:
           return 0;
       }
@@ -751,7 +642,7 @@ export async function GET(request: Request) {
       selfie_7: "silver",
       voice_first: "bronze",
       voice_5: "silver",
-      habits_perfect_day: "silver",
+      golden_week: "silver",
       pages_10: "silver",
       pages_30: "gold",
     };
@@ -858,12 +749,12 @@ export async function GET(request: Request) {
         hint: null,
       },
       {
-        key: "habits_3_created",
-        title: "Routine Builder",
-        description: "Track at least 3 daily habits",
-        target: 3,
-        current_progress: Math.min(3, userHabits.length),
-        unlocked: userHabits.length >= 3,
+        key: "full_picture",
+        title: "Full Picture",
+        description: "Log diary text, mood or rating, and a selfie in one day",
+        target: 1,
+        current_progress: hasFullPictureDay ? 1 : 0,
+        unlocked: hasFullPictureDay,
         unlocked_at: null,
         rarity: "bronze",
         is_secret: false,
@@ -959,7 +850,6 @@ export async function GET(request: Request) {
       hall_of_fame: hallOfFame,
       daily_series: dailySeries,
       heatmap_90d: heatmap90d,
-      habit_stats: habitStats,
       achievements,
       closest_next: closestNext,
       latest_letter: letters[0] ?? null,

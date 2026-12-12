@@ -1,8 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import {
-  habitLogs,
-  habits,
   journalEntries,
   schema,
   userAchievements,
@@ -36,7 +34,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     key: "streak_7",
     title: "7-Day Discipline Streak",
     emoji: "⚡",
-    description: "7 consecutive days of reflection or habits",
+    description: "7 consecutive days of reflection",
     target: 7,
   },
   {
@@ -75,11 +73,11 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     target: 5,
   },
   {
-    key: "habits_perfect_day",
-    title: "Perfect Habit Day",
-    emoji: "✅",
-    description: "Completed every scheduled habit in a day",
-    target: 1,
+    key: "golden_week",
+    title: "Golden Week",
+    emoji: "🌟",
+    description: "Average an 8.0+ Day Rating across 7 logged days",
+    target: 7,
   },
   {
     key: "pages_10",
@@ -220,18 +218,13 @@ export function calculateStreaks(
 export async function checkAndUnlockAchievements(
   db: DrizzleD1Database<typeof schema>,
   userId: string,
-  todayKey: string,
-  options?: { perfectHabitDay?: boolean }
+  todayKey: string
 ): Promise<AchievementDef[]> {
-  const [entries, completedHabitLogs, existingBadges] = await Promise.all([
+  const [entries, existingBadges] = await Promise.all([
     db
       .select()
       .from(journalEntries)
       .where(eq(journalEntries.userId, userId)),
-    db
-      .select({ logDate: habitLogs.logDate, isCompleted: habitLogs.isCompleted })
-      .from(habitLogs)
-      .where(eq(habitLogs.userId, userId)),
     db
       .select({ badgeKey: userAchievements.badgeKey })
       .from(userAchievements)
@@ -246,12 +239,18 @@ export async function checkAndUnlockAchievements(
 
   const activeDates = new Set<string>();
   for (const e of nonEmptyEntries) activeDates.add(e.entryDate);
-  for (const l of completedHabitLogs) {
-    if (l.isCompleted === 1) activeDates.add(l.logDate);
-  }
 
   const { currentStreak, bestStreak } = calculateStreaks(activeDates, todayKey, 1);
   const maxStreak = Math.max(currentStreak, bestStreak);
+
+  const ratedEntries = nonEmptyEntries.filter(
+    (e) => typeof e.dayScore === "number" && e.dayScore !== null
+  );
+  const avgRatedScore =
+    ratedEntries.length >= 7
+      ? ratedEntries.reduce((sum, e) => sum + (e.dayScore ?? 0), 0) /
+        ratedEntries.length
+      : 0;
 
   const earnedKeys: string[] = [];
   if (pagesCount >= 1) earnedKeys.push("first_page");
@@ -264,7 +263,9 @@ export async function checkAndUnlockAchievements(
   if (selfieCount >= 7) earnedKeys.push("selfie_7");
   if (voiceCount >= 1) earnedKeys.push("voice_first");
   if (voiceCount >= 5) earnedKeys.push("voice_5");
-  if (options?.perfectHabitDay) earnedKeys.push("habits_perfect_day");
+  if (ratedEntries.length >= 7 && avgRatedScore >= 8) {
+    earnedKeys.push("golden_week");
+  }
 
   const newlyUnlocked: AchievementDef[] = [];
   const now = Date.now();
@@ -288,31 +289,4 @@ export async function checkAndUnlockAchievements(
   }
 
   return newlyUnlocked;
-}
-
-export async function checkPerfectHabitDay(
-  db: DrizzleD1Database<typeof schema>,
-  userId: string,
-  dateKey: string
-): Promise<boolean> {
-  const [userHabits, logs] = await Promise.all([
-    db.select().from(habits).where(eq(habits.userId, userId)),
-    db
-      .select()
-      .from(habitLogs)
-      .where(eq(habitLogs.userId, userId)),
-  ]);
-
-  const scheduled = userHabits.filter(
-    (h) => h.isArchived === 0 && isHabitScheduledForDate(h, dateKey)
-  );
-  if (scheduled.length === 0) return false;
-
-  const completedToday = new Set(
-    logs
-      .filter((l) => l.logDate === dateKey && l.isCompleted === 1)
-      .map((l) => l.habitId)
-  );
-
-  return scheduled.every((h) => completedToday.has(h.id));
 }

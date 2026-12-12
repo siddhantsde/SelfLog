@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 import { getDb } from "@/db";
-import { habitLogs, habits, journalEntries, weeklyLetters } from "@/db/schema";
+import { journalEntries, weeklyLetters } from "@/db/schema";
 import { requireUserSession } from "@/lib/server-session";
 import { addDaysToDateKey, getWeekDatesForDateKey } from "@/lib/date-utils";
 import { checkAiAccess, generateWeeklyLetter, logAiUsage } from "@/lib/ai";
-import { isHabitScheduledForDate, isNonEmptyEntryRow } from "@/lib/achievements";
+import { isNonEmptyEntryRow } from "@/lib/achievements";
 
 function parseTags(json: string | null): string[] {
   if (!json) return [];
@@ -40,37 +40,17 @@ export async function POST() {
     const weekDates = getWeekDatesForDateKey(today);
     const weekStartDate = weekDates[0].dateKey;
 
-    const [weekEntries, userHabits, weekHabitLogs] = await Promise.all([
-      db
-        .select()
-        .from(journalEntries)
-        .where(
-          and(
-            eq(journalEntries.userId, session.user.id),
-            eq(journalEntries.silentPaper, 0),
-            gte(journalEntries.entryDate, sevenDaysAgo),
-            lte(journalEntries.entryDate, today)
-          )
+    const weekEntries = await db
+      .select()
+      .from(journalEntries)
+      .where(
+        and(
+          eq(journalEntries.userId, session.user.id),
+          gte(journalEntries.entryDate, sevenDaysAgo),
+          lte(journalEntries.entryDate, today)
         )
-        .orderBy(asc(journalEntries.entryDate)),
-      db
-        .select()
-        .from(habits)
-        .where(
-          and(eq(habits.userId, session.user.id), eq(habits.isArchived, 0))
-        ),
-      db
-        .select()
-        .from(habitLogs)
-        .where(
-          and(
-            eq(habitLogs.userId, session.user.id),
-            gte(habitLogs.logDate, sevenDaysAgo),
-            lte(habitLogs.logDate, today),
-            eq(habitLogs.isCompleted, 1)
-          )
-        ),
-    ]);
+      )
+      .orderBy(asc(journalEntries.entryDate));
 
     const nonEmptyEntries = weekEntries.filter(isNonEmptyEntryRow);
 
@@ -82,7 +62,7 @@ export async function POST() {
       });
     }
 
-    // Compute 7-day vitals & habit stats
+    // Compute 7-day vitals
     let scoreSum = 0,
       scoreCount = 0;
     let sleepSum = 0,
@@ -105,19 +85,6 @@ export async function POST() {
       }
     }
 
-    let scheduledHabitsTotal = 0;
-    for (let i = 0; i < 7; i++) {
-      const d = addDaysToDateKey(sevenDaysAgo, i);
-      scheduledHabitsTotal += userHabits.filter((h) =>
-        isHabitScheduledForDate(h, d)
-      ).length;
-    }
-    const habitsCompletedCount = weekHabitLogs.length;
-    const habitRatePercent =
-      scheduledHabitsTotal > 0
-        ? Math.round((habitsCompletedCount / scheduledHabitsTotal) * 100)
-        : 0;
-
     const aiLetter = await generateWeeklyLetter({
       entries: nonEmptyEntries.map((e) => {
         const text = (e.cleanedContent || e.rawContent || "").trim();
@@ -133,9 +100,8 @@ export async function POST() {
           snippet: text.length > 400 ? `${text.slice(0, 397)}...` : text,
         };
       }),
-      tasksCompleted: habitsCompletedCount,
-      tasksTotal: scheduledHabitsTotal,
-      habitRatePercent,
+      tasksCompleted: 0,
+      tasksTotal: 0,
       avgDayScore:
         scoreCount > 0 ? Math.round((scoreSum / scoreCount) * 10) / 10 : null,
       avgSleepHours:
@@ -169,7 +135,7 @@ export async function POST() {
           narrativeBody: aiLetter.narrative_body,
           bestDayDate: aiLetter.best_day_date,
           energyPattern: aiLetter.energy_pattern,
-          tasksCompletedCount: habitsCompletedCount,
+          tasksCompletedCount: 0,
           pagesWrittenCount: nonEmptyEntries.length,
         })
         .where(
@@ -188,7 +154,7 @@ export async function POST() {
         narrativeBody: aiLetter.narrative_body,
         bestDayDate: aiLetter.best_day_date,
         energyPattern: aiLetter.energy_pattern,
-        tasksCompletedCount: habitsCompletedCount,
+        tasksCompletedCount: 0,
         pagesWrittenCount: nonEmptyEntries.length,
         createdAt: now,
       });

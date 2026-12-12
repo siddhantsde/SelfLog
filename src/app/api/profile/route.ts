@@ -1,30 +1,11 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getDb } from "@/db";
 import { account, journalEntries, user, userSettings } from "@/db/schema";
 import { requireUserSession } from "@/lib/server-session";
 import { isNonEmptyEntryRow } from "@/lib/achievements";
 import { stripHtmlToPlain } from "@/lib/book-entry-serializer";
 import { parseDateKeyUTC } from "@/lib/date-utils";
-
-const VALID_MASCOT_IDS = new Set([
-  "nori-coffee",
-  "nori-headphones",
-  "nori-heart",
-  "nori-cool",
-  "pip-wizard",
-  "pip-detective",
-  "pip-thinking",
-  "pip-rocket",
-  "kuro-coffee",
-  "kuro-laptop",
-  "kuro-cool",
-  "kuro-headphones",
-  "mochi-heart",
-  "mochi-coffee",
-  "mochi-rocket",
-]);
 
 const VALID_GOALS = new Set([
   "clarity",
@@ -119,7 +100,6 @@ export async function GET() {
       email: u?.email || session.user.email || "",
       auth_provider: authProvider,
       avatar_url: s?.avatarR2Key ? `/api/media/${s.avatarR2Key}` : null,
-      avatar_mascot: s?.avatarMascot ?? null,
       avatar_color: s?.avatarColor ?? "#2D533E",
       birthday: s?.birthday ?? null,
       focus_goals: parseGoals(s?.focusGoalsJson),
@@ -150,7 +130,6 @@ export async function PATCH(request: Request) {
     const body = (await request.json().catch(() => ({}))) as {
       name?: string;
       avatar_color?: string;
-      avatar_mascot?: string | null;
       birthday?: string | null;
       focus_goals?: string[];
       journaling_rhythm?: string;
@@ -173,30 +152,6 @@ export async function PATCH(request: Request) {
       /^#[0-9A-Fa-f]{6}$/.test(body.avatar_color)
     ) {
       patch.avatarColor = body.avatar_color;
-      // If user explicitly clears mascot when picking initial color
-      if (body.avatar_mascot === null) {
-        patch.avatarMascot = null;
-      }
-    }
-
-    if (
-      typeof body.avatar_mascot === "string" &&
-      VALID_MASCOT_IDS.has(body.avatar_mascot)
-    ) {
-      patch.avatarMascot = body.avatar_mascot;
-      // Selecting a mascot clears/deletes any old uploaded R2 avatar
-      const existing = await db
-        .select({ avatarR2Key: userSettings.avatarR2Key })
-        .from(userSettings)
-        .where(eq(userSettings.userId, session.user.id))
-        .limit(1);
-      const oldKey = existing[0]?.avatarR2Key;
-      if (oldKey) {
-        const { env } = await getCloudflareContext({ async: true });
-        await env.MEDIA_BUCKET.delete(oldKey).catch(() => {});
-        patch.avatarR2Key = null;
-      }
-    } else if (body.avatar_mascot === null) {
       patch.avatarMascot = null;
     }
 

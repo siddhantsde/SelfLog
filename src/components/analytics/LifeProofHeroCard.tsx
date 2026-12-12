@@ -181,13 +181,16 @@ export function LifeProofHeroCard({
 
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-muted-ink">
-            <SolarDuotone.CheckSquare className="w-4 h-4 text-[#D99B16]" />
-            <span>Habits Crushed</span>
+            <SolarDuotone.Fire className="w-4 h-4 text-[#EA580C]" />
+            <span>Best Streak</span>
           </div>
-          <NumberFlow
-            value={lifeProof.habits_crushed}
-            className="font-headline text-[24px] font-semibold text-ink tabular-nums"
-          />
+          <div className="flex items-baseline gap-1">
+            <NumberFlow
+              value={lifeProof.best_streak}
+              className="font-headline text-[24px] font-semibold text-ink tabular-nums"
+            />
+            <span className="text-[12px] font-semibold text-muted-ink">days</span>
+          </div>
         </div>
       </div>
     </section>

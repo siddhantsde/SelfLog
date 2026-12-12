@@ -12,7 +12,7 @@ export function HallOfFameGrid({
 }: {
   hallOfFame: HallOfFameData;
 }) {
-  const { best_day, unstoppable_habit, biggest_plot_twist, dreams_lived } =
+  const { best_day, longest_page, biggest_plot_twist, best_streak_record } =
     hallOfFame;
 
   return (
@@ -71,35 +71,38 @@ export function HallOfFameGrid({
           </div>
         )}
 
-        {/* 2. Unstoppable Habit */}
-        {unstoppable_habit ? (
-          <div className="rounded-[16px] bg-card-surface zine-border zine-shadow-sm p-4 flex flex-col justify-between gap-3">
+        {/* 2. Longest Page Written */}
+        {longest_page ? (
+          <Link
+            href={`/journal?date=${longest_page.date}`}
+            className="rounded-[16px] bg-card-surface zine-border zine-shadow-sm p-4 flex flex-col justify-between gap-3 hover:-translate-y-0.5 transition-transform"
+          >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
-                Unstoppable Habit
+                Longest Page
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#FDEBC8] text-[#9A3412] dark:bg-[#382516] dark:text-[#FDBA74] px-2 py-0.5 text-[10.5px] font-bold tabular-nums">
-                <SolarDuotone.Fire className="w-3 h-3 text-[#EA580C]" />
-                {unstoppable_habit.best_streak}d
+              <span className="rounded-full bg-[#E7F0FA] dark:bg-[#1D252E] text-ink zine-border px-2 py-0.5 text-[11px] font-extrabold tabular-nums">
+                {longest_page.word_count.toLocaleString()} words
               </span>
             </div>
 
-            <div>
-              <p className="text-[14px] font-bold text-ink truncate">
-                {unstoppable_habit.name}
+            <div className="min-w-0">
+              <p className="text-[13.5px] font-bold text-ink truncate">
+                {longest_page.chapter_title ||
+                  formatDisplayDate(longest_page.date)}
               </p>
-              <p className="text-[12px] font-semibold text-forest dark:text-sage tabular-nums">
-                {unstoppable_habit.completion_rate}% completion rate
+              <p className="text-[11.5px] text-muted-ink tabular-nums">
+                {formatDisplayDate(longest_page.date)}
               </p>
             </div>
-          </div>
+          </Link>
         ) : (
           <div className="rounded-[16px] bg-card-surface/75 zine-dashed p-4 flex flex-col justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
-              Unstoppable Habit
+              Longest Page
             </span>
             <p className="text-[12.5px] text-muted-ink">
-              Add habits in Journal to track your strongest routine.
+              Write in Journal to set your personal word record.
             </p>
           </div>
         )}
@@ -140,31 +143,30 @@ export function HallOfFameGrid({
           </div>
         )}
 
-        {/* 4. Dreams Lived */}
-        <Link
-          href="/calendar"
-          className="rounded-[16px] bg-card-surface zine-border zine-shadow-sm p-4 flex flex-col justify-between gap-3 hover:-translate-y-0.5 transition-transform"
-        >
+        {/* 4. All-Time Best Streak */}
+        <div className="rounded-[16px] bg-card-surface zine-border zine-shadow-sm p-4 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink">
-              Dreams Lived
+              All-Time Best Streak
             </span>
-            <span className="rounded-full bg-[#FBF3D6] dark:bg-[#2A251A] text-ink zine-border px-2 py-0.5 text-[11px] font-bold tabular-nums">
-              {dreams_lived.completed_count} / {dreams_lived.total_count}
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#FDEBC8] text-[#9A3412] dark:bg-[#382516] dark:text-[#FDBA74] px-2 py-0.5 text-[10.5px] font-bold tabular-nums">
+              <SolarDuotone.Fire className="w-3 h-3 text-[#EA580C]" />
+              {best_streak_record.best_streak}d
             </span>
           </div>
 
           <div>
-            <p className="text-[13.5px] font-bold text-ink truncate">
-              {dreams_lived.latest_title || "Bucket List"}
+            <p className="text-[14px] font-bold text-ink tabular-nums">
+              {best_streak_record.best_streak}{" "}
+              {best_streak_record.best_streak === 1 ? "day" : "days"} in a row
             </p>
-            <p className="text-[11.5px] text-muted-ink">
-              {dreams_lived.completed_count > 0
-                ? "Latest dream checked off →"
-                : "Add dreams in Memories →"}
+            <p className="text-[11.5px] text-muted-ink tabular-nums">
+              {best_streak_record.total_days}{" "}
+              {best_streak_record.total_days === 1 ? "day" : "days"} captured
+              total
             </p>
           </div>
-        </Link>
+        </div>
       </div>
     </section>
   );

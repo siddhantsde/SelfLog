@@ -7,8 +7,7 @@ export type JournalModuleKey =
   | "screen_time"
   | "emotions"
   | "voice"
-  | "story"
-  | "habits";
+  | "story";
 
 export interface JournalModuleDef {
   key: JournalModuleKey;
@@ -26,7 +25,6 @@ export const JOURNAL_MODULES: JournalModuleDef[] = [
   { key: "emotions", label: "Emotions", description: "Pick the feelings you had" },
   { key: "voice", label: "Voice Journal", description: "Talk and auto-fill your day" },
   { key: "story", label: "Written Diary", description: "Write freely about your day" },
-  { key: "habits", label: "Daily Habits", description: "Check off your daily goals" },
 ];
 
 export const ALL_MODULE_KEYS: JournalModuleKey[] = JOURNAL_MODULES.map((m) => m.key);

@@ -55,7 +55,7 @@ export async function GET() {
       try {
         const parsed = JSON.parse(modulesJson);
         if (Array.isArray(parsed)) {
-          const filtered = parsed.filter((m) => m !== "energy");
+          const filtered = parsed.filter((m) => m !== "energy" && m !== "habits");
           modulesJson = JSON.stringify(filtered);
         }
       } catch {

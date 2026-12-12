@@ -327,7 +327,6 @@ export async function generateWeeklyLetter(params: {
   }>;
   tasksCompleted: number;
   tasksTotal: number;
-  habitRatePercent?: number;
   avgSleepHours?: number | null;
   avgScreenTimeMin?: number | null;
   avgDayScore?: number | null;
@@ -361,9 +360,6 @@ export async function generateWeeklyLetter(params: {
           params.avgScreenTimeMin % 60
         }m`
       : null,
-    typeof params.habitRatePercent === "number"
-      ? `Habit Completion: ${params.habitRatePercent}%`
-      : null,
   ]
     .filter(Boolean)
     .join(" | ");
@@ -371,14 +367,14 @@ export async function generateWeeklyLetter(params: {
   const parsed = await generateGeminiJson<WeeklyLetterResult>([
     {
       text: `You are writing a warm, calm "Sunday Life Letter" summarizing the user's past week in their private journal.
-Write like a thoughtful, unhurried editorial letter—never robotic, clinical, or preachy. Ground every detail ONLY in the entries and stats below. If sleep, screen time, day score, or habit stats are present, weave any genuine correlation into the reflection or energy_pattern.
+Write like a thoughtful, unhurried editorial letter—never robotic, clinical, or preachy. Ground every detail ONLY in the entries and stats below. If sleep, screen time, or day score stats are present, weave any genuine correlation into the reflection or energy_pattern.
 
 Return ONLY valid JSON:
 {
   "headline": "warm 4-7 word serif editorial headline (e.g., 'A Steady Week of Quiet Wins')",
-  "narrative_body": "a warm, calm 4-5 sentence personal reflection covering their biggest win, best mood day, any subtle energy/sleep/habit pattern noticed, and gentle encouragement for next week",
+  "narrative_body": "a warm, calm 4-5 sentence personal reflection covering their biggest win, best mood day, any subtle sleep/screen pattern noticed, and gentle encouragement for next week",
   "best_day_date": "YYYY-MM-DD from the entries below, or null",
-  "energy_pattern": "one crisp 1-sentence pattern observation (e.g., 'Your Day Score averaged 8.5 on nights you slept 7+ hours and finished your habits')"
+  "energy_pattern": "one crisp 1-sentence pattern observation (e.g., 'Your Day Score averaged 8.5 on nights you slept 7+ hours')"
 }
 
 Week stats: ${params.entries.length} pages written${
@@ -417,7 +413,6 @@ export interface VoiceDayResult {
   diary_win: string | null;
   diary_grateful: string[];
   diary_memories: string | null;
-  completed_habit_names: string[];
   story_summary: string | null;
 }
 
@@ -457,7 +452,6 @@ const EXTENDED_MOODS = new Set([
 export async function extractVoiceDay(
   audioBuffer: ArrayBuffer,
   mimeType: string,
-  activeHabitNames: string[],
   enabledModules: string[]
 ): Promise<VoiceDayResult> {
   const base64Audio = arrayBufferToBase64(audioBuffer);
@@ -472,7 +466,6 @@ export async function extractVoiceDay(
     },
     {
       text: `Listen to this user's daily journal voice note and extract structured fields ONLY for what they actually mentioned.
-User's active habits list: ${JSON.stringify(activeHabitNames)}
 User's enabled journal modules: ${JSON.stringify(enabledModules)}
 
 Return ONLY valid JSON with this exact shape:
@@ -488,15 +481,13 @@ Return ONLY valid JSON with this exact shape:
   "diary_win": "short 1-line win if the user mentioned anything they accomplished, finished, handled well, or felt proud of, else null",
   "diary_grateful": ["up to 3 short gratitude items if the user mentioned anything they appreciated, enjoyed, or felt thankful for, else []"],
   "diary_memories": "short 1-line memory, funny moment, conversation, or small detail from today worth remembering if mentioned, else null",
-  "completed_habit_names": ["exact strings from the user's active habits list that they mentioned completing"],
   "story_summary": "clean, warm first-person diary paragraph preserving their own voice and details"
 }
 
 Rules:
-- NEVER invent numbers, habits, or facts that were not spoken.
+- NEVER invent numbers or facts that were not spoken.
 - If the audio is silent, unintelligible, background noise only, or contains no real speech, return "transcript": "", "story_summary": "", "chapter_title": null, and all other fields null or []. NEVER write robotic filler sentences like "Today's journal entry was left blank".
-- If a metric was not mentioned, return null.
-- Only include habit names that match the provided active habits list.`,
+- If a metric was not mentioned, return null.`,
     },
   ]);
 
@@ -548,9 +539,6 @@ Rules:
           .slice(0, 3)
       : [],
     diary_memories: parsed.diary_memories?.trim() || null,
-    completed_habit_names: Array.isArray(parsed.completed_habit_names)
-      ? parsed.completed_habit_names.filter((n) => typeof n === "string")
-      : [],
     story_summary: parsed.story_summary?.trim() || null,
   };
 }

@@ -14,7 +14,6 @@ import {
 } from "./MoodFaceSvg";
 import { formatDurationSec } from "@/lib/audio-recorder";
 import { parseDateKeyUTC } from "@/lib/date-utils";
-import { useAmbientAudio } from "@/components/providers/AmbientAudioProvider";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 interface PhysicalDiaryReaderPageProps {
@@ -65,7 +64,6 @@ export function PhysicalDiaryReaderPage({
   onOpenPhoto,
 }: PhysicalDiaryReaderPageProps) {
   const uid = useId().replace(/:/g, "");
-  const { pauseAudio } = useAmbientAudio();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -84,7 +82,6 @@ export function PhysicalDiaryReaderPage({
       el.pause();
       setIsPlaying(false);
     } else {
-      pauseAudio();
       try {
         await el.play();
         setIsPlaying(true);
@@ -445,11 +442,10 @@ export function PhysicalDiaryReaderPage({
               </div>
             </header>
 
-            {/* 2. Handwritten Vitals, Emotions & Habits Strip (On the Paper) */}
+            {/* 2. Handwritten Vitals & Emotions Strip (On the Paper) */}
             {(entry.sleep_hours !== null ||
               entry.screen_time_min !== null ||
-              (entry.emotions && entry.emotions.length > 0) ||
-              (entry.habits_completed && entry.habits_completed.length > 0)) && (
+              (entry.emotions && entry.emotions.length > 0)) && (
               <div className="pb-3 border-b border-dashed border-[rgba(96,130,168,0.28)] dark:border-[rgba(235,226,208,0.16)] flex flex-col gap-2">
                 {(entry.sleep_hours !== null ||
                   entry.screen_time_min !== null) && (
@@ -487,19 +483,6 @@ export function PhysicalDiaryReaderPage({
                   </div>
                 )}
 
-                {entry.habits_completed && entry.habits_completed.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[12px] font-bold text-[#2D533E] dark:text-[#A8C98E]">
-                    {entry.habits_completed.map((h, i) => (
-                      <span
-                        key={`${h.name}-${i}`}
-                        className="inline-flex items-center gap-1"
-                      >
-                        <SolarLinear.Check className="w-3.5 h-3.5" strokeWidth={2.6} />
-                        <span>{h.name}</span>
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
             )}
 

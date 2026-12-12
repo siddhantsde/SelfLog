@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
-import { MascotAvatar } from "@/components/profile/MascotAvatars";
 import { AppShell } from "@/components/shell/AppShell";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { useSession } from "@/lib/auth-client";
@@ -16,13 +15,11 @@ import {
   staggerItemVariants,
 } from "@/components/shell/PageTransition";
 import { ZineDeskClockWidget } from "@/components/home/ZineDeskClockWidget";
-import { DeskSoundsWidget } from "@/components/home/DeskSoundsWidget";
 import {
   LifetimeStats,
   UsageDayPoint,
   WritingActivityChart,
 } from "@/components/home/WritingActivityChart";
-import { TodaysQuestionDeck } from "@/components/home/TodaysQuestionDeck";
 
 interface HomeOverviewPayload {
   current_streak: number;
@@ -45,7 +42,6 @@ export default function HomePage() {
   const {
     cloudSettings,
     openAuthModal,
-    openProfile,
   } = useAppContext();
   const { data: session, isPending: sessionPending } = useSession();
 
@@ -55,34 +51,6 @@ export default function HomePage() {
 
   const [data, setData] = useState<HomeOverviewPayload | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-
-  const MASCOT_LINES = [
-    "Ready to write?",
-    "One page at a time!",
-    "How's today feeling?",
-    "Take a deep breath",
-    "You've got this!",
-  ];
-  const [mascotBounceKey, setMascotBounceKey] = useState(0);
-  const [mascotLineIdx, setMascotLineIdx] = useState(0);
-  const [showMascotBubble, setShowMascotBubble] = useState(false);
-  const mascotTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const handleMascotTap = () => {
-    setMascotBounceKey((k) => k + 1);
-    setMascotLineIdx((i) => (i + 1) % MASCOT_LINES.length);
-    setShowMascotBubble(true);
-    if (mascotTimerRef.current) clearTimeout(mascotTimerRef.current);
-    mascotTimerRef.current = setTimeout(() => {
-      setShowMascotBubble(false);
-    }, 2400);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (mascotTimerRef.current) clearTimeout(mascotTimerRef.current);
-    };
-  }, []);
 
   useEffect(() => {
     setTodayKey(getLocalTodayKey());
@@ -239,57 +207,7 @@ export default function HomePage() {
                     )}
                   </h1>
 
-                  {cloudSettings.avatar_mascot ? (
-                    <div className="relative shrink-0">
-                      <AnimatePresence>
-                        {showMascotBubble && (
-                          <motion.div
-                            key={`bubble-${mascotBounceKey}`}
-                            initial={{ opacity: 0, y: 6, scale: 0.9 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -4, scale: 0.92 }}
-                            transition={{ duration: 0.2, ease: SILKY_EASE }}
-                            className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-2.5 py-1 text-[11px] font-bold"
-                          >
-                            {MASCOT_LINES[mascotLineIdx]}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                      <motion.button
-                        key={`mascot-tap-${mascotBounceKey}`}
-                        type="button"
-                        onClick={handleMascotTap}
-                        aria-label="Tap mascot"
-                        initial={
-                          mascotBounceKey > 0
-                            ? { scale: 0.86, rotate: -6 }
-                            : false
-                        }
-                        animate={{ scale: 1, rotate: 0 }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 16,
-                        }}
-                        className="cursor-pointer focus:outline-none select-none flex items-center justify-center"
-                      >
-                        <span className="sm:hidden">
-                          <MascotAvatar
-                            mascotId={cloudSettings.avatar_mascot}
-                            size={76}
-                            peel
-                          />
-                        </span>
-                        <span className="hidden sm:inline-flex">
-                          <MascotAvatar
-                            mascotId={cloudSettings.avatar_mascot}
-                            size={92}
-                            peel
-                          />
-                        </span>
-                      </motion.button>
-                    </div>
-                  ) : cloudSettings.avatar_url ? (
+                  {cloudSettings.avatar_url ? (
                     <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-[12px] zine-border zine-shadow-sm bg-card-surface p-1 rotate-2 hover:-rotate-1 transition-transform shrink-0">
                       <span
                         aria-hidden="true"
@@ -326,7 +244,8 @@ export default function HomePage() {
                       Talk About Your Day
                     </span>
                     <span className="text-[11px] opacity-90 leading-snug">
-                      Speak for 30s — we&apos;ll write & log your day for you.
+                      Just talk for 30 seconds — we&apos;ll write your diary and
+                      log your mood, sleep, and day rating for you.
                     </span>
                   </div>
                 </Link>
@@ -350,27 +269,22 @@ export default function HomePage() {
               </div>
             </motion.header>
 
-            {/* 2. ROW 1 — EQUAL 50% / 50% LIVING DESK WIDGETS */}
+            {/* 2. BALANCED 2-COLUMN DESK & WRITING ACTIVITY ROW */}
             <motion.section
               variants={staggerItemVariants}
-              aria-label="Desk widgets"
-              className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch"
+              aria-label="Today's desk and writing activity"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"
             >
-              <ZineDeskClockWidget />
-              <DeskSoundsWidget />
-            </motion.section>
-
-            {/* 3. ROW 2 — 60% WRITING ACTIVITY / 40% TODAY'S QUESTION */}
-            <motion.section
-              variants={staggerItemVariants}
-              className="grid grid-cols-1 lg:grid-cols-[60fr_40fr] gap-6 items-start"
-            >
-              <WritingActivityChart
-                series30d={data?.usage_series_30d ?? []}
-                lifetimeStats={lifetimeStats}
-                todayKey={todayKey}
-              />
-              <TodaysQuestionDeck />
+              <div className="lg:col-span-5 flex flex-col">
+                <ZineDeskClockWidget />
+              </div>
+              <div className="lg:col-span-7 flex flex-col">
+                <WritingActivityChart
+                  series30d={data?.usage_series_30d ?? []}
+                  lifetimeStats={lifetimeStats}
+                  todayKey={todayKey}
+                />
+              </div>
             </motion.section>
           </motion.div>
         )}

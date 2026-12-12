@@ -14,8 +14,6 @@ import {
 } from "./MoodFaceSvg";
 import { formatDisplayDate } from "@/lib/date-utils";
 import { formatDurationSec } from "@/lib/audio-recorder";
-import { HabitIcon } from "@/lib/habit-icons";
-import { useAmbientAudio } from "@/components/providers/AmbientAudioProvider";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 interface BookPageReaderProps {
@@ -48,7 +46,6 @@ export function BookPageReader({
   onToggleFavorite,
   onOpenPhoto,
 }: BookPageReaderProps) {
-  const { pauseAudio } = useAmbientAudio();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -67,7 +64,6 @@ export function BookPageReader({
       el.pause();
       setIsPlaying(false);
     } else {
-      pauseAudio();
       try {
         await el.play();
         setIsPlaying(true);
@@ -241,23 +237,7 @@ export function BookPageReader({
         </div>
       )}
 
-      {/* Completed Habits Row */}
-      {entry.habits_completed && entry.habits_completed.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          {entry.habits_completed.map((h, i) => (
-            <span
-              key={`${h.name}-${i}`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-rail-mint border border-[#232721]/30 px-2.5 py-0.5 text-[11px] font-bold text-ink"
-            >
-              <SolarLinear.Check className="w-3 h-3 text-[#2D533E] dark:text-[#A8C98E]" />
-              <HabitIcon value={h.emoji} className="w-3 h-3" />
-              <span>{h.name}</span>
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* Playable Inline Voice Player (Pauses Desk Sounds automatically) */}
+      {/* Playable Inline Voice Player */}
       {entry.audio_url && (() => {
         const pct =
           duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;

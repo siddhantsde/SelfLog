@@ -11,12 +11,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { SolarDuotone, SolarLinear } from "@/components/icons/SolarIcons";
-import { MascotAvatar } from "@/components/profile/MascotAvatars";
 import { useAppContext } from "@/components/providers/AppProviders";
-import {
-  DESK_SOUNDS,
-  useAmbientAudio,
-} from "@/components/providers/AmbientAudioProvider";
 import { useSession } from "@/lib/auth-client";
 import { getLocalMonthKey, getLocalTodayKey } from "@/lib/date-utils";
 import { prefetchJSON } from "@/lib/client-cache";
@@ -130,9 +125,6 @@ export function PersistentAppShell({
     openProfile,
   } = useAppContext();
   const { data: session } = useSession();
-  const { isPlaying, selectedSound, togglePlay } = useAmbientAudio();
-  const activeSoundMeta =
-    DESK_SOUNDS.find((s) => s.id === selectedSound) ?? DESK_SOUNDS[0];
 
   const [streakInfo, setStreakInfo] = useState<{
     streak: number;
@@ -324,58 +316,6 @@ export function PersistentAppShell({
           </div>
 
           <div className="flex flex-col gap-3">
-            {/* Persistent Mini Audio Indicator (visible only when Desk Sounds are playing) */}
-            {isPlaying && (
-              <button
-                type="button"
-                onClick={togglePlay}
-                aria-label={`Pause ${activeSoundMeta.label} desk sound`}
-                className={`group relative rounded-[12px] bg-rail-blush text-ink zine-border zine-shadow-sm flex items-center transition-colors hover:bg-marigold ${
-                  isCollapsed
-                    ? "w-10 h-10 mx-auto justify-center p-0"
-                    : "px-3 py-2 justify-between gap-2"
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <div
-                    className="flex items-end gap-0.5 h-3.5 shrink-0"
-                    aria-hidden="true"
-                  >
-                    <span className="w-0.5 h-2 bg-forest rounded-full animate-pulse" />
-                    <span
-                      className="w-0.5 h-3.5 bg-forest rounded-full animate-pulse"
-                      style={{ animationDelay: "120ms" }}
-                    />
-                    <span
-                      className="w-0.5 h-2.5 bg-forest rounded-full animate-pulse"
-                      style={{ animationDelay: "240ms" }}
-                    />
-                  </div>
-                  {!isCollapsed && (
-                    <span className="text-[11px] font-bold truncate">
-                      {activeSoundMeta.emoji} {activeSoundMeta.label}
-                    </span>
-                  )}
-                </div>
-
-                {!isCollapsed && (
-                  <span className="w-6 h-6 rounded-full bg-card-surface zine-border flex items-center justify-center shrink-0">
-                    {isPlaying ? (
-                      <SolarLinear.Pause className="w-3 h-3" />
-                    ) : (
-                      <SolarLinear.Play className="w-3 h-3 ml-0.5" />
-                    )}
-                  </span>
-                )}
-
-                {isCollapsed && (
-                  <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-[opacity,transform] duration-150 absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-full bg-card-surface text-ink zine-border zine-shadow-sm px-3 py-1 text-[11px] font-bold">
-                    {activeSoundMeta.label} · Tap to Pause
-                  </span>
-                )}
-              </button>
-            )}
-
             <div
               className={`group relative rounded-[14px] bg-sage text-on-sage zine-border zine-shadow-sm flex items-center ${
                 isCollapsed
@@ -415,11 +355,6 @@ export function PersistentAppShell({
                     src={cloudSettings.avatar_url}
                     alt={firstName}
                     className="w-full h-full object-cover"
-                  />
-                ) : cloudSettings.avatar_mascot ? (
-                  <MascotAvatar
-                    mascotId={cloudSettings.avatar_mascot}
-                    size={28}
                   />
                 ) : (
                   <span
@@ -528,11 +463,6 @@ export function PersistentAppShell({
                         src={cloudSettings.avatar_url}
                         alt={firstName}
                         className="w-full h-full object-cover"
-                      />
-                    ) : cloudSettings.avatar_mascot ? (
-                      <MascotAvatar
-                        mascotId={cloudSettings.avatar_mascot}
-                        size={30}
                       />
                     ) : (
                       <span

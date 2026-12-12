@@ -197,8 +197,8 @@ export function VoiceDayHeroCard({
           <p className="text-[12px] sm:text-[12.5px] leading-snug text-muted-ink flex items-start gap-1">
             <SolarDuotone.Sparkles className="w-3.5 h-3.5 text-[#D99B16] shrink-0 mt-0.5" />
             <span>
-              Speak naturally — automatically fills your mood, sleep, habits,
-              diary, grateful list, wins &amp; memories.
+              Speak naturally — automatically fills your mood, sleep, day
+              rating, diary, grateful list, wins &amp; memories.
             </span>
           </p>
         </div>

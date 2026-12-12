@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SolarLinear } from "@/components/icons/SolarIcons";
 import { formatDurationSec } from "@/lib/audio-recorder";
-import { useAmbientAudio } from "@/components/providers/AmbientAudioProvider";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
 
 interface InlineAudioPlayerProps {
@@ -20,7 +19,6 @@ export function InlineAudioPlayer({
   isClosed,
   onDelete,
 }: InlineAudioPlayerProps) {
-  const { pauseAudio } = useAmbientAudio();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -40,7 +38,6 @@ export function InlineAudioPlayer({
       audio.pause();
       setIsPlaying(false);
     } else {
-      pauseAudio();
       try {
         await audio.play();
         setIsPlaying(true);

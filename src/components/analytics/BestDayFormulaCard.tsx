@@ -44,9 +44,6 @@ export function BestDayFormulaCard({
   if (hasScreen && formula.best_screen_hours !== null) {
     ingredients.push(`Under ${formatHrs(formula.best_screen_hours)} Screen`);
   }
-  if (formula.top_habit_name) {
-    ingredients.push(`${formula.top_habit_name} ✓`);
-  }
   if (ingredients.length === 0) {
     ingredients.push("Consistent Daily Check-In");
   }

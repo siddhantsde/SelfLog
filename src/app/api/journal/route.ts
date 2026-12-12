@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { and, asc, eq, gte, lte } from "drizzle-orm";
+import { and, eq, gte, lte } from "drizzle-orm";
 import { getDb } from "@/db";
-import { habitLogs, habits, journalEntries, userSettings } from "@/db/schema";
+import { journalEntries, userSettings } from "@/db/schema";
 import { isValidDateKey, requireUserSession } from "@/lib/server-session";
 import { getWeekDatesForDateKey } from "@/lib/date-utils";
 import {
   checkAndUnlockAchievements,
-  isHabitScheduledForDate,
   isNonEmptyEntryRow,
 } from "@/lib/achievements";
 
@@ -162,65 +161,33 @@ export async function GET(request: Request) {
 
     const db = await getDb();
 
-    const [entryRows, weekRows, userHabits, dayLogs, settingsRows] =
-      await Promise.all([
-        db
-          .select()
-          .from(journalEntries)
-          .where(
-            and(
-              eq(journalEntries.userId, session.user.id),
-              eq(journalEntries.entryDate, date)
-            )
+    const [entryRows, weekRows, settingsRows] = await Promise.all([
+      db
+        .select()
+        .from(journalEntries)
+        .where(
+          and(
+            eq(journalEntries.userId, session.user.id),
+            eq(journalEntries.entryDate, date)
           )
-          .limit(1),
-        db
-          .select()
-          .from(journalEntries)
-          .where(
-            and(
-              eq(journalEntries.userId, session.user.id),
-              gte(journalEntries.entryDate, weekStart),
-              lte(journalEntries.entryDate, weekEnd)
-            )
-          ),
-        db
-          .select()
-          .from(habits)
-          .where(
-            and(eq(habits.userId, session.user.id), eq(habits.isArchived, 0))
+        )
+        .limit(1),
+      db
+        .select()
+        .from(journalEntries)
+        .where(
+          and(
+            eq(journalEntries.userId, session.user.id),
+            gte(journalEntries.entryDate, weekStart),
+            lte(journalEntries.entryDate, weekEnd)
           )
-          .orderBy(asc(habits.sortOrder), asc(habits.createdAt)),
-        db
-          .select()
-          .from(habitLogs)
-          .where(
-            and(
-              eq(habitLogs.userId, session.user.id),
-              eq(habitLogs.logDate, date)
-            )
-          ),
-        db
-          .select({ globalSilentPaper: userSettings.globalSilentPaper })
-          .from(userSettings)
-          .where(eq(userSettings.userId, session.user.id))
-          .limit(1),
-      ]);
-
-    const completedSet = new Set(
-      dayLogs.filter((l) => l.isCompleted === 1).map((l) => l.habitId)
-    );
-
-    const scheduledHabits = userHabits
-      .filter((h) => isHabitScheduledForDate(h, date))
-      .map((h) => ({
-        id: h.id,
-        name: h.name,
-        emoji: h.emoji,
-        color_tint: h.colorTint,
-        frequency_type: h.frequencyType,
-        is_completed: completedSet.has(h.id) ? 1 : 0,
-      }));
+        ),
+      db
+        .select({ globalSilentPaper: userSettings.globalSilentPaper })
+        .from(userSettings)
+        .where(eq(userSettings.userId, session.user.id))
+        .limit(1),
+    ]);
 
     const savedDates = weekRows
       .filter(isNonEmptyEntryRow)
@@ -229,7 +196,6 @@ export async function GET(request: Request) {
     return NextResponse.json({
       date,
       entry: entryRows[0] ? serializeEntry(entryRows[0]) : null,
-      habits: scheduledHabits,
       savedDates,
       globalSilentPaper: settingsRows[0]?.globalSilentPaper === 1,
     });

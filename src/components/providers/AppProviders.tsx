@@ -13,7 +13,6 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { AuthModal } from "@/components/modals/AuthModal";
 import { PinLockShield } from "@/components/modals/PinLockShield";
-import { AmbientAudioProvider } from "@/components/providers/AmbientAudioProvider";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { useSession } from "@/lib/auth-client";
 
@@ -408,7 +407,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     >
       <AppContext.Provider value={value}>
         <SmoothScrollProvider />
-        <AmbientAudioProvider>{children}</AmbientAudioProvider>
+        {children}
 
         <AnimatePresence>
           {isPinLocked && (

@@ -19,19 +19,17 @@ import { BOOK_MOOD_META, MoodFaceSvg } from "@/components/book/MoodFaceSvg";
 import { formatDisplayDate } from "@/lib/date-utils";
 import type { DailySeriesPoint } from "./types";
 
-type ChartMode = "rating" | "sleep_screen" | "habits" | "writing";
+type ChartMode = "rating" | "sleep_screen" | "writing";
 
 interface SmartSwitchableChartProps {
   dailySeries: DailySeriesPoint[];
   showSleepScreen: boolean;
-  showHabits: boolean;
   isDark: boolean;
 }
 
 interface ChartRow extends DailySeriesPoint {
   shortLabel: string;
   screenHrs: number | null;
-  habitPct: number | null;
 }
 
 function ZineChartTooltip({
@@ -90,14 +88,6 @@ function ZineChartTooltip({
         </div>
       )}
 
-      {mode === "habits" && (
-        <span className="font-bold text-ink tabular-nums">
-          {p.habits_total > 0
-            ? `${p.habits_done} / ${p.habits_total} habits (${p.habitPct ?? 0}%)`
-            : "No scheduled habits"}
-        </span>
-      )}
-
       {mode === "writing" && (
         <span className="font-bold text-ink tabular-nums">
           {p.word_count.toLocaleString()} words
@@ -110,7 +100,6 @@ function ZineChartTooltip({
 export function SmartSwitchableChart({
   dailySeries,
   showSleepScreen,
-  showHabits,
   isDark,
 }: SmartSwitchableChartProps) {
   const router = useRouter();
@@ -128,20 +117,13 @@ export function SmartSwitchableChart({
         title: "Sleep vs. Screen Time",
       });
     }
-    if (showHabits) {
-      list.push({
-        id: "habits",
-        label: "Habits",
-        title: "Daily Habit Completion",
-      });
-    }
     list.push({
       id: "writing",
       label: "Writing",
       title: "Words Written Each Day",
     });
     return list;
-  }, [showSleepScreen, showHabits]);
+  }, [showSleepScreen]);
 
   const [mode, setMode] = useState<ChartMode>("rating");
 
@@ -164,10 +146,6 @@ export function SmartSwitchableChart({
           d.screen_time_min !== null
             ? Math.round((d.screen_time_min / 60) * 10) / 10
             : null,
-        habitPct:
-          d.habits_total > 0
-            ? Math.round((d.habits_done / d.habits_total) * 100)
-            : null,
       })),
     [dailySeries]
   );
@@ -183,7 +161,6 @@ export function SmartSwitchableChart({
     if (mode === "rating") return data.some((d) => d.day_score !== null);
     if (mode === "sleep_screen")
       return data.some((d) => d.sleep_hours !== null || d.screenHrs !== null);
-    if (mode === "habits") return data.some((d) => d.habitPct !== null);
     return data.some((d) => d.word_count > 0);
   }, [data, mode]);
 
@@ -341,47 +318,6 @@ export function SmartSwitchableChart({
                 fill="#E08A67"
                 radius={[7, 7, 2, 2]}
                 maxBarSize={18}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        ) : mode === "habits" ? (
-          <ResponsiveContainer width="100%" height={245}>
-            <BarChart
-              data={data}
-              margin={{ top: 10, right: 10, left: -24, bottom: 0 }}
-            >
-              <CartesianGrid
-                strokeDasharray="3 4"
-                stroke={gridColor}
-                vertical={false}
-              />
-              <XAxis
-                dataKey="shortLabel"
-                tick={{ fontSize: 11, fill: tickColor }}
-                axisLine={false}
-                tickLine={false}
-                minTickGap={22}
-              />
-              <YAxis
-                domain={[0, 100]}
-                ticks={[0, 50, 100]}
-                tick={{ fontSize: 11, fill: tickColor }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <Tooltip
-                content={<ZineChartTooltip mode="habits" />}
-                cursor={{
-                  fill: isDark
-                    ? "rgba(255,255,255,0.04)"
-                    : "rgba(35,39,33,0.04)",
-                }}
-              />
-              <Bar
-                dataKey="habitPct"
-                fill={isDark ? "#7BA870" : "#A8C98E"}
-                radius={[7, 7, 2, 2]}
-                maxBarSize={20}
               />
             </BarChart>
           </ResponsiveContainer>

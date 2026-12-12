@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { habitLogs, habits, journalEntries } from "@/db/schema";
+import { journalEntries } from "@/db/schema";
 import { requireUserSession } from "@/lib/server-session";
 import { isNonEmptyEntryRow } from "@/lib/achievements";
 import {
@@ -40,19 +40,11 @@ export async function GET(request: Request) {
     const offset = Math.max(0, Number(searchParams.get("offset") || 0));
 
     const db = await getDb();
-    const [allRows, userHabits] = await Promise.all([
-      db
-        .select()
-        .from(journalEntries)
-        .where(eq(journalEntries.userId, session.user.id))
-        .orderBy(desc(journalEntries.entryDate)),
-      db
-        .select()
-        .from(habits)
-        .where(
-          and(eq(habits.userId, session.user.id), eq(habits.isArchived, 0))
-        ),
-    ]);
+    const allRows = await db
+      .select()
+      .from(journalEntries)
+      .where(eq(journalEntries.userId, session.user.id))
+      .orderBy(desc(journalEntries.entryDate));
 
     const tagSet = new Set<string>();
     const nonEmpty = allRows.filter((r) => {
@@ -89,37 +81,14 @@ export async function GET(request: Request) {
     });
 
     const pageRows = filtered.slice(offset, offset + limit);
-    const dates = pageRows.map((r) => r.entryDate);
-
-    const habitMap = new Map(userHabits.map((h) => [h.id, h]));
-    const completedHabitIdsByDate = new Map<string, Set<string>>();
-
-    if (dates.length > 0) {
-      const logs = await db
-        .select()
-        .from(habitLogs)
-        .where(
-          and(
-            eq(habitLogs.userId, session.user.id),
-            eq(habitLogs.isCompleted, 1),
-            inArray(habitLogs.logDate, dates)
-          )
-        );
-      for (const l of logs) {
-        if (!completedHabitIdsByDate.has(l.logDate)) {
-          completedHabitIdsByDate.set(l.logDate, new Set());
-        }
-        completedHabitIdsByDate.get(l.logDate)!.add(l.habitId);
-      }
-    }
 
     const entries = pageRows.map((r) =>
       serializeBookEntry({
         dateKey: r.entryDate,
         row: r,
-        userHabits,
-        habitMap,
-        completedIds: completedHabitIdsByDate.get(r.entryDate) ?? new Set(),
+        userHabits: [],
+        habitMap: new Map(),
+        completedIds: new Set(),
       })
     );
 

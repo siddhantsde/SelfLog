@@ -3,18 +3,13 @@ import { and, eq } from "drizzle-orm";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { drizzle } from "drizzle-orm/d1";
 import {
-  habitLogs,
-  habits,
   journalEntries,
   schema,
   userSettings,
 } from "@/db/schema";
 import { isValidDateKey, requireUserSession } from "@/lib/server-session";
 import { checkAiAccess, extractVoiceDay, logAiUsage } from "@/lib/ai";
-import {
-  checkAndUnlockAchievements,
-  checkPerfectHabitDay,
-} from "@/lib/achievements";
+import { checkAndUnlockAchievements } from "@/lib/achievements";
 import { parseJournalModules } from "@/lib/journal-modules";
 
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
@@ -86,7 +81,7 @@ export async function POST(request: Request) {
       },
     });
 
-    const [existingRows, settingsRows, userHabits] = await Promise.all([
+    const [existingRows, settingsRows] = await Promise.all([
       db
         .select()
         .from(journalEntries)
@@ -102,12 +97,6 @@ export async function POST(request: Request) {
         .from(userSettings)
         .where(eq(userSettings.userId, session.user.id))
         .limit(1),
-      db
-        .select()
-        .from(habits)
-        .where(
-          and(eq(habits.userId, session.user.id), eq(habits.isArchived, 0))
-        ),
     ]);
 
     const existing = existingRows[0] ?? null;
@@ -154,19 +143,13 @@ export async function POST(request: Request) {
       });
     }
 
-    const activeHabitNames = userHabits.map((h) => h.name);
     const enabledModules = parseJournalModules(
       settingsRows[0]?.journalModulesJson
     );
 
     let extracted;
     try {
-      extracted = await extractVoiceDay(
-        bytes,
-        mime,
-        activeHabitNames,
-        enabledModules
-      );
+      extracted = await extractVoiceDay(bytes, mime, enabledModules);
       await logAiUsage(db, session.user.id, "voice_transcribe");
     } catch (err) {
       console.error("voice-day gemini error:", err);
@@ -331,57 +314,10 @@ export async function POST(request: Request) {
         )
       );
 
-    // Match & check off spoken habits
-    const matchedHabitIds: string[] = [];
-    const spokenLower = new Set(
-      extracted.completed_habit_names.map((n) => n.toLowerCase().trim())
-    );
-
-    for (const h of userHabits) {
-      if (spokenLower.has(h.name.toLowerCase().trim())) {
-        matchedHabitIds.push(h.id);
-        const existingLog = await db
-          .select({ id: habitLogs.id })
-          .from(habitLogs)
-          .where(
-            and(
-              eq(habitLogs.userId, session.user.id),
-              eq(habitLogs.habitId, h.id),
-              eq(habitLogs.logDate, entryDate)
-            )
-          )
-          .limit(1);
-        if (existingLog.length > 0) {
-          await db
-            .update(habitLogs)
-            .set({ isCompleted: 1 })
-            .where(eq(habitLogs.id, existingLog[0].id));
-        } else {
-          await db.insert(habitLogs).values({
-            id: crypto.randomUUID(),
-            userId: session.user.id,
-            habitId: h.id,
-            logDate: entryDate,
-            isCompleted: 1,
-            createdAt: Date.now(),
-          });
-        }
-      }
-    }
-    if (matchedHabitIds.length > 0) {
-      filledFields.push("habits");
-    }
-
-    const isPerfect =
-      matchedHabitIds.length > 0
-        ? await checkPerfectHabitDay(db, session.user.id, entryDate)
-        : false;
-
     const newlyUnlocked = await checkAndUnlockAchievements(
       db,
       session.user.id,
-      entryDate,
-      { perfectHabitDay: isPerfect }
+      entryDate
     );
 
     const updatedRows = await db
@@ -399,7 +335,6 @@ export async function POST(request: Request) {
       ok: true,
       entry: updatedRows[0] ?? null,
       audio_url: `/api/media/${key}`,
-      matched_habit_ids: matchedHabitIds,
       filled_fields: filledFields,
       newly_unlocked_badges: newlyUnlocked,
     });
