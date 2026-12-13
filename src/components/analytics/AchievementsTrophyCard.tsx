@@ -10,7 +10,7 @@ type TrophyFilter = "all" | "unlocked" | "locked" | "secret";
 
 const RARITY_ACCENT: Record<
   AchievementBadgeItem["rarity"],
-  { border: string; label: string; badgeBg: string }
+  { border: string; label: string; badgeBg: string; cardGlow?: string }
 > = {
   bronze: {
     border: "#CD854F",
@@ -25,7 +25,14 @@ const RARITY_ACCENT: Record<
   gold: {
     border: "#D9A438",
     label: "Gold",
-    badgeBg: "bg-[#D9A438]/20 text-[#996B12] dark:text-[#F4CE65]",
+    badgeBg: "bg-[#F4CE65]/35 text-[#8A5F0B] dark:bg-[#E2BE5C]/25 dark:text-[#F4CE65]",
+    cardGlow: "ring-1 ring-[#F4CE65]/40 dark:ring-[#E2BE5C]/25",
+  },
+  secret: {
+    border: "#9B7EDE",
+    label: "Secret",
+    badgeBg: "bg-[#9B7EDE]/20 text-[#6D48C7] dark:text-[#DDD6FE]",
+    cardGlow: "ring-1 ring-[#9B7EDE]/30",
   },
 };
 
@@ -38,37 +45,54 @@ function formatUnlockStamp(ts: number | null): string {
 }
 
 function getBadgeIcon(key: string) {
-  if (key.includes("streak") || key.includes("golden")) {
-    return (
-      <SolarDuotone.Fire className="w-[26px] h-[26px] text-[#EA580C] dark:text-[#FB923C]" />
-    );
+  switch (key) {
+    case "day_one":
+      return <SolarLinear.Pen className="w-[26px] h-[26px] text-[#2D533E] dark:text-[#7BA870]" />;
+    case "first_voice":
+    case "voice_capsule":
+      return <SolarDuotone.Mic className="w-[26px] h-[26px] text-[#2D533E] dark:text-[#7BA870]" />;
+    case "vault_sealed":
+      return <SolarDuotone.Lock className="w-[26px] h-[26px] text-[#D99B16]" />;
+    case "two_week_spark":
+    case "monthly_ritual":
+    case "season_keeper":
+      return <SolarDuotone.Fire className="w-[26px] h-[26px] text-[#EA580C] dark:text-[#FB923C]" />;
+    case "weekend_anchor":
+      return <SolarDuotone.Memories className="w-[26px] h-[26px] text-[#4A6CF7] dark:text-[#7DA6E8]" />;
+    case "club_365":
+      return <SolarDuotone.Crown className="w-[26px] h-[26px] text-[#D9A438]" />;
+    case "full_battery_week":
+      return <SolarDuotone.Bolt className="w-[26px] h-[26px] text-[#3E925B] dark:text-[#6EE28B]" />;
+    case "sleep_architect":
+      return <SolarDuotone.Sleeping className="w-[26px] h-[26px] text-[#5B7CFA] dark:text-[#93B4FF]" />;
+    case "golden_run":
+      return <SolarDuotone.Star className="w-[26px] h-[26px] text-[#D99B16]" />;
+    case "upward_spiral":
+      return <SolarDuotone.Pulse className="w-[26px] h-[26px] text-[#3E925B] dark:text-[#6EE28B]" />;
+    case "emotional_range":
+      return <SolarDuotone.Heart className="w-[26px] h-[26px] text-[#E05A7A]" />;
+    case "prompt_collector":
+      return <SolarDuotone.Bookmark className="w-[26px] h-[26px] text-[#D49B2A]" />;
+    case "month_of_you":
+    case "century_of_faces":
+      return <SolarDuotone.Camera className="w-[26px] h-[26px] text-[#E05A7A]" />;
+    case "photo_archive":
+      return <SolarDuotone.Gallery className="w-[26px] h-[26px] text-[#EA7C30]" />;
+    case "all_weather_soul":
+      return <SolarDuotone.CloudSun className="w-[26px] h-[26px] text-[#D49B2A]" />;
+    case "world_wanderer":
+      return <SolarDuotone.Sun className="w-[26px] h-[26px] text-[#E59A2B]" />;
+    case "plot_twist":
+      return <SolarDuotone.Sparkles className="w-[26px] h-[26px] text-[#9B7EDE]" />;
+    case "rainy_day_joy":
+      return <SolarDuotone.CloudRain className="w-[26px] h-[26px] text-[#5489C7]" />;
+    case "midnight_ink":
+      return <SolarDuotone.Moon className="w-[26px] h-[26px] text-[#7B6CF6]" />;
+    case "the_comeback":
+      return <SolarDuotone.Sunrise className="w-[26px] h-[26px] text-[#EA580C]" />;
+    default:
+      return <SolarDuotone.Trophy className="w-[26px] h-[26px] text-[#D9A438]" />;
   }
-  if (key.includes("selfie") || key.includes("photo")) {
-    return (
-      <SolarDuotone.Camera className="w-[26px] h-[26px] text-[#E05A7A]" />
-    );
-  }
-  if (key.includes("voice")) {
-    return (
-      <SolarDuotone.Mic className="w-[26px] h-[26px] text-[#2D533E] dark:text-[#7BA870]" />
-    );
-  }
-  if (key.includes("sleep") || key.includes("midnight")) {
-    return (
-      <SolarDuotone.Moon className="w-[26px] h-[26px] text-[#5B7CFA] dark:text-[#93B4FF]" />
-    );
-  }
-  if (key.includes("habit")) {
-    return (
-      <SolarDuotone.CheckSquare className="w-[26px] h-[26px] text-[#2D533E] dark:text-[#7BA870]" />
-    );
-  }
-  if (key.includes("favorite")) {
-    return (
-      <SolarDuotone.Star className="w-[26px] h-[26px] text-[#D99B16]" />
-    );
-  }
-  return <SolarDuotone.Trophy className="w-[26px] h-[26px] text-[#D9A438]" />;
 }
 
 export const AchievementsTrophyCard = React.memo(function AchievementsTrophyCard({
@@ -82,6 +106,11 @@ export const AchievementsTrophyCard = React.memo(function AchievementsTrophyCard
 
   const unlockedCount = useMemo(
     () => achievements.filter((a) => a.unlocked).length,
+    [achievements]
+  );
+
+  const secretCount = useMemo(
+    () => achievements.filter((a) => a.is_secret).length,
     [achievements]
   );
 
@@ -117,18 +146,18 @@ export const AchievementsTrophyCard = React.memo(function AchievementsTrophyCard
               </span>
             </div>
             <p className="text-[12px] text-muted-ink">
-              Collect milestones across your writing, sleep, and habits
+              Long-term milestones across your mood, sleep, voice, and memories
             </p>
           </div>
         </div>
 
-        <div className="inline-flex items-center rounded-full zine-border bg-paper-bg p-0.5 gap-0.5">
+        <div className="inline-flex flex-wrap items-center rounded-full zine-border bg-paper-bg p-0.5 gap-0.5">
           {(
             [
-              { id: "all", label: "All" },
+              { id: "all", label: `All (${achievements.length})` },
               { id: "unlocked", label: "Unlocked" },
               { id: "locked", label: "Locked" },
-              { id: "secret", label: "Secret" },
+              { id: "secret", label: `Secret (${secretCount})` },
             ] as const
           ).map((tab) => {
             const active = filter === tab.id;
@@ -137,7 +166,7 @@ export const AchievementsTrophyCard = React.memo(function AchievementsTrophyCard
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`relative rounded-full px-3 py-1 text-[11.5px] font-bold transition-colors ${
+                className={`relative rounded-full px-3 py-1 text-[11.5px] font-bold transition-colors whitespace-nowrap ${
                   active
                     ? "bg-marigold text-on-marigold zine-border"
                     : "text-muted-ink hover:text-ink"
@@ -179,7 +208,7 @@ export const AchievementsTrophyCard = React.memo(function AchievementsTrophyCard
                     </div>
                     <div className="w-full h-2 rounded-full bg-card-surface zine-border overflow-hidden">
                       <div
-                        style={{ width: `${Math.max(6, pct)}%` }}
+                        style={{ width: `${Math.max(4, pct)}%` }}
                         className="h-full rounded-full bg-forest dark:bg-sage"
                       />
                     </div>
@@ -203,7 +232,7 @@ export const AchievementsTrophyCard = React.memo(function AchievementsTrophyCard
               return (
                 <div
                   key={badge.key}
-                  className="rounded-[14px] border-[1.5px] border-[#3B3847] bg-[#25232E] text-[#EDE9FE] p-3.5 flex flex-col justify-between gap-2.5 min-h-[132px]"
+                  className="rounded-[14px] border-[1.5px] border-[#3B3847] bg-[#25232E] text-[#EDE9FE] p-3.5 flex flex-col justify-between gap-2.5 min-h-[140px]"
                 >
                   <div className="flex items-center justify-between">
                     <SolarLinear.Lock className="w-5 h-5 text-[#A78BFA]" />
@@ -215,15 +244,15 @@ export const AchievementsTrophyCard = React.memo(function AchievementsTrophyCard
                     <h3 className="font-headline text-[15px] font-bold tracking-wide">
                       ???
                     </h3>
-                    <p className="text-[11.5px] italic opacity-80 leading-snug mt-0.5">
-                      {badge.hint || "Keep journaling to discover this secret."}
+                    <p className="text-[11.5px] italic opacity-85 leading-snug mt-1">
+                      &ldquo;{badge.hint || "Keep journaling to discover this secret."}&rdquo;
                     </p>
                   </div>
                 </div>
               );
             }
 
-            const rarity = RARITY_ACCENT[badge.rarity];
+            const rarity = RARITY_ACCENT[badge.rarity] ?? RARITY_ACCENT.bronze;
             const pct = Math.min(
               100,
               Math.round((badge.current_progress / badge.target) * 100)
@@ -239,10 +268,10 @@ export const AchievementsTrophyCard = React.memo(function AchievementsTrophyCard
                     ? { borderTopColor: rarity.border, borderTopWidth: "3px" }
                     : undefined
                 }
-                className={`rounded-[14px] zine-border p-3.5 flex flex-col justify-between gap-2.5 min-h-[132px] ${
+                className={`rounded-[14px] zine-border p-3.5 flex flex-col justify-between gap-2.5 min-h-[140px] ${
                   badge.unlocked
-                    ? "bg-card-surface zine-shadow-sm"
-                    : "bg-paper-bg/75 opacity-75"
+                    ? `bg-card-surface zine-shadow-sm ${rarity.cardGlow ?? ""}`
+                    : "bg-paper-bg/75 opacity-80"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">

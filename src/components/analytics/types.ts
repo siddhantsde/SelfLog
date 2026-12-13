@@ -24,12 +24,14 @@ export interface StreakInfo {
 export interface AchievementBadgeItem {
   key: string;
   title: string;
+  category?: "first_steps" | "discipline" | "mastery" | "archive" | "secret";
   description: string;
   target: number;
   current_progress: number;
+  percent?: number;
   unlocked: boolean;
   unlocked_at: number | null;
-  rarity: "bronze" | "silver" | "gold";
+  rarity: "bronze" | "silver" | "gold" | "secret";
   is_secret: boolean;
   hint: string | null;
 }

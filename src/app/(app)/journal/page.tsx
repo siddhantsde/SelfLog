@@ -385,10 +385,21 @@ export default function JournalPage() {
     ) => {
       if (!session?.user || isHydratingRef.current) return;
 
+      const rawTextForSave = overrides?.raw_content ?? rawContent;
+      const plainDiaryText = rawTextForSave.replace(/<[^>]*>/g, " ").trim();
+      const nowLocal = new Date();
+      const localH = nowLocal.getHours();
+      const localM = nowLocal.getMinutes();
+      const isMidnightInk =
+        plainDiaryText.length > 0 &&
+        localH >= 0 &&
+        (localH < 3 || (localH === 3 && localM <= 30));
+
       const payload = {
         entry_date: selectedDate,
         chapter_title: overrides?.chapter_title ?? chapterTitle,
-        raw_content: overrides?.raw_content ?? rawContent,
+        raw_content: rawTextForSave,
+        is_midnight_ink: isMidnightInk,
         cleaned_content:
           overrides?.cleaned_content !== undefined
             ? overrides.cleaned_content

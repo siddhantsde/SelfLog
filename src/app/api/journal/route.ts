@@ -42,6 +42,8 @@ function parseDiarySections(raw: string | null | undefined) {
     memories_today: "",
     font_style: "handwriting" as "handwriting" | "book" | "clean",
     prompt_answers: [] as Array<{ id: string; prompt: string; answer: string }>,
+    location_weather: null as Record<string, unknown> | null,
+    midnight_ink: false,
   };
   if (!raw) return empty;
   try {
@@ -88,6 +90,7 @@ function parseDiarySections(raw: string | null | undefined) {
       font_style: font,
       prompt_answers: promptAnswers,
       location_weather: locationWeather,
+      midnight_ink: parsed.midnight_ink === true,
     };
   } catch {
     return empty;
@@ -260,6 +263,7 @@ export async function PUT(request: Request) {
         letting_go?: string;
         font_style?: "handwriting" | "book" | "clean";
       };
+      is_midnight_ink?: boolean;
       silent_paper?: number;
     };
 
@@ -344,9 +348,16 @@ export async function PUT(request: Request) {
     }
 
     let diarySectionsJson = cur?.diarySectionsJson ?? "{}";
+    const curSections = parseDiarySections(cur?.diarySectionsJson);
     if (body.diary_sections && typeof body.diary_sections === "object") {
       const normalized = parseDiarySections(JSON.stringify(body.diary_sections));
+      if (curSections.midnight_ink || body.is_midnight_ink === true) {
+        normalized.midnight_ink = true;
+      }
       diarySectionsJson = JSON.stringify(normalized);
+    } else if (body.is_midnight_ink === true && !curSections.midnight_ink) {
+      curSections.midnight_ink = true;
+      diarySectionsJson = JSON.stringify(curSections);
     }
 
     const sanitizedRaw =
