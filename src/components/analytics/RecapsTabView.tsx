@@ -59,11 +59,9 @@ function exportRecapPng(recap: RecapBucket) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  // Graph-paper cream background
   ctx.fillStyle = "#F7F6EE";
   ctx.fillRect(0, 0, 1080, 1350);
 
-  // Subtle graph grid
   ctx.strokeStyle = "rgba(35, 39, 33, 0.06)";
   ctx.lineWidth = 1;
   for (let x = 0; x <= 1080; x += 36) {
@@ -79,7 +77,6 @@ function exportRecapPng(recap: RecapBucket) {
     ctx.stroke();
   }
 
-  // Main zine card shadow + surface
   ctx.fillStyle = "#232721";
   drawRoundedRect(ctx, 76, 86, 940, 1180, 32);
   ctx.fill();
@@ -91,12 +88,10 @@ function exportRecapPng(recap: RecapBucket) {
   ctx.strokeStyle = "#232721";
   ctx.stroke();
 
-  // Top accent strip
   ctx.fillStyle = "#A8C98E";
   drawRoundedRect(ctx, 118, 126, 840, 14, 7);
   ctx.fill();
 
-  // Header
   ctx.fillStyle = "#2D533E";
   ctx.font = "700 26px system-ui, -apple-system, sans-serif";
   ctx.fillText("SELFLOG RECAP", 118, 198);
@@ -113,7 +108,6 @@ function exportRecapPng(recap: RecapBucket) {
     322
   );
 
-  // 4-up stats grid
   const energyRounded =
     recap.avg_energy !== null
       ? Math.min(5, Math.max(1, Math.round(recap.avg_energy)))
@@ -159,7 +153,6 @@ function exportRecapPng(recap: RecapBucket) {
     ctx.fillText(st.val, bx + 28, by + 124);
   });
 
-  // Highlights box
   ctx.fillStyle = "#FBF3D6";
   drawRoundedRect(ctx, 118, 804, 840, 210, 22);
   ctx.fill();
@@ -183,19 +176,17 @@ function exportRecapPng(recap: RecapBucket) {
 
   const bestDayText = recap.best_day
     ? `Best day: ${formatBestDayDate(recap.best_day.date)} (${recap.best_day.day_score}/10)`
-    : `${recap.total_words.toLocaleString()} words written`;
+    : `${recap.days_logged} days captured`;
   ctx.fillText(bestDayText, 148, 968);
 
-  // Writing + photos footer
   ctx.fillStyle = "#232721";
   ctx.font = "600 28px system-ui, -apple-system, sans-serif";
   ctx.fillText(
-    `${recap.total_words.toLocaleString()} words written  •  ${recap.photos_count} photos preserved`,
+    `${recap.photos_count} photos preserved  •  ${recap.voice_count} voice notes`,
     118,
     1086
   );
 
-  // Mood ribbon
   const totalM = MOOD_KEYS.reduce((s, m) => s + (recap.mood_counts[m] ?? 0), 0);
   if (totalM > 0) {
     let curX = 118;
@@ -234,12 +225,17 @@ export function RecapsTabView({ recaps }: { recaps: RecapsPayload }) {
 
   if (!current) {
     return (
-      <div className="max-w-[820px] mx-auto rounded-[16px] border-[1.5px] border-[#232721] dark:border-[#333931] bg-[#FFFDF9] dark:bg-[#1C1F1B] zine-shadow p-8 text-center">
-        <p className="text-[14px] text-muted-ink">
-          Start logging in Journal to build your weekly, monthly, and yearly
-          recaps.
-        </p>
-      </div>
+      <section className="space-y-3">
+        <h2 className="font-headline text-[17px] sm:text-[18px] font-semibold tracking-[-0.02em] text-ink">
+          Your Recaps
+        </h2>
+        <div className="rounded-[16px] border-[1.5px] border-[#232721] dark:border-[#333931] bg-[#FFFDF9] dark:bg-[#1C1F1B] zine-shadow p-6 text-center">
+          <p className="text-[13.5px] text-muted-ink">
+            Start logging in Journal to build your weekly, monthly, and yearly
+            recaps.
+          </p>
+        </div>
+      </section>
     );
   }
 
@@ -261,84 +257,90 @@ export function RecapsTabView({ recaps }: { recaps: RecapsPayload }) {
     : null;
 
   return (
-    <div className="max-w-[820px] mx-auto space-y-5">
-      {/* Top Control Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center rounded-full bg-card-surface border-[1.5px] border-[#232721] dark:border-[#333931] p-0.5 gap-0.5">
-          {PERIOD_TABS.map((t) => {
-            const active = period === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setPeriod(t.id)}
-                className={`rounded-full px-3.5 py-1 text-[12px] font-semibold transition-colors ${
-                  active
-                    ? "bg-[#F4CE65] text-[#232721] dark:bg-[#E2BE5C] dark:text-[#121411]"
-                    : "text-muted-ink hover:text-ink"
-                }`}
-              >
-                {t.label}
-              </button>
-            );
-          })}
+    <section className="space-y-3.5">
+      {/* Section Header + Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-3 flex-wrap">
+          <h2 className="font-headline text-[17px] sm:text-[18px] font-semibold tracking-[-0.02em] text-ink">
+            Your Recaps
+          </h2>
+          <div className="inline-flex items-center rounded-full bg-card-surface border-[1.5px] border-[#232721] dark:border-[#333931] p-0.5 gap-0.5">
+            {PERIOD_TABS.map((t) => {
+              const active = period === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setPeriod(t.id)}
+                  className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors ${
+                    active
+                      ? "bg-[#F4CE65] text-[#232721] dark:bg-[#E2BE5C] dark:text-[#121411]"
+                      : "text-muted-ink hover:text-ink"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Fixed-Width < Prev | Label | Next > Navigator */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        {/* Fixed-Width < Prev | Label | Next > + Save Card */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              disabled={safeIdx >= list.length - 1}
+              onClick={() => setIndex((i) => Math.min(list.length - 1, i + 1))}
+              aria-label="Previous period"
+              className="w-8 h-8 shrink-0 rounded-full border-[1.5px] border-[#232721] dark:border-[#333931] bg-card-surface flex items-center justify-center text-ink hover:bg-paper-hover disabled:opacity-35 transition-colors"
+            >
+              <SolarLinear.ChevronLeft className="w-4 h-4" />
+            </button>
+            <span className="w-[148px] sm:w-[164px] text-center whitespace-nowrap truncate text-[12.5px] font-semibold text-ink tabular-nums shrink-0">
+              {current.label}
+            </span>
+            <button
+              type="button"
+              disabled={safeIdx <= 0}
+              onClick={() => setIndex((i) => Math.max(0, i - 1))}
+              aria-label="Next period"
+              className="w-8 h-8 shrink-0 rounded-full border-[1.5px] border-[#232721] dark:border-[#333931] bg-card-surface flex items-center justify-center text-ink hover:bg-paper-hover disabled:opacity-35 transition-colors"
+            >
+              <SolarLinear.ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
           <button
             type="button"
-            disabled={safeIdx >= list.length - 1}
-            onClick={() => setIndex((i) => Math.min(list.length - 1, i + 1))}
-            aria-label="Previous period"
-            className="w-8 h-8 shrink-0 rounded-full border-[1.5px] border-[#232721] dark:border-[#333931] bg-card-surface flex items-center justify-center text-ink hover:bg-paper-hover disabled:opacity-35 transition-colors"
+            onClick={() => exportRecapPng(current)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-[#FFFDF9] border-[1.5px] border-[#232721] dark:border-[#333931] px-3.5 py-1.5 text-[11.5px] font-semibold hover:opacity-95 transition-opacity shrink-0"
           >
-            <SolarLinear.ChevronLeft className="w-4 h-4" />
-          </button>
-          <span className="w-[156px] sm:w-[176px] text-center whitespace-nowrap truncate text-[13px] font-semibold text-ink tabular-nums shrink-0">
-            {current.label}
-          </span>
-          <button
-            type="button"
-            disabled={safeIdx <= 0}
-            onClick={() => setIndex((i) => Math.max(0, i - 1))}
-            aria-label="Next period"
-            className="w-8 h-8 shrink-0 rounded-full border-[1.5px] border-[#232721] dark:border-[#333931] bg-card-surface flex items-center justify-center text-ink hover:bg-paper-hover disabled:opacity-35 transition-colors"
-          >
-            <SolarLinear.ChevronRight className="w-4 h-4" />
+            <SolarLinear.Download className="w-3.5 h-3.5" />
+            <span>Save Card</span>
           </button>
         </div>
       </div>
 
       {/* Signature Recap Card */}
       <article className="rounded-[18px] border-[1.5px] border-[#232721] dark:border-[#333931] bg-[#FFFDF9] dark:bg-[#1C1F1B] zine-shadow overflow-hidden">
-        {/* Top Sage/Gold Accent Strip */}
         <div className="h-2 w-full bg-gradient-to-r from-[#A8C98E] via-[#F4CE65] to-[#2D533E] dark:from-[#3D7356] dark:via-[#E2BE5C] dark:to-[#7BA870]" />
 
         <div className="p-5 sm:p-6 flex flex-col gap-5">
           {/* Card Header */}
-          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-dashed border-paper-grid">
-            <div className="flex flex-col gap-1">
-              <h2 className="font-headline text-[24px] sm:text-[28px] font-semibold tracking-[-0.02em] text-ink leading-tight">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-dashed border-paper-grid">
+            <div className="flex flex-col gap-0.5">
+              <h3 className="font-headline text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] text-ink leading-tight">
                 {current.label}
-              </h2>
-              <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted-ink">
-                <span>{current.date_range}</span>
-                <span>•</span>
-                <span className="rounded-full bg-[#E6F3E8] text-[#1D5231] dark:bg-[#1D3125] dark:text-[#8CD49B] px-2.5 py-0.5 text-[11.5px] font-bold tabular-nums">
-                  {current.days_logged} / {current.total_days_in_period} days logged
-                </span>
-              </div>
+              </h3>
+              <span className="text-[12.5px] text-muted-ink">
+                {current.date_range}
+              </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => exportRecapPng(current)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-[#FFFDF9] border-[1.5px] border-[#232721] dark:border-[#333931] px-4 py-1.5 text-[12px] font-semibold hover:opacity-95 transition-opacity shrink-0"
-            >
-              <SolarLinear.Download className="w-3.5 h-3.5" />
-              <span>Save Card</span>
-            </button>
+            <span className="rounded-full bg-[#E6F3E8] text-[#1D5231] dark:bg-[#1D3125] dark:text-[#8CD49B] px-3 py-1 text-[12px] font-bold tabular-nums">
+              {current.days_logged} / {current.total_days_in_period} days logged
+            </span>
           </div>
 
           {/* Core 4-Up Stats Grid */}
@@ -457,10 +459,10 @@ export function RecapsTabView({ recaps }: { recaps: RecapsPayload }) {
               )}
             </div>
 
-            {/* Best Day & Writing */}
+            {/* Best Day & Media Saved */}
             <div className="rounded-[12px] border border-[#232721]/12 dark:border-[#333931] bg-paper-bg/50 p-3.5 flex flex-col justify-between gap-2.5">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
-                Best Day &amp; Writing
+                Best Day &amp; Memories
               </span>
 
               {current.best_day ? (
@@ -495,9 +497,9 @@ export function RecapsTabView({ recaps }: { recaps: RecapsPayload }) {
               )}
 
               <div className="flex items-center gap-3 text-[12px] font-medium text-muted-ink tabular-nums">
-                <span>{current.total_words.toLocaleString()} words written</span>
-                <span>•</span>
                 <span>{current.photos_count} photos preserved</span>
+                <span>•</span>
+                <span>{current.voice_count} voice notes</span>
               </div>
             </div>
           </div>
@@ -530,6 +532,6 @@ export function RecapsTabView({ recaps }: { recaps: RecapsPayload }) {
           )}
         </div>
       </article>
-    </div>
+    </section>
   );
 }

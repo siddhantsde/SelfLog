@@ -8,6 +8,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -230,16 +231,24 @@ export function TrendsChartCard({
                   axisLine={false}
                 />
                 <Tooltip content={renderTooltip} />
+                <ReferenceArea
+                  y1={7}
+                  y2={9}
+                  fill="#7BA870"
+                  fillOpacity={0.14}
+                  ifOverflow="extendDomain"
+                  label={{
+                    value: "7–9h Ideal Zone",
+                    position: "insideTopLeft",
+                    fill: isDark ? "#8CD49B" : "#2D533E",
+                    fontSize: 10,
+                    fontWeight: 600,
+                  }}
+                />
                 <ReferenceLine
                   y={7.5}
                   stroke={isDark ? "#E2BE5C" : "#D99B16"}
                   strokeDasharray="4 4"
-                  label={{
-                    value: "7.5h target",
-                    position: "insideTopRight",
-                    fill: isDark ? "#E2BE5C" : "#9A6B06",
-                    fontSize: 10,
-                  }}
                 />
                 <Bar
                   dataKey="sleep_hours"

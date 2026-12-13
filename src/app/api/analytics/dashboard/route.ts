@@ -283,6 +283,7 @@ function buildRecapBucket(
     weather: ParsedLocationWeather;
     words: number;
     photos: number;
+    hasVoice: boolean;
     isNonEmpty: boolean;
   }>
 ): RecapBucket {
@@ -305,6 +306,7 @@ function buildRecapBucket(
   const sleeps: number[] = [];
   let totalWords = 0;
   let photosCount = 0;
+  let voiceCount = 0;
   let bestDay: RecapBucket["best_day"] = null;
 
   for (const e of nonEmpty) {
@@ -336,6 +338,7 @@ function buildRecapBucket(
     }
     totalWords += e.words;
     photosCount += e.photos;
+    if (e.hasVoice) voiceCount++;
   }
 
   let topMood: NewMoodKey | null = null;
@@ -379,6 +382,7 @@ function buildRecapBucket(
     top_weather: topWeather,
     total_words: totalWords,
     photos_count: photosCount,
+    voice_count: voiceCount,
     best_day: bestDay,
     mood_counts: moodCounts,
   };
@@ -539,6 +543,20 @@ export async function GET(request: Request) {
       4: 0,
       5: 0,
     };
+    const energySleeps: Record<1 | 2 | 3 | 4 | 5, number[]> = {
+      1: [],
+      2: [],
+      3: [],
+      4: [],
+      5: [],
+    };
+    const energyScores: Record<1 | 2 | 3 | 4 | 5, number[]> = {
+      1: [],
+      2: [],
+      3: [],
+      4: [],
+      5: [],
+    };
     const emotionCounts = new Map<string, number>();
     const cityCounts = new Map<string, number>();
     const weatherAgg = new Map<
@@ -566,6 +584,8 @@ export async function GET(request: Request) {
         if (r.energy !== null) {
           rangeEnergies.push(r.energy);
           energyCounts[r.energy]++;
+          if (r.sleepHours !== null) energySleeps[r.energy].push(r.sleepHours);
+          if (r.dayScore !== null) energyScores[r.energy].push(r.dayScore);
         }
         if (r.sleepHours !== null) rangeSleeps.push(r.sleepHours);
         for (const em of r.emotions) {
@@ -650,7 +670,41 @@ export async function GET(request: Request) {
         totalEnergyDays > 0
           ? Math.round((energyCounts[em.level] / totalEnergyDays) * 100)
           : 0,
+      avg_sleep_hours: avgNums(energySleeps[em.level], 1),
+      avg_day_score: avgNums(energyScores[em.level], 1),
     }));
+
+    const LIGHT_EMOTIONS = new Set([
+      "loved",
+      "calm",
+      "excited",
+      "grateful",
+      "confident",
+    ]);
+    const HEAVY_EMOTIONS = new Set([
+      "tired",
+      "anxious",
+      "frustrated",
+      "lonely",
+      "sad",
+      "overwhelmed",
+      "confused",
+    ]);
+    let lightCount = 0;
+    let heavyCount = 0;
+    for (const [emId, cnt] of emotionCounts.entries()) {
+      if (LIGHT_EMOTIONS.has(emId)) lightCount += cnt;
+      else if (HEAVY_EMOTIONS.has(emId)) heavyCount += cnt;
+    }
+    const totalBalance = lightCount + heavyCount;
+    const lightPercent =
+      totalBalance > 0 ? Math.round((lightCount / totalBalance) * 100) : 0;
+    const emotionBalance = {
+      light_count: lightCount,
+      heavy_count: heavyCount,
+      light_percent: lightPercent,
+      heavy_percent: totalBalance > 0 ? 100 - lightPercent : 0,
+    };
 
     const topEmotions = EMOTION_META.map((em) => {
       const cnt = emotionCounts.get(em.id) ?? 0;
@@ -964,6 +1018,7 @@ export async function GET(request: Request) {
       mood_breakdown: moodBreakdown,
       energy_breakdown: energyBreakdown,
       top_emotions: topEmotions,
+      emotion_balance: emotionBalance,
       weather_stats: weatherStats,
       correlations,
       activity_graph_365d: activityGraph365d,
@@ -981,6 +1036,8 @@ export async function GET(request: Request) {
       },
       achievements,
       closest_next: closestNext,
+      latest_letter: letters[0] ?? null,
+      past_letters: letters,
     });
   } catch (error) {
     console.error("GET /api/analytics/dashboard failed:", error);

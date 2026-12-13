@@ -284,12 +284,6 @@ export function YearInPixelsCard({
                         .join(" ")}
                     </span>
                   )}
-
-                  {inspectedDay.words > 0 && (
-                    <span className="text-muted-ink tabular-nums">
-                      {inspectedDay.words} words
-                    </span>
-                  )}
                 </>
               )}
             </div>

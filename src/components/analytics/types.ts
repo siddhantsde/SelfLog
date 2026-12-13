@@ -1,7 +1,8 @@
+import type { WeeklyLetterItem } from "@/components/insights/SundayLetterCard";
 import type { JournalModuleKey } from "@/lib/journal-modules";
 
 export type AnalyticsRange = "7" | "30" | "365" | "all";
-export type AnalyticsTabId = "insights" | "recaps" | "trophies";
+export type AnalyticsTabId = "insights" | "trophies" | "reflections";
 export type NewMoodKey = "rough" | "bad" | "okay" | "good" | "amazing";
 export type WeatherIconKey =
   | "clear"
@@ -72,6 +73,15 @@ export interface EnergyBreakdownItem {
   label: string;
   count: number;
   percent: number;
+  avg_sleep_hours: number | null;
+  avg_day_score: number | null;
+}
+
+export interface EmotionBalancePayload {
+  light_count: number;
+  heavy_count: number;
+  light_percent: number;
+  heavy_percent: number;
 }
 
 export interface EmotionRankItem {
@@ -143,6 +153,7 @@ export interface RecapBucket {
   } | null;
   total_words: number;
   photos_count: number;
+  voice_count: number;
   best_day: {
     date: string;
     day_score: number;
@@ -165,6 +176,7 @@ export interface AnalyticsDashboardPayload {
   mood_breakdown: MoodBreakdownItem[];
   energy_breakdown: EnergyBreakdownItem[];
   top_emotions: EmotionRankItem[];
+  emotion_balance: EmotionBalancePayload;
   weather_stats: WeatherStatsPayload;
   correlations: CorrelationsPayload;
   activity_graph_365d: ActivityGraphDay[];
@@ -172,4 +184,6 @@ export interface AnalyticsDashboardPayload {
   streak: StreakInfo;
   achievements: AchievementBadgeItem[];
   closest_next: AchievementBadgeItem[];
+  latest_letter: WeeklyLetterItem | null;
+  past_letters: WeeklyLetterItem[];
 }
