@@ -1,9 +1,17 @@
-import type { WeeklyLetterItem } from "@/components/insights/SundayLetterCard";
 import type { JournalModuleKey } from "@/lib/journal-modules";
 
-export type AnalyticsRange = "month" | "year" | "all";
-export type AnalyticsTabId = "life" | "trophies" | "reflections";
-export type CanonicalMood = "great" | "good" | "okay" | "low" | "tough";
+export type AnalyticsRange = "7" | "30" | "365" | "all";
+export type AnalyticsTabId = "insights" | "recaps" | "trophies";
+export type NewMoodKey = "rough" | "bad" | "okay" | "good" | "amazing";
+export type WeatherIconKey =
+  | "clear"
+  | "partly_cloudy"
+  | "cloudy"
+  | "fog"
+  | "drizzle"
+  | "rain"
+  | "snow"
+  | "storm";
 
 export interface StreakInfo {
   current_streak: number;
@@ -11,88 +19,6 @@ export interface StreakInfo {
   streak_freezes_available: number;
   freeze_used_yesterday: boolean;
   flame_tier: "spark" | "steady" | "blaze" | "golden";
-}
-
-export interface LifeProofData {
-  era_title: string;
-  era_subtitle: string;
-  total_words: number;
-  book_pages: number;
-  voice_minutes: number;
-  days_captured: number;
-  photos_preserved: number;
-  best_streak: number;
-}
-
-export interface BestDayFormulaData {
-  ready: boolean;
-  days_needed: number;
-  best_avg_score: number;
-  best_sleep_hours: number | null;
-  best_screen_hours: number | null;
-  rough_avg_sleep: number | null;
-  rough_avg_screen: number | null;
-}
-
-export interface TimeReclaimedData {
-  has_comparison: boolean;
-  hours_won_back: number;
-  screen_delta_min_per_day: number;
-  sleep_bank_hours: number;
-  avg_sleep_hours: number | null;
-  avg_screen_time_min: number | null;
-}
-
-export interface WeekdayRhythmItem {
-  day: string;
-  avg_score: number | null;
-  count: number;
-  is_peak: boolean;
-  is_toughest: boolean;
-}
-
-export interface HallOfFameData {
-  best_day: {
-    date: string;
-    day_score: number;
-    mood: CanonicalMood | null;
-    chapter_title: string | null;
-    preview_photo_url: string | null;
-  } | null;
-  longest_page: {
-    date: string;
-    word_count: number;
-    chapter_title: string | null;
-  } | null;
-  biggest_plot_twist: {
-    from_date: string;
-    from_score: number;
-    to_date: string;
-    to_score: number;
-    jump: number;
-  } | null;
-  best_streak_record: {
-    best_streak: number;
-    total_days: number;
-  };
-}
-
-export interface DailySeriesPoint {
-  date: string;
-  day_score: number | null;
-  mood: CanonicalMood | null;
-  chapter_title: string | null;
-  sleep_hours: number | null;
-  screen_time_min: number | null;
-  word_count: number;
-}
-
-export interface HeatmapPixel {
-  date: string;
-  day_score: number | null;
-  mood: CanonicalMood | null;
-  has_entry: boolean;
-  is_freeze: boolean;
 }
 
 export interface AchievementBadgeItem {
@@ -108,20 +34,140 @@ export interface AchievementBadgeItem {
   hint: string | null;
 }
 
+export interface AnalyticsKpis {
+  avg_day_score: number | null;
+  prev_avg_day_score: number | null;
+  top_mood: NewMoodKey | null;
+  top_mood_percent: number;
+  avg_energy: number | null;
+  avg_energy_label: string | null;
+  avg_sleep_hours: number | null;
+  days_logged: number;
+  total_words: number;
+}
+
+export interface DailyTrendPoint {
+  date: string;
+  label: string;
+  day_score: number | null;
+  mood: NewMoodKey | null;
+  mood_score: number | null;
+  energy_level: number | null;
+  sleep_hours: number | null;
+  weather_condition: string | null;
+  words: number;
+}
+
+export interface MoodBreakdownItem {
+  mood: NewMoodKey;
+  label: string;
+  count: number;
+  percent: number;
+}
+
+export interface EnergyBreakdownItem {
+  level: 1 | 2 | 3 | 4 | 5;
+  label: string;
+  count: number;
+  percent: number;
+}
+
+export interface EmotionRankItem {
+  id: string;
+  label: string;
+  count: number;
+  percent: number;
+}
+
+export interface WeatherStatItem {
+  icon_key: WeatherIconKey;
+  label: string;
+  count: number;
+  avg_temp_c: number | null;
+  avg_day_score: number | null;
+  top_mood: NewMoodKey | null;
+}
+
+export interface WeatherStatsPayload {
+  conditions: WeatherStatItem[];
+  most_visited_city: string | null;
+  total_weather_days: number;
+}
+
+export interface CorrelationInsight {
+  id: string;
+  tone: "sage" | "gold" | "sky";
+  title: string;
+  detail: string;
+}
+
+export interface CorrelationsPayload {
+  items: CorrelationInsight[];
+  days_needed: number;
+}
+
+export interface ActivityGraphDay {
+  date: string;
+  activity_level: 0 | 1 | 2 | 3 | 4;
+  rating_level: 0 | 1 | 2 | 3 | 4;
+  mood_level: 0 | 1 | 2 | 3 | 4;
+  energy_level: 0 | 1 | 2 | 3 | 4;
+  day_score: number | null;
+  mood: NewMoodKey | null;
+  energy_raw: number | null;
+  sleep_hours: number | null;
+  weather_condition: string | null;
+  weather_temp_c: number | null;
+  words: number;
+  has_photo: boolean;
+  has_voice: boolean;
+}
+
+export interface RecapBucket {
+  id: string;
+  label: string;
+  date_range: string;
+  days_logged: number;
+  total_days_in_period: number;
+  avg_day_score: number | null;
+  top_mood: NewMoodKey | null;
+  avg_energy: number | null;
+  avg_sleep_hours: number | null;
+  top_emotions: string[];
+  top_weather: {
+    icon_key: WeatherIconKey;
+    label: string;
+    avg_temp_c: number | null;
+  } | null;
+  total_words: number;
+  photos_count: number;
+  best_day: {
+    date: string;
+    day_score: number;
+    mood: NewMoodKey | null;
+  } | null;
+  mood_counts: Record<NewMoodKey, number>;
+}
+
+export interface RecapsPayload {
+  weekly: RecapBucket[];
+  monthly: RecapBucket[];
+  yearly: RecapBucket[];
+}
+
 export interface AnalyticsDashboardPayload {
   range: AnalyticsRange;
   enabled_modules: JournalModuleKey[];
-  journal_modules_json: string;
+  kpis: AnalyticsKpis;
+  daily_series: DailyTrendPoint[];
+  mood_breakdown: MoodBreakdownItem[];
+  energy_breakdown: EnergyBreakdownItem[];
+  top_emotions: EmotionRankItem[];
+  weather_stats: WeatherStatsPayload;
+  correlations: CorrelationsPayload;
+  activity_graph_365d: ActivityGraphDay[];
+  recaps: RecapsPayload;
   streak: StreakInfo;
-  life_proof: LifeProofData;
-  best_day_formula: BestDayFormulaData;
-  time_reclaimed: TimeReclaimedData;
-  weekday_rhythm: WeekdayRhythmItem[];
-  hall_of_fame: HallOfFameData;
-  daily_series: DailySeriesPoint[];
-  heatmap_90d: HeatmapPixel[];
   achievements: AchievementBadgeItem[];
   closest_next: AchievementBadgeItem[];
-  latest_letter: WeeklyLetterItem | null;
-  past_letters: WeeklyLetterItem[];
 }
