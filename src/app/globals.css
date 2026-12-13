@@ -496,3 +496,26 @@ html.dark .diary-tiptap .ProseMirror {
   padding: 0 2px;
   border-radius: 3px;
 }
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (hover: none) {
+  button:active,
+  a:active {
+    transform: scale(0.97);
+    opacity: 0.92;
+  }
+}

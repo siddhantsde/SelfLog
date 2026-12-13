@@ -20,7 +20,7 @@ export function MoodDonutCard({
   breakdown: MoodBreakdownItem[];
   isDark: boolean;
 }) {
-  const [hoveredMood, setHoveredMood] = useState<NewMoodKey | null>(null);
+  const [selectedMood, setSelectedMood] = useState<NewMoodKey | null>(null);
 
   const totalCount = useMemo(
     () => breakdown.reduce((sum, m) => sum + m.count, 0),
@@ -38,7 +38,11 @@ export function MoodDonutCard({
   }, [nonZeroSlices]);
 
   const activeMood =
-    (hoveredMood && breakdown.find((m) => m.mood === hoveredMood)) || topMood;
+    (selectedMood && breakdown.find((m) => m.mood === selectedMood)) || topMood;
+
+  const toggleMood = (mood: NewMoodKey) => {
+    setSelectedMood((prev) => (prev === mood ? null : mood));
+  };
 
   return (
     <section className="rounded-[16px] border-[1.5px] border-[#232721] dark:border-[#333931] bg-[#FFFDF9] dark:bg-[#1C1F1B] zine-shadow p-4 sm:p-5 flex flex-col gap-3">
@@ -75,15 +79,14 @@ export function MoodDonutCard({
                   stroke={isDark ? "#1C1F1B" : "#FFFDF9"}
                   strokeWidth={2}
                   isAnimationActive={false}
-                  onMouseEnter={(_, idx) => {
+                  onClick={(_, idx) => {
                     const item = nonZeroSlices[idx];
-                    if (item) setHoveredMood(item.mood);
+                    if (item) toggleMood(item.mood);
                   }}
-                  onMouseLeave={() => setHoveredMood(null)}
                 >
                   {nonZeroSlices.map((entry) => {
                     const dimmed =
-                      hoveredMood !== null && hoveredMood !== entry.mood;
+                      selectedMood !== null && selectedMood !== entry.mood;
                     return (
                       <Cell
                         key={entry.mood}
@@ -108,30 +111,25 @@ export function MoodDonutCard({
                   {activeMood.percent}%
                 </span>
                 <span className="text-[11px] font-semibold text-muted-ink leading-none">
-                  {activeMood.label}
+                  {activeMood.label} · {activeMood.count}d
                 </span>
               </div>
             )}
           </div>
 
-          {/* 5-Pill Interactive Legend Strip */}
+          {/* 5-Pill Tap Legend Strip */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
             {breakdown.map((m) => {
-              const isHighlighted = hoveredMood === m.mood;
+              const isSelected = selectedMood === m.mood;
               return (
                 <button
                   key={m.mood}
                   type="button"
-                  onMouseEnter={() => m.count > 0 && setHoveredMood(m.mood)}
-                  onMouseLeave={() => setHoveredMood(null)}
-                  onClick={() =>
-                    m.count > 0 &&
-                    setHoveredMood((prev) => (prev === m.mood ? null : m.mood))
-                  }
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors tabular-nums ${
-                    isHighlighted
-                      ? "border-[#232721] dark:border-[#ECECE3] bg-paper-hover text-ink"
-                      : "border-[#232721]/15 dark:border-[#333931] bg-paper-bg/60 text-muted-ink hover:text-ink"
+                  onClick={() => m.count > 0 && toggleMood(m.mood)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-transform active:scale-95 tabular-nums ${
+                    isSelected
+                      ? "ring-2 ring-[#232721] dark:ring-[#F4CE65] border-[#232721] dark:border-[#F4CE65] bg-paper-hover text-ink"
+                      : "border-[#232721]/15 dark:border-[#333931] bg-paper-bg/60 text-muted-ink"
                   }`}
                 >
                   <span

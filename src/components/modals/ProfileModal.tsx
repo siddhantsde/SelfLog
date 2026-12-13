@@ -237,17 +237,18 @@ export function ProfileModal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: SILKY_EASE }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 backdrop-blur-xs overflow-hidden"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-xs overflow-hidden"
         >
           <motion.div
             key="profile-modal-card"
-            initial={{ opacity: 0, scale: 0.94, y: 14 }}
+            initial={{ opacity: 0, scale: 0.96, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            transition={{ duration: 0.26, ease: SILKY_EASE }}
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
+            transition={{ duration: 0.2, ease: SILKY_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[500px] rounded-[22px] zine-border zine-shadow bg-card-surface text-ink overflow-hidden"
+            className="w-full max-w-[500px] max-h-[90vh] overflow-y-auto rounded-t-[24px] rounded-b-none sm:rounded-[20px] zine-border zine-shadow bg-card-surface text-ink pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-0 animate-[sheetUp_180ms_ease-out] sm:animate-none"
           >
+            <div className="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mt-2.5 sm:hidden" />
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3 border-b border-paper-grid bg-paper-bg/65">
               <div className="flex items-center gap-2">

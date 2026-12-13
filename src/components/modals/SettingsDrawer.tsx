@@ -267,19 +267,21 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-end sm:items-stretch justify-end bg-black/35 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="settings-drawer-title"
         >
-          <div className="flex-1" onClick={onClose} />
+          <div className="hidden sm:block flex-1" onClick={onClose} />
+          <div className="sm:hidden fixed inset-0" onClick={onClose} />
           <motion.aside
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
-            className="w-full max-w-sm h-full graph-paper-bg border-l-[1.5px] border-outline p-6 flex flex-col justify-between overflow-y-auto text-ink"
+            initial={{ opacity: 0.9, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+            className="relative z-10 w-full max-h-[88vh] sm:max-h-full sm:max-w-sm sm:h-full graph-paper-bg rounded-t-[24px] rounded-b-none sm:rounded-none border-t-[1.5px] sm:border-t-0 sm:border-l-[1.5px] border-outline p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-6 flex flex-col justify-between overflow-y-auto text-ink"
           >
+            <div className="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mb-3 sm:hidden shrink-0" />
             <div className="flex flex-col gap-5">
               <div className="flex items-center justify-between">
                 <div>

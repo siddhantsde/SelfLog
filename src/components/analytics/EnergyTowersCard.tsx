@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ENERGY_OPTIONS,
   EnergyBatteryIcon,
@@ -20,11 +20,6 @@ export function EnergyTowersCard({
 }: {
   breakdown: EnergyBreakdownItem[];
 }) {
-  const [hoveredLevel, setHoveredLevel] = useState<1 | 2 | 3 | 4 | 5 | null>(
-    null
-  );
-
-  // Order left-to-right: Drained (1) -> Fully charged (5)
   const ordered = useMemo(() => {
     const byLevel = new Map(breakdown.map((b) => [b.level, b]));
     return ([1, 2, 3, 4, 5] as const).map(
@@ -49,9 +44,25 @@ export function EnergyTowersCard({
     [ordered]
   );
 
-  const inspected = hoveredLevel
-    ? ordered.find((o) => o.level === hoveredLevel) ?? null
-    : null;
+  // Default to the most frequent logged energy level (or highest logged level)
+  const defaultLevel = useMemo(() => {
+    const nonZero = ordered.filter((o) => o.count > 0);
+    if (nonZero.length === 0) return 3 as const;
+    return [...nonZero].sort((a, b) =>
+      b.count !== a.count ? b.count - a.count : b.level - a.level
+    )[0].level;
+  }, [ordered]);
+
+  const [selectedLevel, setSelectedLevel] = useState<1 | 2 | 3 | 4 | 5>(
+    defaultLevel
+  );
+
+  useEffect(() => {
+    setSelectedLevel(defaultLevel);
+  }, [defaultLevel]);
+
+  const inspected =
+    ordered.find((o) => o.level === selectedLevel) ?? ordered[2];
 
   return (
     <section className="rounded-[16px] border-[1.5px] border-[#232721] dark:border-[#333931] bg-[#FFFDF9] dark:bg-[#1C1F1B] zine-shadow p-4 sm:p-5 flex flex-col gap-3">
@@ -80,20 +91,14 @@ export function EnergyTowersCard({
                 item.count > 0
                   ? Math.max(18, Math.round((item.count / maxCount) * 100))
                   : 8;
-              const isActive = hoveredLevel === item.level;
+              const isActive = selectedLevel === item.level;
 
               return (
                 <button
                   key={item.level}
                   type="button"
-                  onMouseEnter={() => setHoveredLevel(item.level)}
-                  onMouseLeave={() => setHoveredLevel(null)}
-                  onClick={() =>
-                    setHoveredLevel((prev) =>
-                      prev === item.level ? null : item.level
-                    )
-                  }
-                  className="h-full flex flex-col items-center justify-end gap-1.5 group focus:outline-none"
+                  onClick={() => setSelectedLevel(item.level)}
+                  className="h-full flex flex-col items-center justify-end gap-1.5 active:scale-95 transition-transform duration-100 focus:outline-none"
                 >
                   <span className="text-[11px] font-semibold text-ink tabular-nums leading-none">
                     {item.count}
@@ -101,12 +106,11 @@ export function EnergyTowersCard({
 
                   {/* Battery Column Tower */}
                   <div className="w-full max-w-[44px] flex-1 flex flex-col items-center justify-end">
-                    {/* Tiny battery terminal nub */}
                     <span className="w-3.5 h-1 rounded-t-[2px] bg-[#232721]/60 dark:bg-[#C7CBC4]/60" />
                     <div
-                      className={`w-full flex-1 rounded-[9px] border-[1.5px] p-1 flex flex-col justify-end overflow-hidden transition-transform duration-150 ${
+                      className={`w-full flex-1 rounded-[9px] border-[1.5px] p-1 flex flex-col justify-end overflow-hidden transition-colors duration-150 ${
                         isActive
-                          ? "border-[#232721] dark:border-[#ECECE3] -translate-y-0.5"
+                          ? "border-[#232721] dark:border-[#F4CE65] ring-2 ring-[#232721]/15 dark:ring-[#F4CE65]/25"
                           : "border-[#232721]/25 dark:border-[#333931]"
                       } bg-paper-bg/70`}
                     >
@@ -117,7 +121,6 @@ export function EnergyTowersCard({
                         }}
                         className="relative w-full rounded-[5px] transition-[height] duration-300 overflow-hidden"
                       >
-                        {/* Subtle segmented battery notches */}
                         <div
                           aria-hidden="true"
                           className="absolute inset-0 flex flex-col justify-evenly pointer-events-none"
@@ -135,7 +138,11 @@ export function EnergyTowersCard({
                       level={item.level}
                       className="w-3.5 h-4 shrink-0"
                     />
-                    <span className="text-[10px] font-semibold text-muted-ink group-hover:text-ink truncate max-w-full">
+                    <span
+                      className={`text-[10px] font-semibold truncate max-w-full ${
+                        isActive ? "text-ink" : "text-muted-ink"
+                      }`}
+                    >
                       {SHORT_LABELS[item.level]}
                     </span>
                   </div>
@@ -146,20 +153,16 @@ export function EnergyTowersCard({
 
           {/* Fixed-Height Footer Readout */}
           <div className="h-5 flex items-center justify-center text-[11.5px] font-medium text-muted-ink tabular-nums pt-1 border-t border-dashed border-paper-grid truncate">
-            {inspected ? (
-              <span className="text-ink truncate">
-                <strong>{inspected.label}</strong> · {inspected.count}{" "}
-                {inspected.count === 1 ? "day" : "days"}
-                {inspected.avg_sleep_hours !== null
-                  ? ` · Avg ${inspected.avg_sleep_hours}h sleep`
-                  : ""}
-                {inspected.avg_day_score !== null
-                  ? ` · ${inspected.avg_day_score}/10 rating`
-                  : ""}
-              </span>
-            ) : (
-              <span>Hover a tower to inspect sleep &amp; rating</span>
-            )}
+            <span className="text-ink truncate">
+              <strong>{inspected.label}</strong> · {inspected.count}{" "}
+              {inspected.count === 1 ? "day" : "days"}
+              {inspected.avg_sleep_hours !== null
+                ? ` · Avg ${inspected.avg_sleep_hours}h sleep`
+                : ""}
+              {inspected.avg_day_score !== null
+                ? ` · ${inspected.avg_day_score}/10 rating`
+                : ""}
+            </span>
           </div>
         </>
       )}

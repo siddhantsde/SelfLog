@@ -214,7 +214,14 @@ export function YearInPixelsCard({
                     },
                     onClick: () => {
                       if (info) setInspectedDay(info);
-                      if (isDesktop && info && info.activity_level > 0) {
+                      if (
+                        typeof window !== "undefined" &&
+                        window.matchMedia("(hover: hover)").matches &&
+                        isDesktop &&
+                        info &&
+                        info.activity_level > 0 &&
+                        inspectedDay?.date === activity.date
+                      ) {
                         router.push(
                           `/journal?date=${encodeURIComponent(activity.date)}`
                         );
@@ -223,6 +230,12 @@ export function YearInPixelsCard({
                     style: {
                       ...(block.props.style || {}),
                       cursor: "pointer",
+                      outline:
+                        inspectedDay?.date === activity.date
+                          ? `2px solid ${isDark ? "#F4CE65" : "#232721"}`
+                          : undefined,
+                      outlineOffset:
+                        inspectedDay?.date === activity.date ? "1px" : undefined,
                     },
                   });
                 }}
@@ -298,7 +311,7 @@ export function YearInPixelsCard({
           </>
         ) : (
           <span className="text-[12px] text-muted-ink">
-            Hover or tap any square to inspect a day.
+            Tap any day to inspect
           </span>
         )}
       </div>

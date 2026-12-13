@@ -247,7 +247,6 @@ export async function GET(request: Request) {
 
     const overallStats = {
       total_days_logged: nonEmptyEntries.length,
-      total_words: totalWords,
       avg_day_score:
         allScores.length > 0
           ? Math.round(
@@ -273,13 +272,13 @@ export async function GET(request: Request) {
           count: 0,
           level: 0 as const,
           day_score: null,
-          words: 0,
+          sleep_hours: null,
           has_voice: false,
           has_photo: false,
         };
       }
 
-      const words = countWords(e.cleanedContent || e.rawContent);
+      const hasDiaryText = Boolean((e.cleanedContent || e.rawContent || "").trim());
       const hasVoice = Boolean(e.audioR2Key);
       const parsedPhotos = parsePhotosJson(e.photoKeysJson);
       const hasPhoto = Boolean(
@@ -289,24 +288,16 @@ export async function GET(request: Request) {
         e.mood ||
           e.dayScore !== null ||
           e.sleepHours !== null ||
-          e.screenTimeMin !== null
+          e.energyLevel !== null
       );
-      const hasDiaryOrMedia = words > 0 || hasVoice || hasPhoto;
+      const hasDiaryOrMedia = hasDiaryText || hasVoice || hasPhoto;
 
       let level: 0 | 1 | 2 | 3 | 4 = 1;
-      if (
-        (hasDiaryOrMedia &&
-          hasVitalsOrMood &&
-          ((e.dayScore ?? 0) >= 8 || (words >= 200 && (hasVoice || hasPhoto))))
-      ) {
+      if (hasDiaryOrMedia && hasVitalsOrMood && ((e.dayScore ?? 0) >= 8 || (hasVoice && hasPhoto))) {
         level = 4;
-      } else if (
-        (words > 0 || hasVoice) &&
-        hasVitalsOrMood &&
-        (hasPhoto || words >= 100)
-      ) {
+      } else if ((hasDiaryText || hasVoice) && hasVitalsOrMood && hasPhoto) {
         level = 3;
-      } else if (words >= 100) {
+      } else if (hasDiaryText && hasVitalsOrMood) {
         level = 3;
       } else if (hasDiaryOrMedia) {
         level = 2;
@@ -316,7 +307,7 @@ export async function GET(request: Request) {
 
       const count =
         level * 2 +
-        (words > 0 ? Math.min(4, Math.ceil(words / 50)) : 0) +
+        (hasDiaryText ? 1 : 0) +
         (hasVoice ? 1 : 0) +
         (hasPhoto ? 1 : 0);
 
@@ -325,7 +316,7 @@ export async function GET(request: Request) {
         count: Math.max(level, count),
         level,
         day_score: e.dayScore ?? null,
-        words,
+        sleep_hours: e.sleepHours ?? null,
         has_voice: hasVoice,
         has_photo: hasPhoto,
       };

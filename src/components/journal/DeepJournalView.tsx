@@ -984,12 +984,6 @@ export function DeepJournalView({
                     <span className="text-[11px] font-bold uppercase tracking-wider text-muted-ink tabular-nums truncate">
                       {displayDate}
                     </span>
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-ink whitespace-nowrap">
-                      <SolarLinear.Pen className="w-3.5 h-3.5 text-[#2D533E] dark:text-[#A8C98E] shrink-0" />
-                      <span className="tabular-nums">
-                        {wordCount} {wordCount === 1 ? "word" : "words"}
-                      </span>
-                    </div>
                   </div>
                 </div>
 
@@ -1280,7 +1274,7 @@ export function DeepJournalView({
                       alt={photo.caption || `Day photo ${slotIdx + 1}`}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
+                      className="w-full h-full object-cover [@media(hover:hover)]:group-hover:scale-[1.03] transition-transform duration-200"
                     />
                   </button>
                   <button

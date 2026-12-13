@@ -777,7 +777,7 @@ export default function MemoriesPage() {
                               src={s.selfie_url}
                               alt={`Selfie on ${s.entry_date}`}
                               loading="lazy"
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                              className="w-full h-full object-cover [@media(hover:hover)]:group-hover:scale-105 transition-transform duration-200"
                             />
                           </button>
                           <div className="flex items-center justify-between gap-1 px-0.5">
@@ -856,7 +856,7 @@ export default function MemoriesPage() {
                           src={p.url}
                           alt={p.caption}
                           loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          className="w-full h-full object-cover [@media(hover:hover)]:group-hover:scale-105 transition-transform duration-200"
                         />
                       </button>
                       <span className="font-handwriting text-[14px] text-ink truncate px-0.5">
@@ -1019,7 +1019,7 @@ export default function MemoriesPage() {
         )}
       </AnimatePresence>
 
-      {/* Crisp Zine Delete Confirmation Dialog */}
+      {/* Crisp Zine Delete Confirmation Dialog (Bottom Sheet on Mobile) */}
       <AnimatePresence>
         {deleteConfirmTarget && (
           <motion.div
@@ -1029,19 +1029,20 @@ export default function MemoriesPage() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: SILKY_EASE }}
             onClick={() => !isDeletingPhoto && setDeleteConfirmTarget(null)}
-            className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+            className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
             role="dialog"
             aria-modal="true"
           >
             <motion.div
               key="delete-photo-confirm-dialog"
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.94 }}
+              initial={{ opacity: 0, y: 18, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 14, scale: 0.97 }}
               transition={{ duration: 0.18, ease: SILKY_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-[16px] bg-card-surface zine-border zine-shadow p-5 flex flex-col gap-3.5"
+              className="w-full sm:max-w-sm rounded-t-[24px] rounded-b-none sm:rounded-[20px] bg-card-surface zine-border zine-shadow p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5 flex flex-col gap-3.5"
             >
+              <div className="w-10 h-1 rounded-full bg-current opacity-20 mx-auto mb-1 sm:hidden" />
               <div className="flex items-start gap-2.5">
                 <span className="w-8 h-8 rounded-full bg-[#FDECE8] dark:bg-[#351F1D] border border-[#E07A5F]/50 dark:border-[#9E473D] flex items-center justify-center shrink-0 text-[#B93829] dark:text-[#FF8A7A]">
                   <SolarLinear.Trash className="w-4 h-4" />

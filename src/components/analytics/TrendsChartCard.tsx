@@ -230,7 +230,10 @@ export function TrendsChartCard({
                   tickLine={false}
                   axisLine={false}
                 />
-                <Tooltip content={renderTooltip} />
+                <Tooltip
+                  wrapperStyle={{ pointerEvents: "none" }}
+                  content={renderTooltip}
+                />
                 <ReferenceArea
                   y1={7}
                   y2={9}
@@ -305,7 +308,10 @@ export function TrendsChartCard({
                     width={52}
                   />
                 )}
-                <Tooltip content={renderTooltip} />
+                <Tooltip
+                  wrapperStyle={{ pointerEvents: "none" }}
+                  content={renderTooltip}
+                />
                 <Area
                   type="monotone"
                   dataKey={

@@ -243,7 +243,6 @@ export default function HomePage() {
               overallStats={
                 data?.overall_stats ?? {
                   total_days_logged: data?.total_pages_written ?? 0,
-                  total_words: 0,
                   avg_day_score: null,
                   avg_sleep_hours: null,
                   best_streak: data?.best_streak ?? 0,

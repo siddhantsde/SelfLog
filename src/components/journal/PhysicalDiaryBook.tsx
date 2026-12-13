@@ -500,8 +500,6 @@ export function PhysicalDiaryBook({
                         ? "Saved ✓"
                         : "My Diary"}
                     </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums shrink-0">{wordCount} words</span>
                     {isCollapsed && (
                       <>
                         <span aria-hidden="true">·</span>

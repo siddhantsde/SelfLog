@@ -9,7 +9,6 @@ import { formatDisplayDate } from "@/lib/date-utils";
 
 export interface OverallStatsPayload {
   total_days_logged: number;
-  total_words: number;
   avg_day_score: number | null;
   avg_sleep_hours: number | null;
   best_streak: number;
@@ -20,7 +19,7 @@ export interface ContributionPoint {
   count: number;
   level: 0 | 1 | 2 | 3 | 4;
   day_score?: number | null;
-  words?: number;
+  sleep_hours?: number | null;
   has_voice?: boolean;
   has_photo?: boolean;
 }
@@ -37,8 +36,23 @@ export function LifeActivityCalendarCard({
   const isDark = resolvedTheme === "night";
 
   const [mounted, setMounted] = useState(false);
-  const [hovered, setHovered] = useState<ContributionPoint | null>(null);
+  const [hoveredDay, setHoveredDay] = useState<ContributionPoint | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  const defaultSelected = useMemo(() => {
+    for (let i = contributions.length - 1; i >= 0; i--) {
+      if (contributions[i].level > 0) return contributions[i];
+    }
+    return contributions[contributions.length - 1] ?? null;
+  }, [contributions]);
+
+  const [selectedDay, setSelectedDay] = useState<ContributionPoint | null>(
+    defaultSelected
+  );
+
+  useEffect(() => {
+    setSelectedDay(defaultSelected);
+  }, [defaultSelected]);
 
   useEffect(() => {
     setMounted(true);
@@ -65,26 +79,25 @@ export function LifeActivityCalendarCard({
     [contributions]
   );
 
-  const hoverLine = useMemo(() => {
-    if (!hovered) {
-      return "Hover a square to inspect · Click any day to open";
-    }
-    const parts: string[] = [formatDisplayDate(hovered.date)];
-    if (hovered.level === 0) {
+  const activeDay = hoveredDay ?? selectedDay;
+
+  const inspectorText = useMemo(() => {
+    if (!activeDay) return "Tap any day to inspect";
+    const parts: string[] = [formatDisplayDate(activeDay.date)];
+    if (activeDay.level === 0) {
       parts.push("No entry logged");
     } else {
-      if (hovered.day_score !== null && hovered.day_score !== undefined) {
-        parts.push(`${hovered.day_score}/10`);
+      if (activeDay.day_score !== null && activeDay.day_score !== undefined) {
+        parts.push(`${activeDay.day_score}/10`);
       }
-      if (hovered.words && hovered.words > 0) {
-        parts.push(`${hovered.words} words`);
+      if (activeDay.sleep_hours !== null && activeDay.sleep_hours !== undefined) {
+        parts.push(`${activeDay.sleep_hours}h sleep`);
       }
-      if (hovered.has_voice) parts.push("Voice");
-      if (hovered.has_photo) parts.push("Photo");
+      if (activeDay.has_voice) parts.push("Voice");
+      if (activeDay.has_photo) parts.push("Photo");
     }
-    parts.push("Click to open");
     return parts.join(" · ");
-  }, [hovered]);
+  }, [activeDay]);
 
   return (
     <section
@@ -111,7 +124,7 @@ export function LifeActivityCalendarCard({
         </Link>
       </div>
 
-      {/* 4-Stat Compact Inline Bar */}
+      {/* 4-Stat Compact Inline Bar (No Word Counts!) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
         <div className="px-3 py-2 rounded-[10px] bg-[#F5F2EA] dark:bg-[#161915] border border-[#232721]/10 dark:border-[#333931] flex flex-col gap-0.5">
           <span className="text-[11px] font-semibold text-muted-ink">
@@ -135,10 +148,12 @@ export function LifeActivityCalendarCard({
 
         <div className="px-3 py-2 rounded-[10px] bg-[#F5F2EA] dark:bg-[#161915] border border-[#232721]/10 dark:border-[#333931] flex flex-col gap-0.5">
           <span className="text-[11px] font-semibold text-muted-ink">
-            Words Written
+            Avg Sleep
           </span>
           <span className="font-headline text-[19px] font-bold text-ink tabular-nums leading-tight">
-            {overallStats.total_words.toLocaleString()}
+            {overallStats.avg_sleep_hours !== null
+              ? `${overallStats.avg_sleep_hours.toFixed(1)} hrs`
+              : "—"}
           </span>
         </div>
 
@@ -152,11 +167,19 @@ export function LifeActivityCalendarCard({
         </div>
       </div>
 
-      {/* Fixed-Height Hover Readout Line (Zero Layout Shift) */}
-      <div className="h-5 flex items-center mb-2">
+      {/* Tap-First Inspector Readout Line */}
+      <div className="min-h-[28px] flex items-center justify-between gap-2 mb-2">
         <p className="text-[11.5px] font-medium text-muted-ink tabular-nums truncate">
-          {hoverLine}
+          {inspectorText}
         </p>
+        {activeDay && (
+          <Link
+            href={`/journal?date=${encodeURIComponent(activeDay.date)}`}
+            className="inline-flex items-center gap-1 rounded-full bg-[#F5F2EA] dark:bg-[#161915] border border-[#232721]/20 dark:border-[#333931] px-2.5 py-0.5 text-[11px] font-bold text-forest dark:text-sage active:scale-95 transition-transform shrink-0 whitespace-nowrap"
+          >
+            Open →
+          </Link>
+        )}
       </div>
 
       {/* GitHub-Style 365-Day Contribution Graph */}
@@ -189,21 +212,34 @@ export function LifeActivityCalendarCard({
               showWeekdayLabels={["mon", "wed", "fri"]}
               showTotalCount={false}
               renderBlock={(block, activity) => {
-                const detail = byDate.get(activity.date);
+                const detail = byDate.get(activity.date) ?? {
+                  date: activity.date,
+                  count: activity.count,
+                  level: activity.level as 0 | 1 | 2 | 3 | 4,
+                };
+                const isSelected = selectedDay?.date === activity.date;
                 return React.cloneElement(block, {
-                  onMouseEnter: () =>
-                    setHovered(
-                      detail ?? {
-                        date: activity.date,
-                        count: activity.count,
-                        level: activity.level as 0 | 1 | 2 | 3 | 4,
-                      }
-                    ),
-                  onMouseLeave: () => setHovered(null),
-                  onClick: () =>
-                    router.push(`/journal?date=${activity.date}`),
-                  className:
-                    "cursor-pointer transition-opacity hover:opacity-85",
+                  onMouseEnter: () => setHoveredDay(detail),
+                  onMouseLeave: () => setHoveredDay(null),
+                  onClick: () => {
+                    setSelectedDay(detail);
+                    if (
+                      typeof window !== "undefined" &&
+                      window.matchMedia("(hover: hover)").matches &&
+                      detail.level > 0 &&
+                      selectedDay?.date === activity.date
+                    ) {
+                      router.push(`/journal?date=${activity.date}`);
+                    }
+                  },
+                  style: {
+                    ...(block.props.style || {}),
+                    cursor: "pointer",
+                    outline: isSelected
+                      ? `2px solid ${isDark ? "#F4CE65" : "#232721"}`
+                      : undefined,
+                    outlineOffset: isSelected ? "1px" : undefined,
+                  },
                 });
               }}
             />
