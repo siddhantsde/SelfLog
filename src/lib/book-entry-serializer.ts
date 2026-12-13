@@ -10,11 +10,25 @@ export interface SerializedBookPhoto {
   caption: string;
 }
 
+export interface SerializedPromptAnswer {
+  prompt: string;
+  answer: string;
+}
+
+export interface SerializedLocationWeather {
+  location?: string;
+  weather_temp_c?: number | null;
+  weather_condition?: string | null;
+  weather_code?: number | null;
+}
+
 export interface SerializedDiarySections {
   grateful: string[];
   win: string;
   memories_today: string;
   font_style?: "handwriting" | "book" | "clean";
+  prompt_answers?: Record<string, string>;
+  location_weather?: SerializedLocationWeather;
 }
 
 export function parseTags(json: string | null | undefined): string[] {
@@ -66,11 +80,63 @@ export function parseDiarySections(
       parsed.font_style === "book" || parsed.font_style === "clean"
         ? parsed.font_style
         : "handwriting";
+
+    let promptAnswers: Record<string, string> | undefined;
+    if (
+      parsed.prompt_answers &&
+      typeof parsed.prompt_answers === "object" &&
+      !Array.isArray(parsed.prompt_answers)
+    ) {
+      const cleaned: Record<string, string> = {};
+      for (const [k, v] of Object.entries(
+        parsed.prompt_answers as Record<string, unknown>
+      )) {
+        if (typeof v === "string" && v.trim()) {
+          cleaned[k] = v.trim();
+        }
+      }
+      if (Object.keys(cleaned).length > 0) {
+        promptAnswers = cleaned;
+      }
+    }
+
+    let locationWeather: SerializedLocationWeather | undefined;
+    if (
+      parsed.location_weather &&
+      typeof parsed.location_weather === "object" &&
+      !Array.isArray(parsed.location_weather)
+    ) {
+      const lw = parsed.location_weather as Record<string, unknown>;
+      const loc = typeof lw.location === "string" ? lw.location.trim() : "";
+      const tempC =
+        typeof lw.weather_temp_c === "number" && Number.isFinite(lw.weather_temp_c)
+          ? lw.weather_temp_c
+          : null;
+      const cond =
+        typeof lw.weather_condition === "string"
+          ? lw.weather_condition.trim()
+          : null;
+      const code =
+        typeof lw.weather_code === "number" && Number.isFinite(lw.weather_code)
+          ? lw.weather_code
+          : null;
+      if (loc || tempC !== null || cond) {
+        locationWeather = {
+          location: loc || undefined,
+          weather_temp_c: tempC,
+          weather_condition: cond,
+          weather_code: code,
+        };
+      }
+    }
+
     return {
       grateful,
       win: typeof parsed.win === "string" ? parsed.win : "",
       memories_today: memories,
       font_style: font,
+      prompt_answers: promptAnswers,
+      location_weather: locationWeather,
     };
   } catch {
     return empty;

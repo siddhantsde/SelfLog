@@ -93,15 +93,25 @@ export default function MemoriesPage() {
   const [vaultMode, setVaultMode] = useState<"selfies" | "photos">("selfies");
   const [selfies, setSelfies] = useState<SelfieVaultItem[]>([]);
   const [allDayPhotos, setAllDayPhotos] = useState<
-    Array<{ entry_date: string; url: string; caption: string }>
+    Array<{ entry_date: string; key: string; url: string; caption: string }>
   >([]);
   const [isSelfiesLoading, setIsSelfiesLoading] = useState(false);
 
-  // Photo lightbox
+  // Photo lightbox & delete confirmation
   const [lightboxPhoto, setLightboxPhoto] = useState<{
     url: string;
     caption: string;
+    entry_date?: string;
+    kind?: "selfie" | "photo";
+    photoKey?: string;
   } | null>(null);
+  const [deleteConfirmTarget, setDeleteConfirmTarget] = useState<{
+    kind: "selfie" | "photo";
+    entry_date: string;
+    photoKey?: string;
+    label: string;
+  } | null>(null);
+  const [isDeletingPhoto, setIsDeletingPhoto] = useState(false);
 
   useEffect(() => {
     const t = getLocalTodayKey();
@@ -181,7 +191,7 @@ export default function MemoriesPage() {
   const loadSelfiesAndPhotos = useCallback(async () => {
     const cachedSelfies = getCached<{
       selfies: SelfieVaultItem[];
-      allDayPhotos: Array<{ entry_date: string; url: string; caption: string }>;
+      allDayPhotos: Array<{ entry_date: string; key: string; url: string; caption: string }>;
     }>("calendar:selfies");
     if (cachedSelfies) {
       setSelfies(cachedSelfies.selfies);
@@ -210,6 +220,7 @@ export default function MemoriesPage() {
         };
         const collected: Array<{
           entry_date: string;
+          key: string;
           url: string;
           caption: string;
         }> = [];
@@ -217,6 +228,7 @@ export default function MemoriesPage() {
           for (const p of ent.photos ?? []) {
             collected.push({
               entry_date: ent.entry_date,
+              key: p.key,
               url: p.url,
               caption: p.caption || formatDisplayDate(ent.entry_date),
             });
@@ -274,6 +286,81 @@ export default function MemoriesPage() {
       body: JSON.stringify({ date: dateKey }),
     });
     invalidatePrefixes(["analytics:"]);
+  };
+
+  const handleConfirmDeletePhoto = async () => {
+    if (!deleteConfirmTarget || isDeletingPhoto) return;
+    setIsDeletingPhoto(true);
+    try {
+      const { kind, entry_date, photoKey } = deleteConfirmTarget;
+      const endpoint =
+        kind === "selfie"
+          ? `/api/media/selfie?date=${encodeURIComponent(entry_date)}`
+          : `/api/media/photos?date=${encodeURIComponent(
+              entry_date
+            )}&key=${encodeURIComponent(photoKey || "")}`;
+      const res = await fetch(endpoint, { method: "DELETE" });
+      if (!res.ok) return;
+
+      let nextSelfies = selfies;
+      let nextPhotos = allDayPhotos;
+
+      if (kind === "selfie") {
+        nextSelfies = selfies.filter((s) => s.entry_date !== entry_date);
+        setSelfies(nextSelfies);
+        setCalendarEntries((prev) =>
+          prev.map((e) =>
+            e.entry_date === entry_date ? { ...e, selfie_url: null } : e
+          )
+        );
+      } else {
+        nextPhotos = allDayPhotos.filter(
+          (p) => !(p.entry_date === entry_date && p.key === photoKey)
+        );
+        setAllDayPhotos(nextPhotos);
+        setCalendarEntries((prev) =>
+          prev.map((e) =>
+            e.entry_date === entry_date
+              ? { ...e, photos: (e.photos ?? []).filter((p) => p.key !== photoKey) }
+              : e
+          )
+        );
+      }
+
+      const targetM = entry_date.slice(0, 7);
+      const cachedMonth = monthCacheRef.current.get(targetM);
+      if (cachedMonth) {
+        const updatedMonth = {
+          ...cachedMonth,
+          entries: cachedMonth.entries.map((e) => {
+            if (e.entry_date !== entry_date) return e;
+            return kind === "selfie"
+              ? { ...e, selfie_url: null }
+              : { ...e, photos: (e.photos ?? []).filter((p) => p.key !== photoKey) };
+          }),
+        };
+        monthCacheRef.current.set(targetM, updatedMonth);
+        setCached(`calendar:month:${targetM}`, updatedMonth);
+      }
+
+      setCached("calendar:selfies", {
+        selfies: nextSelfies,
+        allDayPhotos: nextPhotos,
+      });
+      invalidatePrefixes(["calendar:", "journal:", "home:", "analytics:"]);
+
+      if (
+        lightboxPhoto &&
+        lightboxPhoto.entry_date === entry_date &&
+        lightboxPhoto.kind === kind &&
+        (kind === "selfie" || lightboxPhoto.photoKey === photoKey)
+      ) {
+        setLightboxPhoto(null);
+      }
+      setDeleteConfirmTarget(null);
+    } finally {
+      setIsDeletingPhoto(false);
+    }
   };
 
   const selectedEntry = useMemo(
@@ -668,29 +755,34 @@ export default function MemoriesPage() {
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
                     {selfies.map((s) => {
                       const mood = normalizeBookMood(s.mood);
+                      const displayDate = formatDisplayDate(s.entry_date);
                       return (
-                        <button
+                        <div
                           key={s.entry_date}
-                          type="button"
-                          onClick={() =>
-                            setLightboxPhoto({
-                              url: s.selfie_url,
-                              caption: formatDisplayDate(s.entry_date),
-                            })
-                          }
-                          className="rounded-[12px] bg-card-surface zine-border zine-shadow-sm p-2 pb-3 flex flex-col gap-2 group text-left"
+                          className="rounded-[12px] bg-card-surface zine-border zine-shadow-sm p-2 pb-2.5 flex flex-col gap-2 group"
                         >
-                          <div className="aspect-square w-full rounded-[8px] overflow-hidden bg-paper-bg">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLightboxPhoto({
+                                url: s.selfie_url,
+                                caption: displayDate,
+                                entry_date: s.entry_date,
+                                kind: "selfie",
+                              })
+                            }
+                            className="aspect-square w-full rounded-[8px] overflow-hidden bg-paper-bg text-left"
+                          >
                             <img
                               src={s.selfie_url}
                               alt={`Selfie on ${s.entry_date}`}
                               loading="lazy"
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                             />
-                          </div>
+                          </button>
                           <div className="flex items-center justify-between gap-1 px-0.5">
                             <span className="font-handwriting text-[15px] font-semibold text-ink truncate">
-                              {formatDisplayDate(s.entry_date)}
+                              {displayDate}
                             </span>
                             {mood && (
                               <MoodFaceSvg
@@ -699,7 +791,32 @@ export default function MemoriesPage() {
                               />
                             )}
                           </div>
-                        </button>
+                          <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-dashed border-paper-grid">
+                            <Link
+                              href={`/journal?date=${encodeURIComponent(
+                                s.entry_date
+                              )}&mode=quick`}
+                              className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-1 text-[11px] font-semibold text-[#2D533E] dark:text-[#A8C98E] hover:bg-rail-mint/40 transition-colors"
+                            >
+                              <SolarLinear.Pen className="w-3 h-3" />
+                              <span>Edit Day</span>
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDeleteConfirmTarget({
+                                  kind: "selfie",
+                                  entry_date: s.entry_date,
+                                  label: `Selfie from ${displayDate}`,
+                                })
+                              }
+                              aria-label={`Delete selfie from ${displayDate}`}
+                              className="w-7 h-7 rounded-full bg-paper-bg zine-border flex items-center justify-center text-muted-ink hover:text-[#B93829] dark:hover:text-[#FF8A7A] transition-colors shrink-0"
+                            >
+                              <SolarLinear.Trash className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
                       );
                     })}
                   </div>
@@ -718,26 +835,60 @@ export default function MemoriesPage() {
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
                   {allDayPhotos.map((p, idx) => (
-                    <button
-                      key={`${p.url}-${idx}`}
-                      type="button"
-                      onClick={() =>
-                        setLightboxPhoto({ url: p.url, caption: p.caption })
-                      }
-                      className="rounded-[12px] bg-card-surface zine-border zine-shadow-sm p-2 pb-3 flex flex-col gap-1.5 group text-left"
+                    <div
+                      key={`${p.key}-${idx}`}
+                      className="rounded-[12px] bg-card-surface zine-border zine-shadow-sm p-2 pb-2.5 flex flex-col gap-1.5 group"
                     >
-                      <div className="aspect-square w-full rounded-[8px] overflow-hidden bg-paper-bg">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightboxPhoto({
+                            url: p.url,
+                            caption: p.caption,
+                            entry_date: p.entry_date,
+                            kind: "photo",
+                            photoKey: p.key,
+                          })
+                        }
+                        className="aspect-square w-full rounded-[8px] overflow-hidden bg-paper-bg text-left"
+                      >
                         <img
                           src={p.url}
                           alt={p.caption}
                           loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                         />
-                      </div>
+                      </button>
                       <span className="font-handwriting text-[14px] text-ink truncate px-0.5">
                         {p.caption}
                       </span>
-                    </button>
+                      <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-dashed border-paper-grid">
+                        <Link
+                          href={`/journal?date=${encodeURIComponent(
+                            p.entry_date
+                          )}&mode=deep`}
+                          className="inline-flex items-center gap-1 rounded-full bg-paper-bg zine-border px-2.5 py-1 text-[11px] font-semibold text-[#2D533E] dark:text-[#A8C98E] hover:bg-rail-mint/40 transition-colors"
+                        >
+                          <SolarLinear.Pen className="w-3 h-3" />
+                          <span>Edit Day</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDeleteConfirmTarget({
+                              kind: "photo",
+                              entry_date: p.entry_date,
+                              photoKey: p.key,
+                              label: p.caption || `Photo from ${formatDisplayDate(p.entry_date)}`,
+                            })
+                          }
+                          aria-label={`Delete photo ${p.caption}`}
+                          className="w-7 h-7 rounded-full bg-paper-bg zine-border flex items-center justify-center text-muted-ink hover:text-[#B93829] dark:hover:text-[#FF8A7A] transition-colors shrink-0"
+                        >
+                          <SolarLinear.Trash className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
                   ))}
                 </div>
               )}
@@ -833,6 +984,94 @@ export default function MemoriesPage() {
                   alt={lightboxPhoto.caption}
                   className="max-h-[70vh] w-auto object-contain"
                 />
+              </div>
+              {lightboxPhoto.entry_date && lightboxPhoto.kind && (
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <Link
+                    href={`/journal?date=${encodeURIComponent(
+                      lightboxPhoto.entry_date
+                    )}&mode=${lightboxPhoto.kind === "selfie" ? "quick" : "deep"}`}
+                    onClick={() => setLightboxPhoto(null)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-[#FFFDF9] zine-border px-4 py-1.5 text-[12px] font-bold hover:opacity-95 transition-opacity"
+                  >
+                    <SolarLinear.Pen className="w-3.5 h-3.5" />
+                    <span>Edit Day in Journal</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDeleteConfirmTarget({
+                        kind: lightboxPhoto.kind!,
+                        entry_date: lightboxPhoto.entry_date!,
+                        photoKey: lightboxPhoto.photoKey,
+                        label: lightboxPhoto.caption,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full bg-paper-bg zine-border px-3.5 py-1.5 text-[12px] font-bold text-[#B93829] dark:text-[#FF8A7A] hover:bg-[#FDECE8] dark:hover:bg-[#351F1D] transition-colors"
+                  >
+                    <SolarLinear.Trash className="w-3.5 h-3.5" />
+                    <span>Delete</span>
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Crisp Zine Delete Confirmation Dialog */}
+      <AnimatePresence>
+        {deleteConfirmTarget && (
+          <motion.div
+            key="delete-photo-confirm-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: SILKY_EASE }}
+            onClick={() => !isDeletingPhoto && setDeleteConfirmTarget(null)}
+            className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+          >
+            <motion.div
+              key="delete-photo-confirm-dialog"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.18, ease: SILKY_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-[16px] bg-card-surface zine-border zine-shadow p-5 flex flex-col gap-3.5"
+            >
+              <div className="flex items-start gap-2.5">
+                <span className="w-8 h-8 rounded-full bg-[#FDECE8] dark:bg-[#351F1D] border border-[#E07A5F]/50 dark:border-[#9E473D] flex items-center justify-center shrink-0 text-[#B93829] dark:text-[#FF8A7A]">
+                  <SolarLinear.Trash className="w-4 h-4" />
+                </span>
+                <div className="flex flex-col gap-1 min-w-0">
+                  <h3 className="font-headline text-[17px] font-bold text-ink">
+                    Delete this {deleteConfirmTarget.kind === "selfie" ? "selfie" : "photo"}?
+                  </h3>
+                  <p className="text-[12.5px] text-muted-ink leading-snug">
+                    &ldquo;{deleteConfirmTarget.label}&rdquo; will be permanently removed from your memories.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isDeletingPhoto}
+                  onClick={() => setDeleteConfirmTarget(null)}
+                  className="rounded-full bg-paper-bg zine-border px-4 py-1.5 text-[12px] font-bold text-ink hover:bg-paper-hover transition-colors disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeletingPhoto}
+                  onClick={handleConfirmDeletePhoto}
+                  className="rounded-full bg-[#B93829] dark:bg-[#9E473D] text-white zine-border px-4 py-1.5 text-[12px] font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
+                >
+                  {isDeletingPhoto ? "Deleting..." : "Delete"}
+                </button>
               </div>
             </motion.div>
           </motion.div>

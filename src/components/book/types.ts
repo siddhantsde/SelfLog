@@ -4,11 +4,20 @@ export interface PhotoMemoryItem {
   caption: string;
 }
 
+export interface LocationWeatherPayload {
+  location?: string;
+  weather_temp_c?: number | null;
+  weather_condition?: string | null;
+  weather_code?: number | null;
+}
+
 export interface DiarySectionsPayload {
   grateful: string[];
   win: string;
   memories_today: string;
   font_style?: "handwriting" | "book" | "clean";
+  prompt_answers?: Record<string, string>;
+  location_weather?: LocationWeatherPayload;
 }
 
 export interface CompletedHabitBadge {

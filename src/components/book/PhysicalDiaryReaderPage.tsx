@@ -12,6 +12,11 @@ import {
   MoodFaceSvg,
   normalizeBookMood,
 } from "./MoodFaceSvg";
+import {
+  ENERGY_OPTIONS,
+  EnergyBatteryIcon,
+  normalizeEnergyLevel,
+} from "@/components/journal/EnergyBatteryIcon";
 import { formatDurationSec } from "@/lib/audio-recorder";
 import { parseDateKeyUTC } from "@/lib/date-utils";
 import { SILKY_EASE } from "@/components/shell/PageTransition";
@@ -49,6 +54,85 @@ function sanitizeRenderHtml(raw: string): string {
 
 function isHtmlLike(str: string): boolean {
   return /<[a-z][\s\S]*>/i.test(str);
+}
+
+function buildAutoDiarySummary(entry: BookEntryItem): string | null {
+  const sentences: string[] = [];
+  const canonMood = normalizeBookMood(entry.mood);
+  const moodLabel = canonMood ? BOOK_MOOD_META[canonMood]?.label : null;
+  const energyLvl = normalizeEnergyLevel(entry.energy_level);
+  const energyLabel = energyLvl
+    ? ENERGY_OPTIONS.find((o) => o.value === energyLvl)?.label ?? null
+    : null;
+
+  const openerParts: string[] = [];
+  if (moodLabel) openerParts.push(`felt ${moodLabel.toLowerCase()}`);
+  if (entry.day_score !== null && entry.day_score !== undefined) {
+    openerParts.push(`rated the day ${entry.day_score}/10`);
+  }
+  if (openerParts.length > 0) {
+    sentences.push(`Today I ${openerParts.join(" and ")}.`);
+  }
+
+  const bodyParts: string[] = [];
+  if (energyLabel) bodyParts.push(`energy felt ${energyLabel.toLowerCase()}`);
+  if (entry.sleep_hours !== null && entry.sleep_hours !== undefined) {
+    bodyParts.push(`slept ${entry.sleep_hours} hours`);
+  }
+  if (bodyParts.length > 0) {
+    const first = bodyParts[0].charAt(0).toUpperCase() + bodyParts[0].slice(1);
+    sentences.push(
+      bodyParts.length > 1 ? `${first} and ${bodyParts[1]}.` : `${first}.`
+    );
+  }
+
+  if (entry.emotions && entry.emotions.length > 0) {
+    const labels = entry.emotions
+      .slice(0, 4)
+      .map((em) => (EMOTION_LABELS[em]?.label ?? em).toLowerCase());
+    if (labels.length === 1) {
+      sentences.push(`Key feeling was ${labels[0]}.`);
+    } else if (labels.length === 2) {
+      sentences.push(`Key feelings were ${labels[0]} and ${labels[1]}.`);
+    } else {
+      sentences.push(
+        `Key feelings were ${labels.slice(0, -1).join(", ")}, and ${
+          labels[labels.length - 1]
+        }.`
+      );
+    }
+  }
+
+  const lw = entry.diary_sections?.location_weather;
+  if (lw && (lw.location || lw.weather_condition || lw.weather_temp_c !== null)) {
+    const weatherBits = [
+      lw.weather_temp_c !== null && lw.weather_temp_c !== undefined
+        ? `${Math.round(lw.weather_temp_c)}°C`
+        : null,
+      lw.weather_condition ?? null,
+    ].filter(Boolean);
+    const where = lw.location ? `in ${lw.location}` : "";
+    const weatherStr =
+      weatherBits.length > 0 ? `(${weatherBits.join(", ")})` : "";
+    const combined = [where, weatherStr].filter(Boolean).join(" ");
+    if (combined) {
+      sentences.push(`Logged ${combined}.`);
+    }
+  }
+
+  const mediaBits: string[] = [];
+  if (entry.selfie_url) mediaBits.push("a daily selfie");
+  if ((entry.photos?.length ?? 0) > 0) {
+    mediaBits.push(
+      entry.photos.length === 1 ? "1 photo" : `${entry.photos.length} photos`
+    );
+  }
+  if (entry.has_audio) mediaBits.push("a voice note");
+  if (mediaBits.length > 0) {
+    sentences.push(`Captured ${mediaBits.join(", ")}.`);
+  }
+
+  return sentences.length > 0 ? sentences.join(" ") : null;
 }
 
 const FONT_CLASS_MAP = {
@@ -95,6 +179,10 @@ export function PhysicalDiaryReaderPage({
   const isFav = entry?.is_favorite === 1;
   const canonMood = normalizeBookMood(entry?.mood);
   const moodMeta = canonMood ? BOOK_MOOD_META[canonMood] : null;
+  const energyLevel = normalizeEnergyLevel(entry?.energy_level);
+  const energyOption = energyLevel
+    ? ENERGY_OPTIONS.find((o) => o.value === energyLevel) ?? null
+    : null;
   const scoreSpec =
     entry?.day_score && BOOK_SCORE_SPECTRUM[entry.day_score]
       ? BOOK_SCORE_SPECTRUM[entry.day_score]
@@ -104,6 +192,32 @@ export function PhysicalDiaryReaderPage({
   const fontClass = FONT_CLASS_MAP[fontStyle] ?? FONT_CLASS_MAP.handwriting;
 
   const diaryBody = (entry?.cleaned_content || entry?.raw_content || "").trim();
+  const promptAnswers = entry?.diary_sections?.prompt_answers ?? {};
+  const promptEntries = Object.entries(promptAnswers).filter(
+    ([, ans]) => typeof ans === "string" && ans.trim().length > 0
+  );
+  const locationWeather = entry?.diary_sections?.location_weather;
+  const locationWeatherText = (() => {
+    if (!locationWeather) return null;
+    const weatherPart = [
+      locationWeather.weather_temp_c !== null &&
+      locationWeather.weather_temp_c !== undefined
+        ? `${Math.round(locationWeather.weather_temp_c)}°C`
+        : null,
+      locationWeather.weather_condition || null,
+    ]
+      .filter(Boolean)
+      .join(", ");
+    const parts = [locationWeather.location || null, weatherPart || null].filter(
+      Boolean
+    );
+    return parts.length > 0 ? parts.join(" · ") : null;
+  })();
+
+  const hasDeepText = diaryBody.length > 0 || promptEntries.length > 0;
+  const autoSummary =
+    entry && !hasDeepText ? buildAutoDiarySummary(entry) : null;
+
   const gratefulItems = (entry?.diary_sections?.grateful ?? []).filter(
     (g) => g && g.trim().length > 0
   );
@@ -343,268 +457,328 @@ export function PhysicalDiaryReaderPage({
               </>
             ) : (
               <>
-                {/* 1. Diary Page Header & Hand-Graded Stamp Corner */}
-                <header className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)]">
-              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="w-7 h-7 rounded-[8px] zine-border bg-rail-butter flex items-center justify-center shrink-0">
-                    <SolarDuotone.Sun className="w-3.5 h-3.5 text-[#D99B16]" />
-                  </span>
-                  <span className="text-[11.5px] font-bold uppercase tracking-wider text-muted-ink">
-                    {fullDate}
-                  </span>
-                </div>
-
-                <h2 className="font-headline text-[22px] sm:text-[26px] leading-tight font-bold text-ink">
-                  {entry.chapter_title || "A Page from Today"}
-                </h2>
-
-                <svg
-                  width="170"
-                  height="8"
-                  viewBox="0 0 200 8"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M1 4.5C5.5 1 10 1 14.5 4.5C19 8 23.5 8 28 4.5C32.5 1 37 1 41.5 4.5C46 8 50.5 8 55 4.5C59.5 1 64 1 68.5 4.5C73 8 77.5 8 82 4.5C86.5 1 91 1 95.5 4.5C100 8 104.5 8 109 4.5C113.5 1 118 1 122.5 4.5C127 8 131.5 8 136 4.5C140.5 1 145 1 149.5 4.5C154 8 158.5 8 163 4.5C167.5 1 172 1 176.5 4.5C181 8 185.5 8 190 4.5C194 1.5 197 1.5 199 4"
-                    stroke="#A8C98E"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </div>
-
-              {/* Hand-Graded Stamp Corner */}
-              <div className="flex items-center gap-3 shrink-0">
-                {entry.day_score && scoreSpec && (
-                  <div
-                    className="-rotate-[4deg] relative w-13 h-13 flex items-center justify-center"
-                    title={`Day Score: ${entry.day_score}/10`}
-                  >
-                    <svg
-                      viewBox="0 0 60 60"
-                      className="absolute inset-0 w-full h-full"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M30 5C45 4 56 15 55 30C54 46 43 56 29 55C14 54 4 44 5 29C6 15 17 6 30 5Z"
-                        fill={scoreSpec.tint}
-                        fillOpacity="0.65"
-                        stroke={scoreSpec.solid}
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <span
-                      style={{ color: scoreSpec.text }}
-                      className="relative font-handwriting text-[16px] font-bold leading-none tabular-nums"
-                    >
-                      {entry.day_score}/10
+                {/* 1. Heading-Free Diary Header (Date + Favorite + Edit in Journal) */}
+                <header className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-7 h-7 rounded-[8px] zine-border bg-rail-butter flex items-center justify-center shrink-0">
+                      <SolarDuotone.Sun className="w-3.5 h-3.5 text-[#D99B16]" />
+                    </span>
+                    <span className="text-[12px] sm:text-[13px] font-bold uppercase tracking-wider text-ink truncate">
+                      {fullDate}
                     </span>
                   </div>
-                )}
 
-                {moodMeta && canonMood && (
-                  <div className="flex flex-col items-center gap-0.5">
-                    <MoodFaceSvg mood={canonMood} className="w-8 h-8" />
-                    <span className="font-handwriting text-[13px] font-semibold text-ink leading-none">
-                      Felt {moodMeta.label}
-                    </span>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <motion.button
+                      whileTap={{ scale: 0.85 }}
+                      type="button"
+                      onClick={() => onToggleFavorite(entry.entry_date)}
+                      aria-label={
+                        isFav ? "Remove from favorites" : "Add to favorites"
+                      }
+                      className={`w-8 h-8 rounded-full zine-border flex items-center justify-center transition-colors ${
+                        isFav
+                          ? "bg-[#F4CE65] text-[#232721]"
+                          : "bg-card-surface text-muted-ink hover:text-ink"
+                      }`}
+                    >
+                      <SolarDuotone.Star className="w-4 h-4" />
+                    </motion.button>
+
+                    <Link
+                      href={`/journal?date=${encodeURIComponent(entry.entry_date)}`}
+                      className="inline-flex items-center gap-1 rounded-full zine-border bg-paper-bg px-3 py-1 text-[11.5px] font-bold text-[#2D533E] dark:text-[#A8C98E] hover:bg-rail-mint/40 transition-colors whitespace-nowrap"
+                    >
+                      <span>Edit in Journal</span>
+                      <SolarLinear.ArrowRight className="w-3 h-3" />
+                    </Link>
                   </div>
-                )}
+                </header>
 
-                <div className="flex flex-col items-end gap-1">
-                  <motion.button
-                    whileTap={{ scale: 0.85 }}
-                    type="button"
-                    onClick={() => onToggleFavorite(entry.entry_date)}
-                    aria-label={
-                      isFav ? "Remove from favorites" : "Add to favorites"
-                    }
-                    className={`w-8 h-8 rounded-full zine-border flex items-center justify-center transition-colors ${
-                      isFav
-                        ? "bg-[#F4CE65] text-[#232721]"
-                        : "bg-card-surface text-muted-ink hover:text-ink"
-                    }`}
-                  >
-                    <SolarDuotone.Star className="w-4 h-4" />
-                  </motion.button>
-
-                  <Link
-                    href={`/journal?date=${encodeURIComponent(entry.entry_date)}`}
-                    className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#2D533E] dark:text-[#A8C98E] hover:underline"
-                  >
-                    <span>Edit</span>
-                    <SolarLinear.ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              </div>
-            </header>
-
-            {/* 2. Handwritten Vitals & Emotions Strip (On the Paper) */}
-            {(entry.sleep_hours !== null ||
-              entry.screen_time_min !== null ||
-              (entry.emotions && entry.emotions.length > 0)) && (
-              <div className="pb-3 border-b border-dashed border-[rgba(96,130,168,0.28)] dark:border-[rgba(235,226,208,0.16)] flex flex-col gap-2">
-                {(entry.sleep_hours !== null ||
-                  entry.screen_time_min !== null) && (
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-handwriting text-[16px] text-ink">
-                    {entry.sleep_hours !== null && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <SolarDuotone.Moon className="w-3.5 h-3.5 text-[#4A6CF7]" />
-                        <span>Slept {entry.sleep_hours} hrs</span>
+                {/* 2. Structured Daily Vitals Snapshot (Always shows every field with N/A fallback) */}
+                <div className="rounded-[12px] border border-[rgba(96,130,168,0.28)] dark:border-[rgba(235,226,208,0.16)] bg-[#FBF8F1]/80 dark:bg-[#191C18]/75 p-3 sm:p-3.5 flex flex-col gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {/* Mood */}
+                    <div className="rounded-[9px] border border-[#232721]/10 dark:border-[#333931] bg-card-surface/80 px-2.5 py-2 flex flex-col gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-ink">
+                        Mood
                       </span>
-                    )}
-                    {entry.screen_time_min !== null && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <SolarDuotone.Smartphone className="w-3.5 h-3.5 text-[#8E54D1]" />
-                        <span>{formatScreenMin(entry.screen_time_min)} screen</span>
-                      </span>
-                    )}
-
-                  </div>
-                )}
-
-                {entry.emotions && entry.emotions.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {entry.emotions.map((em) => {
-                      const meta = EMOTION_LABELS[em];
-                      return (
-                        <span
-                          key={em}
-                          style={{ backgroundColor: meta?.tint ?? "#FAF0D2" }}
-                          className="rounded-[5px] px-2 py-0.5 font-handwriting text-[15px] font-semibold text-[#232721]"
-                        >
-                          {meta?.label ?? em}
-                        </span>
-                      );
-                    })}
-                  </div>
-                )}
-
-              </div>
-            )}
-
-            {/* 3. Scrapbook Polaroid Clippings & Slim Voice Tape Clip */}
-            {(scrapbookPhotos.length > 0 || entry.audio_url) && (
-              <div className="flex flex-col gap-3">
-                {entry.audio_url && (() => {
-                  const pct =
-                    duration > 0
-                      ? Math.min(100, (currentTime / duration) * 100)
-                      : 0;
-                  return (
-                    <div className="rounded-full border-[1.5px] border-[#232721] dark:border-[#3B4239] bg-[#F4EFE6] dark:bg-[#252823] px-3.5 py-2 flex items-center gap-3 max-w-md">
-                      <audio
-                        ref={audioRef}
-                        src={entry.audio_url}
-                        preload="metadata"
-                        onLoadedMetadata={(e) => {
-                          const d = e.currentTarget.duration;
-                          if (Number.isFinite(d) && d > 0)
-                            setDuration(Math.round(d));
-                        }}
-                        onTimeUpdate={(e) =>
-                          setCurrentTime(e.currentTarget.currentTime)
-                        }
-                        onEnded={() => {
-                          setIsPlaying(false);
-                          setCurrentTime(0);
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={togglePlay}
-                        aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
-                        className="w-8 h-8 rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-[#FFFDF9] dark:text-[#F7F8F5] flex items-center justify-center shrink-0 transition-transform hover:scale-[1.04]"
-                      >
-                        {isPlaying ? (
-                          <SolarLinear.Pause className="w-3.5 h-3.5 fill-current" />
-                        ) : (
-                          <SolarLinear.Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                        )}
-                      </button>
-                      <div className="flex-1 relative h-2 rounded-full bg-[#D8D1C5] dark:bg-[#3F453D]">
-                        <div
-                          className="h-full rounded-full bg-[#2D533E] dark:bg-[#E2BE5C] transition-[width] duration-75"
-                          style={{ width: `${pct}%` }}
-                        />
-                        <span
-                          aria-hidden="true"
-                          style={{ left: `calc(${pct}% - 7px)` }}
-                          className="pointer-events-none absolute top-1/2 -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-[#FFFDF9] border-2 border-[#232721] dark:bg-[#E2BE5C] dark:border-[#121411] shadow-xs"
-                        />
-                        <input
-                          type="range"
-                          min={0}
-                          max={Math.max(1, duration)}
-                          step={0.1}
-                          value={currentTime}
-                          onChange={(e) => {
-                            const next = Number(e.target.value);
-                            setCurrentTime(next);
-                            if (audioRef.current)
-                              audioRef.current.currentTime = next;
-                          }}
-                          aria-label="Seek voice note"
-                          className="absolute -inset-y-1.5 inset-x-0 w-full h-5 opacity-0 cursor-pointer"
-                        />
-                      </div>
-                      <span className="text-[12px] font-bold tabular-nums text-[#232721] dark:text-[#F1EFE9] shrink-0">
-                        {formatDurationSec(currentTime)} /{" "}
-                        {formatDurationSec(duration)}
-                      </span>
-                    </div>
-                  );
-                })()}
-
-                {scrapbookPhotos.length > 0 && (
-                  <div className="flex flex-wrap gap-3.5 pt-1">
-                    {scrapbookPhotos.map((p, idx) => (
-                      <button
-                        key={`${p.url}-${idx}`}
-                        type="button"
-                        onClick={() => onOpenPhoto(p.url, p.caption)}
-                        className={`relative w-28 sm:w-32 bg-white dark:bg-[#25221E] border-[1.25px] border-[#232721] p-1.5 pb-2.5 zine-shadow-sm flex flex-col gap-1 transition-transform hover:scale-[1.03] ${p.tilt}`}
-                      >
-                        {/* Washi Tape */}
-                        <span
-                          aria-hidden="true"
-                          className="absolute -top-2 left-1/2 -translate-x-1/2 w-10 h-3 bg-washi-bg border border-[#232721]/20"
-                        />
-                        <div className="aspect-square w-full overflow-hidden bg-paper-bg">
-                          <img
-                            src={p.url}
-                            alt={p.caption}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-cover"
-                          />
+                      {moodMeta && canonMood ? (
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <MoodFaceSvg mood={canonMood} className="w-5 h-5 shrink-0" />
+                          <span className="text-[12.5px] font-semibold text-ink truncate">
+                            {moodMeta.label}
+                          </span>
                         </div>
-                        <span className="font-handwriting text-[13px] font-semibold text-[#232721] dark:text-[#ECECE3] text-center truncate w-full">
-                          {p.caption}
+                      ) : (
+                        <span className="text-[12.5px] font-medium text-muted-ink">
+                          N/A
                         </span>
-                      </button>
+                      )}
+                    </div>
+
+                    {/* Day Rating */}
+                    <div className="rounded-[9px] border border-[#232721]/10 dark:border-[#333931] bg-card-surface/80 px-2.5 py-2 flex flex-col gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-ink">
+                        Day Rating
+                      </span>
+                      {entry.day_score && scoreSpec ? (
+                        <div className="flex items-center gap-1.5">
+                          <SolarDuotone.Star className="w-4 h-4 text-[#EAB308] shrink-0" />
+                          <span
+                            style={{
+                              "--s-fg": scoreSpec.text,
+                              "--s-dark-fg": scoreSpec.darkText,
+                            } as React.CSSProperties}
+                            className="text-[13px] font-bold tabular-nums text-[var(--s-fg)] dark:text-[var(--s-dark-fg)]"
+                          >
+                            {entry.day_score} / 10
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-[12.5px] font-medium text-muted-ink">
+                          N/A
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Energy Level */}
+                    <div className="rounded-[9px] border border-[#232721]/10 dark:border-[#333931] bg-card-surface/80 px-2.5 py-2 flex flex-col gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-ink">
+                        Energy Level
+                      </span>
+                      {energyLevel && energyOption ? (
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <EnergyBatteryIcon
+                            level={energyLevel}
+                            className="w-4 h-5 shrink-0"
+                          />
+                          <span className="text-[12.5px] font-semibold text-ink truncate">
+                            {energyOption.label}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-[12.5px] font-medium text-muted-ink">
+                          N/A
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Sleep */}
+                    <div className="rounded-[9px] border border-[#232721]/10 dark:border-[#333931] bg-card-surface/80 px-2.5 py-2 flex flex-col gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-ink">
+                        Sleep
+                      </span>
+                      {entry.sleep_hours !== null && entry.sleep_hours !== undefined ? (
+                        <div className="flex items-center gap-1.5">
+                          <SolarDuotone.Moon className="w-4 h-4 text-[#4A6CF7] shrink-0" />
+                          <span className="text-[12.5px] font-semibold tabular-nums text-ink">
+                            {entry.sleep_hours} hrs
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-[12.5px] font-medium text-muted-ink">
+                          N/A
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Location & Weather */}
+                    <div className="col-span-2 rounded-[9px] border border-[#232721]/10 dark:border-[#333931] bg-card-surface/80 px-2.5 py-2 flex flex-col gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-ink">
+                        Location &amp; Weather
+                      </span>
+                      {locationWeatherText ? (
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <SolarDuotone.Sun className="w-4 h-4 text-[#E68A2E] shrink-0" />
+                          <span className="text-[12.5px] font-semibold text-ink truncate">
+                            {locationWeatherText}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-[12.5px] font-medium text-muted-ink">
+                          N/A
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Emotions Full-Width Row */}
+                  <div className="pt-2 border-t border-dashed border-[#232721]/15 dark:border-[#333931] flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-ink mr-1">
+                      Emotions:
+                    </span>
+                    {entry.emotions && entry.emotions.length > 0 ? (
+                      entry.emotions.map((em) => {
+                        const meta = EMOTION_LABELS[em];
+                        return (
+                          <span
+                            key={em}
+                            style={{ backgroundColor: meta?.tint ?? "#FAF0D2" }}
+                            className="rounded-full border border-[#232721]/20 px-2.5 py-0.5 text-[11.5px] font-semibold text-[#232721]"
+                          >
+                            {meta?.label ?? em}
+                          </span>
+                        );
+                      })
+                    ) : (
+                      <span className="text-[12px] font-medium text-muted-ink">
+                        N/A
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* 3. Ruled-Line Written Diary / Answered Prompts / Auto-Summary */}
+                {diaryBody && (
+                  <div
+                    className={`diary-ruled-surface diary-read-ruled text-ink ${fontClass}`}
+                    {...(isHtmlLike(diaryBody)
+                      ? {
+                          dangerouslySetInnerHTML: {
+                            __html: sanitizeRenderHtml(diaryBody),
+                          },
+                        }
+                      : { children: diaryBody })}
+                  />
+                )}
+
+                {promptEntries.length > 0 && (
+                  <div className="pt-2 border-t border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)] flex flex-col gap-3">
+                    {promptEntries.map(([promptText, answerText]) => (
+                      <div key={promptText} className="flex flex-col gap-1">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#2D533E] dark:text-[#A8C98E]">
+                          {promptText}
+                        </span>
+                        <p
+                          className={`diary-ruled-surface min-h-[32px] leading-[32px] text-ink ${fontClass}`}
+                        >
+                          {answerText}
+                        </p>
+                      </div>
                     ))}
                   </div>
                 )}
-              </div>
-            )}
 
-            {/* 4. Ruled-Line Written Diary & Offline Sections (Exact 32px Grid) */}
-            {diaryBody && (
-              <div
-                className={`diary-ruled-surface diary-read-ruled text-ink ${fontClass}`}
-                {...(isHtmlLike(diaryBody)
-                  ? {
-                      dangerouslySetInnerHTML: {
-                        __html: sanitizeRenderHtml(diaryBody),
-                      },
-                    }
-                  : { children: diaryBody })}
-              />
-            )}
+                {!hasDeepText && autoSummary && (
+                  <div className="flex flex-col gap-2">
+                    <span className="self-start inline-flex items-center gap-1 rounded-full bg-rail-butter/70 dark:bg-[#2A251A] border border-[#232721]/15 dark:border-[#3B4239] px-2.5 py-0.5 text-[10.5px] font-semibold text-muted-ink">
+                      <SolarLinear.Pen className="w-3 h-3 text-[#2D533E] dark:text-[#A8C98E]" />
+                      <span>Auto-summary from your check-in</span>
+                    </span>
+                    <p
+                      className={`diary-ruled-surface diary-read-ruled text-ink ${fontClass}`}
+                    >
+                      {autoSummary}
+                    </p>
+                  </div>
+                )}
+
+                {/* 4. Media Strip Below Body (Voice Player, Selfie, Day Photos) */}
+                {(scrapbookPhotos.length > 0 || entry.audio_url) && (
+                  <div className="pt-2 border-t border-dashed border-[rgba(96,130,168,0.28)] dark:border-[rgba(235,226,208,0.16)] flex flex-col gap-3">
+                    {entry.audio_url && (() => {
+                      const pct =
+                        duration > 0
+                          ? Math.min(100, (currentTime / duration) * 100)
+                          : 0;
+                      return (
+                        <div className="rounded-full border-[1.5px] border-[#232721] dark:border-[#3B4239] bg-[#F4EFE6] dark:bg-[#252823] px-3.5 py-2 flex items-center gap-3 max-w-md">
+                          <audio
+                            ref={audioRef}
+                            src={entry.audio_url}
+                            preload="metadata"
+                            onLoadedMetadata={(e) => {
+                              const d = e.currentTarget.duration;
+                              if (Number.isFinite(d) && d > 0)
+                                setDuration(Math.round(d));
+                            }}
+                            onTimeUpdate={(e) =>
+                              setCurrentTime(e.currentTarget.currentTime)
+                            }
+                            onEnded={() => {
+                              setIsPlaying(false);
+                              setCurrentTime(0);
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={togglePlay}
+                            aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
+                            className="w-8 h-8 rounded-full bg-[#2D533E] dark:bg-[#3D7356] text-[#FFFDF9] dark:text-[#F7F8F5] flex items-center justify-center shrink-0 transition-transform hover:scale-[1.04]"
+                          >
+                            {isPlaying ? (
+                              <SolarLinear.Pause className="w-3.5 h-3.5 fill-current" />
+                            ) : (
+                              <SolarLinear.Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                            )}
+                          </button>
+                          <div className="flex-1 relative h-2 rounded-full bg-[#D8D1C5] dark:bg-[#3F453D]">
+                            <div
+                              className="h-full rounded-full bg-[#2D533E] dark:bg-[#E2BE5C] transition-[width] duration-75"
+                              style={{ width: `${pct}%` }}
+                            />
+                            <span
+                              aria-hidden="true"
+                              style={{ left: `calc(${pct}% - 7px)` }}
+                              className="pointer-events-none absolute top-1/2 -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-[#FFFDF9] border-2 border-[#232721] dark:bg-[#E2BE5C] dark:border-[#121411] shadow-xs"
+                            />
+                            <input
+                              type="range"
+                              min={0}
+                              max={Math.max(1, duration)}
+                              step={0.1}
+                              value={currentTime}
+                              onChange={(e) => {
+                                const next = Number(e.target.value);
+                                setCurrentTime(next);
+                                if (audioRef.current)
+                                  audioRef.current.currentTime = next;
+                              }}
+                              aria-label="Seek voice note"
+                              className="absolute -inset-y-1.5 inset-x-0 w-full h-5 opacity-0 cursor-pointer"
+                            />
+                          </div>
+                          <span className="text-[12px] font-bold tabular-nums text-[#232721] dark:text-[#F1EFE9] shrink-0">
+                            {formatDurationSec(currentTime)} /{" "}
+                            {formatDurationSec(duration)}
+                          </span>
+                        </div>
+                      );
+                    })()}
+
+                    {scrapbookPhotos.length > 0 && (
+                      <div className="flex flex-wrap gap-3.5 pt-1">
+                        {scrapbookPhotos.map((p, idx) => (
+                          <button
+                            key={`${p.url}-${idx}`}
+                            type="button"
+                            onClick={() => onOpenPhoto(p.url, p.caption)}
+                            className={`relative w-28 sm:w-32 bg-white dark:bg-[#25221E] border-[1.25px] border-[#232721] p-1.5 pb-2.5 zine-shadow-sm flex flex-col gap-1 transition-transform hover:scale-[1.03] ${p.tilt}`}
+                          >
+                            {/* Washi Tape */}
+                            <span
+                              aria-hidden="true"
+                              className="absolute -top-2 left-1/2 -translate-x-1/2 w-10 h-3 bg-washi-bg border border-[#232721]/20"
+                            />
+                            <div className="aspect-square w-full overflow-hidden bg-paper-bg">
+                              <img
+                                src={p.url}
+                                alt={p.caption}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <span className="font-handwriting text-[13px] font-semibold text-[#232721] dark:text-[#ECECE3] text-center truncate w-full">
+                              {p.caption}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
 
             {gratefulItems.length > 0 && (
               <div className="pt-2 border-t border-[rgba(96,130,168,0.22)] dark:border-[rgba(235,226,208,0.14)] flex flex-col gap-1">

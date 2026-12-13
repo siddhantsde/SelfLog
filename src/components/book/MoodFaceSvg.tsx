@@ -206,18 +206,26 @@ export function MoodFaceSvg({
 
 export const BOOK_SCORE_SPECTRUM: Record<
   number,
-  { solid: string; tint: string; text: string; darkTint: string; darkText: string }
+  {
+    solid: string;
+    tint: string;
+    text: string;
+    border: string;
+    darkTint: string;
+    darkText: string;
+    darkBorder: string;
+  }
 > = {
-  1: { solid: "#C94A3E", tint: "#FCE2DF", text: "#9E2A20", darkTint: "rgba(201,74,62,0.22)", darkText: "#FCA5A5" },
-  2: { solid: "#C94A3E", tint: "#FCE2DF", text: "#9E2A20", darkTint: "rgba(201,74,62,0.22)", darkText: "#FCA5A5" },
-  3: { solid: "#EE6352", tint: "#FFE6E2", text: "#C2410C", darkTint: "rgba(238,99,82,0.22)", darkText: "#FDBA74" },
-  4: { solid: "#EE6352", tint: "#FFE6E2", text: "#C2410C", darkTint: "rgba(238,99,82,0.22)", darkText: "#FDBA74" },
-  5: { solid: "#F7A859", tint: "#FFF0DD", text: "#9A6B06", darkTint: "rgba(247,168,89,0.22)", darkText: "#FCD34D" },
-  6: { solid: "#F7A859", tint: "#FFF0DD", text: "#9A6B06", darkTint: "rgba(247,168,89,0.22)", darkText: "#FCD34D" },
-  7: { solid: "#7EB89E", tint: "#E1F5F1", text: "#15803D", darkTint: "rgba(126,184,158,0.22)", darkText: "#86EFAC" },
-  8: { solid: "#7EB89E", tint: "#E1F5F1", text: "#15803D", darkTint: "rgba(126,184,158,0.22)", darkText: "#86EFAC" },
-  9: { solid: "#52A847", tint: "#EAF7D5", text: "#147347", darkTint: "rgba(82,168,71,0.24)", darkText: "#6EE7B7" },
-  10: { solid: "#52A847", tint: "#EAF7D5", text: "#147347", darkTint: "rgba(82,168,71,0.26)", darkText: "#5EEAD4" },
+  1: { solid: "#E07A5F", tint: "#FDECE8", text: "#B93829", border: "rgba(224,122,95,0.5)", darkTint: "#351F1D", darkText: "#FF8A7A", darkBorder: "#9E473D" },
+  2: { solid: "#E07A5F", tint: "#FDECE8", text: "#B93829", border: "rgba(224,122,95,0.5)", darkTint: "#351F1D", darkText: "#FF8A7A", darkBorder: "#9E473D" },
+  3: { solid: "#E8A252", tint: "#FEF2E2", text: "#B86314", border: "rgba(232,162,82,0.5)", darkTint: "#342619", darkText: "#FFB266", darkBorder: "#966530" },
+  4: { solid: "#E8A252", tint: "#FEF2E2", text: "#B86314", border: "rgba(232,162,82,0.5)", darkTint: "#342619", darkText: "#FFB266", darkBorder: "#966530" },
+  5: { solid: "#DFC052", tint: "#FCF6DD", text: "#947210", border: "rgba(223,192,82,0.55)", darkTint: "#302B19", darkText: "#F2D16B", darkBorder: "#8A7732" },
+  6: { solid: "#DFC052", tint: "#FCF6DD", text: "#947210", border: "rgba(223,192,82,0.55)", darkTint: "#302B19", darkText: "#F2D16B", darkBorder: "#8A7732" },
+  7: { solid: "#7DB88B", tint: "#E6F3E8", text: "#28633E", border: "rgba(125,184,139,0.55)", darkTint: "#1D3125", darkText: "#8CD49B", darkBorder: "#3F7350" },
+  8: { solid: "#7DB88B", tint: "#E6F3E8", text: "#28633E", border: "rgba(125,184,139,0.55)", darkTint: "#1D3125", darkText: "#8CD49B", darkBorder: "#3F7350" },
+  9: { solid: "#4A965E", tint: "#D6EED8", text: "#1D5231", border: "rgba(74,150,94,0.65)", darkTint: "#1B3A26", darkText: "#6EE28B", darkBorder: "#4EA366" },
+  10: { solid: "#4A965E", tint: "#D6EED8", text: "#1D5231", border: "rgba(74,150,94,0.65)", darkTint: "#1B3A26", darkText: "#6EE28B", darkBorder: "#4EA366" },
 };
 
 export const ENERGY_LABELS: Record<string, { label: string; tint: string }> = {
